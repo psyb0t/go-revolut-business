@@ -2,6 +2,16 @@
 
 All notable changes per release. Versions follow [semver](https://semver.org).
 
+## v0.5.0, 2026-12-03
+
+- Remove the error types `ErrorWithId`, `ErrorWithStatus`, `ErrorUnauthorized`, `ErrorUnprocessableEntity`, `AnalyticsBadRequest`, `AnalyticsNotEnabled` and `AnalyticsRateLimited`. `Unauthorized` and `UnexpectedError` are now aliases of `Error`, and `BadRequestAnalytics`, `UnauthorizedV2`, `UnexpectedErrorV2` and `UnprocessableEntityAnalyticsNotEnabled` are aliases of `ErrorV2`.
+- Change the `JSON401`, `JSON400` and `JSONDefault` fields (and their `GetJSON...` methods) on many response types. `SearchCashflowResponse`, `SearchIncomeResponse`, `SearchIncomeBreakdownResponse` and `SearchSpendingBreakdownResponse` now use `*UnauthorizedV2` and `*UnexpectedErrorV2`. `ValidateAccountNameResponse2` now uses `*Error` for 400 and 401.
+- Add `Error.ErrorId`, `CounterpartyError.ErrorId`, `ErrorUnprocessableEntity.ErrorId` and `ErrorWithStatus.ErrorId`.
+- Change `PageToken` and `PageTokenParameter` from `[]byte` to `string`. The `PageToken` fields in `GetAccountingCategoriesParams`, `GetDepartmentsParams`, `GetLabelGroupsParams`, `GetLabelsParams` and `GetTaxRatesParams` now hold a string. The `NextPageToken` field in the `JSON200` bodies of `GetAccountingCategoriesResponse`, `GetLabelGroupsResponse`, `GetLabelsResponse` and `GetTaxRatesResponse` now has the new type `NextPageToken` (a string).
+- Add response header support. Each response type, such as `AddCounterpartyResponse` and `CreateCardResponse`, gains `Headers200`, `Headers400` and similar fields, with types such as `AddCounterpartyResponse200Headers`.
+- Update the doc comments for `PageToken` to say pagination continues while `next_page_token` is present, even on an empty page.
+- Code that reads the removed or retyped error and page token types must change.
+
 ## v0.4.0, 2026-11-27
 
 - Add the Revolut Analytics endpoints. `Client` and `ClientWithResponses` gain `SearchCashflow`, `SearchIncome`, `SearchIncomeBreakdown`, `SearchSpending`, `SearchSpendingBreakdown`, `SearchTotalWealth` and `SearchTotalWealthBreakdown`. Each has a `WithBody` variant, and the `WithResponse` forms are `SearchCashflowWithResponse`, `SearchCashflowWithBodyWithResponse` and the matching names for the other operations.

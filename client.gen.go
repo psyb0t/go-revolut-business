@@ -4074,10 +4074,13 @@ type CounterpartyCountry struct {
 	Currencies []Currency `json:"currencies"`
 }
 
-// CounterpartyError defines model for CounterpartyError.
+// CounterpartyError The error response for counterparty creation.
 type CounterpartyError struct {
 	// Code The error code.
 	Code int `json:"code"`
+
+	// ErrorId The ID of the specific error instance. Used for traceability.
+	ErrorId string `json:"error_id"`
 
 	// Message The description of the error.
 	Message string `json:"message"`
@@ -4459,22 +4462,8 @@ type Error struct {
 	// Code The error code.
 	Code int `json:"code"`
 
-	// Message The description of the error.
-	Message string `json:"message"`
-}
-
-// ErrorUnauthorized Unauthorised
-//
-// Returned, for example, when the credentials you used to make the request are invalid.
-// For more information, see the **Authorization** section.
-type ErrorUnauthorized = ErrorWithStatus
-
-// ErrorUnprocessableEntity Unprocessable entity
-//
-// Returned, for example, when you try to modify a resource which is not a in state that would allow for modifications, e.g. a card invitation in state `failed`.
-type ErrorUnprocessableEntity struct {
-	// Code The error code.
-	Code *int `json:"code,omitempty"`
+	// ErrorId The ID of the specific error instance. Used for traceability.
+	ErrorId string `json:"error_id"`
 
 	// Message The description of the error.
 	Message string `json:"message"`
@@ -4490,27 +4479,6 @@ type ErrorV2 struct {
 
 	// Message The description of the error.
 	Message string `json:"message"`
-}
-
-// ErrorWithId defines model for ErrorWithId.
-type ErrorWithId struct {
-	// Code The error code.
-	Code int `json:"code"`
-
-	// ErrorId The ID of the specific error instance. Used for traceability.
-	ErrorId string `json:"error_id"`
-
-	// Message The description of the error.
-	Message string `json:"message"`
-}
-
-// ErrorWithStatus Error returning a status instead of code.
-type ErrorWithStatus struct {
-	// Message The description of the error.
-	Message string `json:"message"`
-
-	// Status The error code.
-	Status int `json:"status"`
 }
 
 // EstimatedTime The estimated time of the inbound transfer of the funds, i.e. when we expect the recipient to receive the transfer.
@@ -5020,6 +4988,11 @@ type LabelResponse struct {
 	UpdatedAt *time.Time `json:"updated_at,omitempty"`
 }
 
+// Limit The page size, that is, the maximum number of items to return per page.
+//
+// Example: 20
+type Limit = int
+
 // MccControlType The type of control to apply.
 type MccControlType string
 
@@ -5077,17 +5050,25 @@ type Money struct {
 	Currency Currency `json:"currency"`
 }
 
-// PageToken Cursor for the next page.
+// NextPageToken An opaque cursor for the next page.
+// Omitted when no further pages exist.
+// Keep paginating as long as the response contains `next_page_token`, even when a page is empty.
+//
+// Example: MjAyNi0wMS0wMVQwOToxMzoxNS40MDZaN2RhNTFjZGY0LTZiYjctNDRkNi04OWU1LTc2OWEzZGYxZDc5ZA
+type NextPageToken = string
+
+// PageToken An opaque cursor of up to 4096 characters, taken from `next_page_token` in a previous response.
 // Used for pagination when the total number of results exceeds the maximum number per page.
 //
 // To get the next page of results, make a new request and set `page_token` to the `next_page_token` value returned in the previous response.
 // Omit this parameter to fetch the first page.
+// Keep paginating as long as the response contains `next_page_token`, even when a page is empty.
 // :::note
 // If there are no more results to fetch, `next_page_token` is not returned in the response.
 // :::
 //
 // Example: MjAyNi0wMS0wMVQwOToxMzoxNS40MDZaN2RhNTFjZGY0LTZiYjctNDRkNi04OWU1LTc2OWEzZGYxZDc5ZA
-type PageToken = []byte
+type PageToken = string
 
 // PaymentDraftResponse defines model for PaymentDraftResponse.
 type PaymentDraftResponse struct {
@@ -6453,11 +6434,12 @@ type WebhookSigningSecretRotateRequest struct {
 // Webhooks defines model for Webhooks.
 type Webhooks = []WebhookV2Basic
 
-// PageTokenParameter Cursor for the next page.
+// PageTokenParameter An opaque cursor of up to 4096 characters, taken from `next_page_token` in a previous response.
 // Used for pagination when the total number of results exceeds the maximum number per page.
 //
 // To get the next page of results, make a new request and set `page_token` to the `next_page_token` value returned in the previous response.
 // Omit this parameter to fetch the first page.
+// Keep paginating as long as the response contains `next_page_token`, even when a page is empty.
 // :::note
 // If there are no more results to fetch, `next_page_token` is not returned in the response.
 // :::
@@ -6465,42 +6447,51 @@ type Webhooks = []WebhookV2Basic
 // Example: MjAyNi0wMS0wMVQwOToxMzoxNS40MDZaN2RhNTFjZGY0LTZiYjctNDRkNi04OWU1LTc2OWEzZGYxZDc5ZA
 type PageTokenParameter = PageToken
 
-// AnalyticsBadRequest An error response.
-type AnalyticsBadRequest = ErrorV2
-
-// AnalyticsNotEnabled An error response.
-type AnalyticsNotEnabled = ErrorV2
-
-// AnalyticsRateLimited An error response.
-type AnalyticsRateLimited = ErrorV2
+// BadRequestAnalytics An error response.
+type BadRequestAnalytics = ErrorV2
 
 // Forbidden defines model for Forbidden.
-type Forbidden = ErrorWithId
+type Forbidden = Error
 
 // ForbiddenAnalytics An error response.
 type ForbiddenAnalytics = ErrorV2
 
 // InternalServerError defines model for InternalServerError.
-type InternalServerError = ErrorWithId
+type InternalServerError = Error
 
 // ResourceCreatedResponse2 Successfully created resource.
 type ResourceCreatedResponse2 = ResourceCreatedResponse
 
 // ServiceUnavailable defines model for ServiceUnavailable.
-type ServiceUnavailable = ErrorWithId
+type ServiceUnavailable = Error
 
 // TooManyRequests defines model for TooManyRequests.
-type TooManyRequests = ErrorWithId
+type TooManyRequests = Error
+
+// TooManyRequestsV2 An error response.
+type TooManyRequestsV2 = ErrorV2
 
 // Unauthorized defines model for Unauthorized.
-type Unauthorized = ErrorWithId
+type Unauthorized = Error
+
+// UnauthorizedV2 An error response.
+type UnauthorizedV2 = ErrorV2
+
+// UnexpectedError defines model for UnexpectedError.
+type UnexpectedError = Error
+
+// UnexpectedErrorV2 An error response.
+type UnexpectedErrorV2 = ErrorV2
+
+// UnprocessableEntityAnalyticsNotEnabled An error response.
+type UnprocessableEntityAnalyticsNotEnabled = ErrorV2
 
 // GetAccountingCategoriesParams defines parameters for GetAccountingCategories.
 type GetAccountingCategoriesParams struct {
 	// Limit The page size, that is, the maximum number of accounting categories to return per page.
 	//
 	// To get the next page of results, use `page_token`.
-	Limit     *int                `form:"limit,omitempty" json:"limit,omitempty"`
+	Limit     *Limit              `form:"limit,omitempty" json:"limit,omitempty"`
 	PageToken *PageTokenParameter `form:"page_token,omitempty" json:"page_token,omitempty"`
 }
 
@@ -6992,7 +6983,7 @@ type GetLabelGroupsParams struct {
 	// Limit The page size, that is, the maximum number of label groups to return per page.
 	//
 	// To get the next page of results, use `page_token`.
-	Limit     *int                `form:"limit,omitempty" json:"limit,omitempty"`
+	Limit     *Limit              `form:"limit,omitempty" json:"limit,omitempty"`
 	PageToken *PageTokenParameter `form:"page_token,omitempty" json:"page_token,omitempty"`
 }
 
@@ -7001,7 +6992,7 @@ type GetLabelsParams struct {
 	// Limit The page size, that is, the maximum number of labels to return per page.
 	//
 	// To get the next page of results, use `page_token`.
-	Limit     *int                `form:"limit,omitempty" json:"limit,omitempty"`
+	Limit     *Limit              `form:"limit,omitempty" json:"limit,omitempty"`
 	PageToken *PageTokenParameter `form:"page_token,omitempty" json:"page_token,omitempty"`
 }
 
@@ -17465,7 +17456,7 @@ func NewGetAccountingCategoriesRequest(server string, params *GetAccountingCateg
 
 		if params.PageToken != nil {
 
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "page_token", *params.PageToken, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: "byte"}); err != nil {
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "page_token", *params.PageToken, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
 				return nil, err
 			} else {
 				for _, qp := range strings.Split(queryFrag, "&") {
@@ -19184,7 +19175,7 @@ func NewGetDepartmentsRequest(server string, params *GetDepartmentsParams) (*htt
 
 		if params.PageToken != nil {
 
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "page_token", *params.PageToken, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: "byte"}); err != nil {
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "page_token", *params.PageToken, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
 				return nil, err
 			} else {
 				for _, qp := range strings.Split(queryFrag, "&") {
@@ -19649,7 +19640,7 @@ func NewGetLabelGroupsRequest(server string, params *GetLabelGroupsParams) (*htt
 
 		if params.PageToken != nil {
 
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "page_token", *params.PageToken, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: "byte"}); err != nil {
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "page_token", *params.PageToken, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
 				return nil, err
 			} else {
 				for _, qp := range strings.Split(queryFrag, "&") {
@@ -19877,7 +19868,7 @@ func NewGetLabelsRequest(server string, groupId openapi_types.UUID, params *GetL
 
 		if params.PageToken != nil {
 
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "page_token", *params.PageToken, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: "byte"}); err != nil {
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "page_token", *params.PageToken, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
 				return nil, err
 			} else {
 				for _, qp := range strings.Split(queryFrag, "&") {
@@ -20959,7 +20950,7 @@ func NewGetTaxRatesRequest(server string, params *GetTaxRatesParams) (*http.Requ
 
 		if params.PageToken != nil {
 
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "page_token", *params.PageToken, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: "byte"}); err != nil {
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "page_token", *params.PageToken, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
 				return nil, err
 			} else {
 				for _, qp := range strings.Split(queryFrag, "&") {
@@ -26310,33 +26301,63 @@ type ClientWithResponsesInterface interface {
 	RotateWebhookSigningSecretWithResponse(ctx context.Context, webhookId openapi_types.UUID, body RotateWebhookSigningSecretJSONRequestBody, reqEditors ...RequestEditorFn) (*RotateWebhookSigningSecretResponse, error)
 }
 
+// ValidateAccountNameResponse2200Headers the declared response headers of an HTTP 200 response for ValidateAccountName
+type ValidateAccountNameResponse2200Headers struct {
+	RequestId *string
+}
+
+// ValidateAccountNameResponse2400Headers the declared response headers of an HTTP 400 response for ValidateAccountName
+type ValidateAccountNameResponse2400Headers struct {
+	RequestId *string
+}
+
+// ValidateAccountNameResponse2401Headers the declared response headers of an HTTP 401 response for ValidateAccountName
+type ValidateAccountNameResponse2401Headers struct {
+	RequestId *string
+}
+
+// ValidateAccountNameResponse2404Headers the declared response headers of an HTTP 404 response for ValidateAccountName
+type ValidateAccountNameResponse2404Headers struct {
+	RequestId *string
+}
+
+// ValidateAccountNameResponse2429Headers the declared response headers of an HTTP 429 response for ValidateAccountName
+type ValidateAccountNameResponse2429Headers struct {
+	RequestId *string
+}
+
+// ValidateAccountNameResponse2DefaultHeaders the declared response headers of an HTTP default response for ValidateAccountName
+type ValidateAccountNameResponse2DefaultHeaders struct {
+	RequestId *string
+}
+
 type ValidateAccountNameResponse2 struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *ValidateAccountNameResponse
 	// JSON400 the response for an HTTP 400 `application/json` response
-	JSON400 *struct {
-		// Code The error code.
-		Code int `json:"code"`
-
-		// Message The description of the error.
-		Message string `json:"message"`
-	}
+	JSON400 *Error
 	// JSON401 the response for an HTTP 401 `application/json` response
-	JSON401 *struct {
-		// Message The description of the error.
-		Message string `json:"message"`
-
-		// Status The HTTP error code.
-		Status *string `json:"status,omitempty"`
-	}
+	JSON401 *Error
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *Error
 	// JSON429 the response for an HTTP 429 `application/json` response
 	JSON429 *Error
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *Error
+	JSONDefault *UnexpectedError
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *ValidateAccountNameResponse2200Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *ValidateAccountNameResponse2400Headers
+	// Headers401 the parsed response headers for an HTTP 401 response
+	Headers401 *ValidateAccountNameResponse2401Headers
+	// Headers404 the parsed response headers for an HTTP 404 response
+	Headers404 *ValidateAccountNameResponse2404Headers
+	// Headers429 the parsed response headers for an HTTP 429 response
+	Headers429 *ValidateAccountNameResponse2429Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *ValidateAccountNameResponse2DefaultHeaders
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -26345,24 +26366,12 @@ func (r ValidateAccountNameResponse2) GetJSON200() *ValidateAccountNameResponse 
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r ValidateAccountNameResponse2) GetJSON400() *struct {
-	// Code The error code.
-	Code int `json:"code"`
-
-	// Message The description of the error.
-	Message string `json:"message"`
-} {
+func (r ValidateAccountNameResponse2) GetJSON400() *Error {
 	return r.JSON400
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r ValidateAccountNameResponse2) GetJSON401() *struct {
-	// Message The description of the error.
-	Message string `json:"message"`
-
-	// Status The HTTP error code.
-	Status *string `json:"status,omitempty"`
-} {
+func (r ValidateAccountNameResponse2) GetJSON401() *Error {
 	return r.JSON401
 }
 
@@ -26377,7 +26386,7 @@ func (r ValidateAccountNameResponse2) GetJSON429() *Error {
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r ValidateAccountNameResponse2) GetJSONDefault() *Error {
+func (r ValidateAccountNameResponse2) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -26410,6 +26419,16 @@ func (r ValidateAccountNameResponse2) ContentType() string {
 	return ""
 }
 
+// GetAccountingCategoriesResponse200Headers the declared response headers of an HTTP 200 response for GetAccountingCategories
+type GetAccountingCategoriesResponse200Headers struct {
+	RequestId *string
+}
+
+// GetAccountingCategoriesResponse400Headers the declared response headers of an HTTP 400 response for GetAccountingCategories
+type GetAccountingCategoriesResponse400Headers struct {
+	RequestId *string
+}
+
 // GetAccountingCategoriesResponse401Headers the declared response headers of an HTTP 401 response for GetAccountingCategories
 type GetAccountingCategoriesResponse401Headers struct {
 	RequestId *string
@@ -26436,6 +26455,11 @@ type GetAccountingCategoriesResponse503Headers struct {
 	RequestId *string
 }
 
+// GetAccountingCategoriesResponseDefaultHeaders the declared response headers of an HTTP default response for GetAccountingCategories
+type GetAccountingCategoriesResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type GetAccountingCategoriesResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -26444,20 +26468,15 @@ type GetAccountingCategoriesResponse struct {
 		// AccountingCategories The list of accounting categories.
 		AccountingCategories []AccountingCategoryResponse `json:"accounting_categories"`
 
-		// NextPageToken Cursor for the next page.
-		// Used for pagination when the total number of results exceeds the maximum number per page.
-		//
-		// To get the next page of results, make a new request and set `page_token` to the `next_page_token` value returned in the previous response.
-		// Omit this parameter to fetch the first page.
-		// :::note
-		// If there are no more results to fetch, `next_page_token` is not returned in the response.
-		// :::
+		// NextPageToken An opaque cursor for the next page.
+		// Omitted when no further pages exist.
+		// Keep paginating as long as the response contains `next_page_token`, even when a page is empty.
 		//
 		// Example: MjAyNi0wMS0wMVQwOToxMzoxNS40MDZaN2RhNTFjZGY0LTZiYjctNDRkNi04OWU1LTc2OWEzZGYxZDc5ZA
-		NextPageToken *PageToken `json:"next_page_token,omitempty"`
+		NextPageToken *NextPageToken `json:"next_page_token,omitempty"`
 	}
 	// JSON400 the response for an HTTP 400 `application/json` response
-	JSON400 *ErrorWithId
+	JSON400 *Error
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *Unauthorized
 	// JSON403 the response for an HTTP 403 `application/json` response
@@ -26469,7 +26488,11 @@ type GetAccountingCategoriesResponse struct {
 	// JSON503 the response for an HTTP 503 `application/json` response
 	JSON503 *ServiceUnavailable
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *ErrorWithId
+	JSONDefault *UnexpectedError
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *GetAccountingCategoriesResponse200Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *GetAccountingCategoriesResponse400Headers
 	// Headers401 the parsed response headers for an HTTP 401 response
 	Headers401 *GetAccountingCategoriesResponse401Headers
 	// Headers403 the parsed response headers for an HTTP 403 response
@@ -26480,6 +26503,8 @@ type GetAccountingCategoriesResponse struct {
 	Headers500 *GetAccountingCategoriesResponse500Headers
 	// Headers503 the parsed response headers for an HTTP 503 response
 	Headers503 *GetAccountingCategoriesResponse503Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *GetAccountingCategoriesResponseDefaultHeaders
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -26487,23 +26512,18 @@ func (r GetAccountingCategoriesResponse) GetJSON200() *struct {
 	// AccountingCategories The list of accounting categories.
 	AccountingCategories []AccountingCategoryResponse `json:"accounting_categories"`
 
-	// NextPageToken Cursor for the next page.
-	// Used for pagination when the total number of results exceeds the maximum number per page.
-	//
-	// To get the next page of results, make a new request and set `page_token` to the `next_page_token` value returned in the previous response.
-	// Omit this parameter to fetch the first page.
-	// :::note
-	// If there are no more results to fetch, `next_page_token` is not returned in the response.
-	// :::
+	// NextPageToken An opaque cursor for the next page.
+	// Omitted when no further pages exist.
+	// Keep paginating as long as the response contains `next_page_token`, even when a page is empty.
 	//
 	// Example: MjAyNi0wMS0wMVQwOToxMzoxNS40MDZaN2RhNTFjZGY0LTZiYjctNDRkNi04OWU1LTc2OWEzZGYxZDc5ZA
-	NextPageToken *PageToken `json:"next_page_token,omitempty"`
+	NextPageToken *NextPageToken `json:"next_page_token,omitempty"`
 } {
 	return r.JSON200
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r GetAccountingCategoriesResponse) GetJSON400() *ErrorWithId {
+func (r GetAccountingCategoriesResponse) GetJSON400() *Error {
 	return r.JSON400
 }
 
@@ -26533,7 +26553,7 @@ func (r GetAccountingCategoriesResponse) GetJSON503() *ServiceUnavailable {
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r GetAccountingCategoriesResponse) GetJSONDefault() *ErrorWithId {
+func (r GetAccountingCategoriesResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -26566,6 +26586,16 @@ func (r GetAccountingCategoriesResponse) ContentType() string {
 	return ""
 }
 
+// CreateAccountingCategoryResponse201Headers the declared response headers of an HTTP 201 response for CreateAccountingCategory
+type CreateAccountingCategoryResponse201Headers struct {
+	RequestId *string
+}
+
+// CreateAccountingCategoryResponse400Headers the declared response headers of an HTTP 400 response for CreateAccountingCategory
+type CreateAccountingCategoryResponse400Headers struct {
+	RequestId *string
+}
+
 // CreateAccountingCategoryResponse401Headers the declared response headers of an HTTP 401 response for CreateAccountingCategory
 type CreateAccountingCategoryResponse401Headers struct {
 	RequestId *string
@@ -26573,6 +26603,16 @@ type CreateAccountingCategoryResponse401Headers struct {
 
 // CreateAccountingCategoryResponse403Headers the declared response headers of an HTTP 403 response for CreateAccountingCategory
 type CreateAccountingCategoryResponse403Headers struct {
+	RequestId *string
+}
+
+// CreateAccountingCategoryResponse409Headers the declared response headers of an HTTP 409 response for CreateAccountingCategory
+type CreateAccountingCategoryResponse409Headers struct {
+	RequestId *string
+}
+
+// CreateAccountingCategoryResponse422Headers the declared response headers of an HTTP 422 response for CreateAccountingCategory
+type CreateAccountingCategoryResponse422Headers struct {
 	RequestId *string
 }
 
@@ -26592,21 +26632,26 @@ type CreateAccountingCategoryResponse503Headers struct {
 	RequestId *string
 }
 
+// CreateAccountingCategoryResponseDefaultHeaders the declared response headers of an HTTP default response for CreateAccountingCategory
+type CreateAccountingCategoryResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type CreateAccountingCategoryResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON201 the response for an HTTP 201 `application/json` response
 	JSON201 *ResourceCreatedResponse2
 	// JSON400 the response for an HTTP 400 `application/json` response
-	JSON400 *ErrorWithId
+	JSON400 *Error
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *Unauthorized
 	// JSON403 the response for an HTTP 403 `application/json` response
 	JSON403 *Forbidden
 	// JSON409 the response for an HTTP 409 `application/json` response
-	JSON409 *ErrorWithId
+	JSON409 *Error
 	// JSON422 the response for an HTTP 422 `application/json` response
-	JSON422 *ErrorWithId
+	JSON422 *Error
 	// JSON429 the response for an HTTP 429 `application/json` response
 	JSON429 *TooManyRequests
 	// JSON500 the response for an HTTP 500 `application/json` response
@@ -26614,17 +26659,27 @@ type CreateAccountingCategoryResponse struct {
 	// JSON503 the response for an HTTP 503 `application/json` response
 	JSON503 *ServiceUnavailable
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *ErrorWithId
+	JSONDefault *UnexpectedError
+	// Headers201 the parsed response headers for an HTTP 201 response
+	Headers201 *CreateAccountingCategoryResponse201Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *CreateAccountingCategoryResponse400Headers
 	// Headers401 the parsed response headers for an HTTP 401 response
 	Headers401 *CreateAccountingCategoryResponse401Headers
 	// Headers403 the parsed response headers for an HTTP 403 response
 	Headers403 *CreateAccountingCategoryResponse403Headers
+	// Headers409 the parsed response headers for an HTTP 409 response
+	Headers409 *CreateAccountingCategoryResponse409Headers
+	// Headers422 the parsed response headers for an HTTP 422 response
+	Headers422 *CreateAccountingCategoryResponse422Headers
 	// Headers429 the parsed response headers for an HTTP 429 response
 	Headers429 *CreateAccountingCategoryResponse429Headers
 	// Headers500 the parsed response headers for an HTTP 500 response
 	Headers500 *CreateAccountingCategoryResponse500Headers
 	// Headers503 the parsed response headers for an HTTP 503 response
 	Headers503 *CreateAccountingCategoryResponse503Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *CreateAccountingCategoryResponseDefaultHeaders
 }
 
 // GetJSON201 returns the response for an HTTP 201 `application/json` response
@@ -26633,7 +26688,7 @@ func (r CreateAccountingCategoryResponse) GetJSON201() *ResourceCreatedResponse2
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r CreateAccountingCategoryResponse) GetJSON400() *ErrorWithId {
+func (r CreateAccountingCategoryResponse) GetJSON400() *Error {
 	return r.JSON400
 }
 
@@ -26648,12 +26703,12 @@ func (r CreateAccountingCategoryResponse) GetJSON403() *Forbidden {
 }
 
 // GetJSON409 returns the response for an HTTP 409 `application/json` response
-func (r CreateAccountingCategoryResponse) GetJSON409() *ErrorWithId {
+func (r CreateAccountingCategoryResponse) GetJSON409() *Error {
 	return r.JSON409
 }
 
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
-func (r CreateAccountingCategoryResponse) GetJSON422() *ErrorWithId {
+func (r CreateAccountingCategoryResponse) GetJSON422() *Error {
 	return r.JSON422
 }
 
@@ -26673,7 +26728,7 @@ func (r CreateAccountingCategoryResponse) GetJSON503() *ServiceUnavailable {
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r CreateAccountingCategoryResponse) GetJSONDefault() *ErrorWithId {
+func (r CreateAccountingCategoryResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -26706,6 +26761,16 @@ func (r CreateAccountingCategoryResponse) ContentType() string {
 	return ""
 }
 
+// DeleteAccountingCategoryResponse204Headers the declared response headers of an HTTP 204 response for DeleteAccountingCategory
+type DeleteAccountingCategoryResponse204Headers struct {
+	RequestId *string
+}
+
+// DeleteAccountingCategoryResponse400Headers the declared response headers of an HTTP 400 response for DeleteAccountingCategory
+type DeleteAccountingCategoryResponse400Headers struct {
+	RequestId *string
+}
+
 // DeleteAccountingCategoryResponse401Headers the declared response headers of an HTTP 401 response for DeleteAccountingCategory
 type DeleteAccountingCategoryResponse401Headers struct {
 	RequestId *string
@@ -26713,6 +26778,16 @@ type DeleteAccountingCategoryResponse401Headers struct {
 
 // DeleteAccountingCategoryResponse403Headers the declared response headers of an HTTP 403 response for DeleteAccountingCategory
 type DeleteAccountingCategoryResponse403Headers struct {
+	RequestId *string
+}
+
+// DeleteAccountingCategoryResponse404Headers the declared response headers of an HTTP 404 response for DeleteAccountingCategory
+type DeleteAccountingCategoryResponse404Headers struct {
+	RequestId *string
+}
+
+// DeleteAccountingCategoryResponse422Headers the declared response headers of an HTTP 422 response for DeleteAccountingCategory
+type DeleteAccountingCategoryResponse422Headers struct {
 	RequestId *string
 }
 
@@ -26732,19 +26807,24 @@ type DeleteAccountingCategoryResponse503Headers struct {
 	RequestId *string
 }
 
+// DeleteAccountingCategoryResponseDefaultHeaders the declared response headers of an HTTP default response for DeleteAccountingCategory
+type DeleteAccountingCategoryResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type DeleteAccountingCategoryResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON400 the response for an HTTP 400 `application/json` response
-	JSON400 *ErrorWithId
+	JSON400 *Error
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *Unauthorized
 	// JSON403 the response for an HTTP 403 `application/json` response
 	JSON403 *Forbidden
 	// JSON404 the response for an HTTP 404 `application/json` response
-	JSON404 *ErrorWithId
+	JSON404 *Error
 	// JSON422 the response for an HTTP 422 `application/json` response
-	JSON422 *ErrorWithId
+	JSON422 *Error
 	// JSON429 the response for an HTTP 429 `application/json` response
 	JSON429 *TooManyRequests
 	// JSON500 the response for an HTTP 500 `application/json` response
@@ -26752,21 +26832,31 @@ type DeleteAccountingCategoryResponse struct {
 	// JSON503 the response for an HTTP 503 `application/json` response
 	JSON503 *ServiceUnavailable
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *ErrorWithId
+	JSONDefault *UnexpectedError
+	// Headers204 the parsed response headers for an HTTP 204 response
+	Headers204 *DeleteAccountingCategoryResponse204Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *DeleteAccountingCategoryResponse400Headers
 	// Headers401 the parsed response headers for an HTTP 401 response
 	Headers401 *DeleteAccountingCategoryResponse401Headers
 	// Headers403 the parsed response headers for an HTTP 403 response
 	Headers403 *DeleteAccountingCategoryResponse403Headers
+	// Headers404 the parsed response headers for an HTTP 404 response
+	Headers404 *DeleteAccountingCategoryResponse404Headers
+	// Headers422 the parsed response headers for an HTTP 422 response
+	Headers422 *DeleteAccountingCategoryResponse422Headers
 	// Headers429 the parsed response headers for an HTTP 429 response
 	Headers429 *DeleteAccountingCategoryResponse429Headers
 	// Headers500 the parsed response headers for an HTTP 500 response
 	Headers500 *DeleteAccountingCategoryResponse500Headers
 	// Headers503 the parsed response headers for an HTTP 503 response
 	Headers503 *DeleteAccountingCategoryResponse503Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *DeleteAccountingCategoryResponseDefaultHeaders
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r DeleteAccountingCategoryResponse) GetJSON400() *ErrorWithId {
+func (r DeleteAccountingCategoryResponse) GetJSON400() *Error {
 	return r.JSON400
 }
 
@@ -26781,12 +26871,12 @@ func (r DeleteAccountingCategoryResponse) GetJSON403() *Forbidden {
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r DeleteAccountingCategoryResponse) GetJSON404() *ErrorWithId {
+func (r DeleteAccountingCategoryResponse) GetJSON404() *Error {
 	return r.JSON404
 }
 
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
-func (r DeleteAccountingCategoryResponse) GetJSON422() *ErrorWithId {
+func (r DeleteAccountingCategoryResponse) GetJSON422() *Error {
 	return r.JSON422
 }
 
@@ -26806,7 +26896,7 @@ func (r DeleteAccountingCategoryResponse) GetJSON503() *ServiceUnavailable {
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r DeleteAccountingCategoryResponse) GetJSONDefault() *ErrorWithId {
+func (r DeleteAccountingCategoryResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -26839,6 +26929,16 @@ func (r DeleteAccountingCategoryResponse) ContentType() string {
 	return ""
 }
 
+// GetAccountingCategoryResponse200Headers the declared response headers of an HTTP 200 response for GetAccountingCategory
+type GetAccountingCategoryResponse200Headers struct {
+	RequestId *string
+}
+
+// GetAccountingCategoryResponse400Headers the declared response headers of an HTTP 400 response for GetAccountingCategory
+type GetAccountingCategoryResponse400Headers struct {
+	RequestId *string
+}
+
 // GetAccountingCategoryResponse401Headers the declared response headers of an HTTP 401 response for GetAccountingCategory
 type GetAccountingCategoryResponse401Headers struct {
 	RequestId *string
@@ -26846,6 +26946,11 @@ type GetAccountingCategoryResponse401Headers struct {
 
 // GetAccountingCategoryResponse403Headers the declared response headers of an HTTP 403 response for GetAccountingCategory
 type GetAccountingCategoryResponse403Headers struct {
+	RequestId *string
+}
+
+// GetAccountingCategoryResponse404Headers the declared response headers of an HTTP 404 response for GetAccountingCategory
+type GetAccountingCategoryResponse404Headers struct {
 	RequestId *string
 }
 
@@ -26865,19 +26970,24 @@ type GetAccountingCategoryResponse503Headers struct {
 	RequestId *string
 }
 
+// GetAccountingCategoryResponseDefaultHeaders the declared response headers of an HTTP default response for GetAccountingCategory
+type GetAccountingCategoryResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type GetAccountingCategoryResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *AccountingCategoryResponse
 	// JSON400 the response for an HTTP 400 `application/json` response
-	JSON400 *ErrorWithId
+	JSON400 *Error
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *Unauthorized
 	// JSON403 the response for an HTTP 403 `application/json` response
 	JSON403 *Forbidden
 	// JSON404 the response for an HTTP 404 `application/json` response
-	JSON404 *ErrorWithId
+	JSON404 *Error
 	// JSON429 the response for an HTTP 429 `application/json` response
 	JSON429 *TooManyRequests
 	// JSON500 the response for an HTTP 500 `application/json` response
@@ -26885,17 +26995,25 @@ type GetAccountingCategoryResponse struct {
 	// JSON503 the response for an HTTP 503 `application/json` response
 	JSON503 *ServiceUnavailable
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *ErrorWithId
+	JSONDefault *UnexpectedError
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *GetAccountingCategoryResponse200Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *GetAccountingCategoryResponse400Headers
 	// Headers401 the parsed response headers for an HTTP 401 response
 	Headers401 *GetAccountingCategoryResponse401Headers
 	// Headers403 the parsed response headers for an HTTP 403 response
 	Headers403 *GetAccountingCategoryResponse403Headers
+	// Headers404 the parsed response headers for an HTTP 404 response
+	Headers404 *GetAccountingCategoryResponse404Headers
 	// Headers429 the parsed response headers for an HTTP 429 response
 	Headers429 *GetAccountingCategoryResponse429Headers
 	// Headers500 the parsed response headers for an HTTP 500 response
 	Headers500 *GetAccountingCategoryResponse500Headers
 	// Headers503 the parsed response headers for an HTTP 503 response
 	Headers503 *GetAccountingCategoryResponse503Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *GetAccountingCategoryResponseDefaultHeaders
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -26904,7 +27022,7 @@ func (r GetAccountingCategoryResponse) GetJSON200() *AccountingCategoryResponse 
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r GetAccountingCategoryResponse) GetJSON400() *ErrorWithId {
+func (r GetAccountingCategoryResponse) GetJSON400() *Error {
 	return r.JSON400
 }
 
@@ -26919,7 +27037,7 @@ func (r GetAccountingCategoryResponse) GetJSON403() *Forbidden {
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r GetAccountingCategoryResponse) GetJSON404() *ErrorWithId {
+func (r GetAccountingCategoryResponse) GetJSON404() *Error {
 	return r.JSON404
 }
 
@@ -26939,7 +27057,7 @@ func (r GetAccountingCategoryResponse) GetJSON503() *ServiceUnavailable {
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r GetAccountingCategoryResponse) GetJSONDefault() *ErrorWithId {
+func (r GetAccountingCategoryResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -26972,6 +27090,16 @@ func (r GetAccountingCategoryResponse) ContentType() string {
 	return ""
 }
 
+// UpdateAccountingCategoryResponse204Headers the declared response headers of an HTTP 204 response for UpdateAccountingCategory
+type UpdateAccountingCategoryResponse204Headers struct {
+	RequestId *string
+}
+
+// UpdateAccountingCategoryResponse400Headers the declared response headers of an HTTP 400 response for UpdateAccountingCategory
+type UpdateAccountingCategoryResponse400Headers struct {
+	RequestId *string
+}
+
 // UpdateAccountingCategoryResponse401Headers the declared response headers of an HTTP 401 response for UpdateAccountingCategory
 type UpdateAccountingCategoryResponse401Headers struct {
 	RequestId *string
@@ -26979,6 +27107,21 @@ type UpdateAccountingCategoryResponse401Headers struct {
 
 // UpdateAccountingCategoryResponse403Headers the declared response headers of an HTTP 403 response for UpdateAccountingCategory
 type UpdateAccountingCategoryResponse403Headers struct {
+	RequestId *string
+}
+
+// UpdateAccountingCategoryResponse404Headers the declared response headers of an HTTP 404 response for UpdateAccountingCategory
+type UpdateAccountingCategoryResponse404Headers struct {
+	RequestId *string
+}
+
+// UpdateAccountingCategoryResponse409Headers the declared response headers of an HTTP 409 response for UpdateAccountingCategory
+type UpdateAccountingCategoryResponse409Headers struct {
+	RequestId *string
+}
+
+// UpdateAccountingCategoryResponse422Headers the declared response headers of an HTTP 422 response for UpdateAccountingCategory
+type UpdateAccountingCategoryResponse422Headers struct {
 	RequestId *string
 }
 
@@ -26998,21 +27141,26 @@ type UpdateAccountingCategoryResponse503Headers struct {
 	RequestId *string
 }
 
+// UpdateAccountingCategoryResponseDefaultHeaders the declared response headers of an HTTP default response for UpdateAccountingCategory
+type UpdateAccountingCategoryResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type UpdateAccountingCategoryResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON400 the response for an HTTP 400 `application/json` response
-	JSON400 *ErrorWithId
+	JSON400 *Error
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *Unauthorized
 	// JSON403 the response for an HTTP 403 `application/json` response
 	JSON403 *Forbidden
 	// JSON404 the response for an HTTP 404 `application/json` response
-	JSON404 *ErrorWithId
+	JSON404 *Error
 	// JSON409 the response for an HTTP 409 `application/json` response
-	JSON409 *ErrorWithId
+	JSON409 *Error
 	// JSON422 the response for an HTTP 422 `application/json` response
-	JSON422 *ErrorWithId
+	JSON422 *Error
 	// JSON429 the response for an HTTP 429 `application/json` response
 	JSON429 *TooManyRequests
 	// JSON500 the response for an HTTP 500 `application/json` response
@@ -27020,21 +27168,33 @@ type UpdateAccountingCategoryResponse struct {
 	// JSON503 the response for an HTTP 503 `application/json` response
 	JSON503 *ServiceUnavailable
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *ErrorWithId
+	JSONDefault *UnexpectedError
+	// Headers204 the parsed response headers for an HTTP 204 response
+	Headers204 *UpdateAccountingCategoryResponse204Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *UpdateAccountingCategoryResponse400Headers
 	// Headers401 the parsed response headers for an HTTP 401 response
 	Headers401 *UpdateAccountingCategoryResponse401Headers
 	// Headers403 the parsed response headers for an HTTP 403 response
 	Headers403 *UpdateAccountingCategoryResponse403Headers
+	// Headers404 the parsed response headers for an HTTP 404 response
+	Headers404 *UpdateAccountingCategoryResponse404Headers
+	// Headers409 the parsed response headers for an HTTP 409 response
+	Headers409 *UpdateAccountingCategoryResponse409Headers
+	// Headers422 the parsed response headers for an HTTP 422 response
+	Headers422 *UpdateAccountingCategoryResponse422Headers
 	// Headers429 the parsed response headers for an HTTP 429 response
 	Headers429 *UpdateAccountingCategoryResponse429Headers
 	// Headers500 the parsed response headers for an HTTP 500 response
 	Headers500 *UpdateAccountingCategoryResponse500Headers
 	// Headers503 the parsed response headers for an HTTP 503 response
 	Headers503 *UpdateAccountingCategoryResponse503Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *UpdateAccountingCategoryResponseDefaultHeaders
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r UpdateAccountingCategoryResponse) GetJSON400() *ErrorWithId {
+func (r UpdateAccountingCategoryResponse) GetJSON400() *Error {
 	return r.JSON400
 }
 
@@ -27049,17 +27209,17 @@ func (r UpdateAccountingCategoryResponse) GetJSON403() *Forbidden {
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r UpdateAccountingCategoryResponse) GetJSON404() *ErrorWithId {
+func (r UpdateAccountingCategoryResponse) GetJSON404() *Error {
 	return r.JSON404
 }
 
 // GetJSON409 returns the response for an HTTP 409 `application/json` response
-func (r UpdateAccountingCategoryResponse) GetJSON409() *ErrorWithId {
+func (r UpdateAccountingCategoryResponse) GetJSON409() *Error {
 	return r.JSON409
 }
 
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
-func (r UpdateAccountingCategoryResponse) GetJSON422() *ErrorWithId {
+func (r UpdateAccountingCategoryResponse) GetJSON422() *Error {
 	return r.JSON422
 }
 
@@ -27079,7 +27239,7 @@ func (r UpdateAccountingCategoryResponse) GetJSON503() *ServiceUnavailable {
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r UpdateAccountingCategoryResponse) GetJSONDefault() *ErrorWithId {
+func (r UpdateAccountingCategoryResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -27112,13 +27272,27 @@ func (r UpdateAccountingCategoryResponse) ContentType() string {
 	return ""
 }
 
+// GetAccountsResponse200Headers the declared response headers of an HTTP 200 response for GetAccounts
+type GetAccountsResponse200Headers struct {
+	RequestId *string
+}
+
+// GetAccountsResponseDefaultHeaders the declared response headers of an HTTP default response for GetAccounts
+type GetAccountsResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type GetAccountsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *Accounts
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *Error
+	JSONDefault *UnexpectedError
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *GetAccountsResponse200Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *GetAccountsResponseDefaultHeaders
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -27127,7 +27301,7 @@ func (r GetAccountsResponse) GetJSON200() *Accounts {
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r GetAccountsResponse) GetJSONDefault() *Error {
+func (r GetAccountsResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -27160,13 +27334,27 @@ func (r GetAccountsResponse) ContentType() string {
 	return ""
 }
 
+// GetAccountResponse200Headers the declared response headers of an HTTP 200 response for GetAccount
+type GetAccountResponse200Headers struct {
+	RequestId *string
+}
+
+// GetAccountResponseDefaultHeaders the declared response headers of an HTTP default response for GetAccount
+type GetAccountResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type GetAccountResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *Account
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *Error
+	JSONDefault *UnexpectedError
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *GetAccountResponse200Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *GetAccountResponseDefaultHeaders
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -27175,7 +27363,7 @@ func (r GetAccountResponse) GetJSON200() *Account {
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r GetAccountResponse) GetJSONDefault() *Error {
+func (r GetAccountResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -27208,13 +27396,27 @@ func (r GetAccountResponse) ContentType() string {
 	return ""
 }
 
+// GetAccountDetailsResponse200Headers the declared response headers of an HTTP 200 response for GetAccountDetails
+type GetAccountDetailsResponse200Headers struct {
+	RequestId *string
+}
+
+// GetAccountDetailsResponseDefaultHeaders the declared response headers of an HTTP default response for GetAccountDetails
+type GetAccountDetailsResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type GetAccountDetailsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *AccountBankDetailsItems
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *Error
+	JSONDefault *UnexpectedError
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *GetAccountDetailsResponse200Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *GetAccountDetailsResponseDefaultHeaders
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -27223,7 +27425,7 @@ func (r GetAccountDetailsResponse) GetJSON200() *AccountBankDetailsItems {
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r GetAccountDetailsResponse) GetJSONDefault() *Error {
+func (r GetAccountDetailsResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -27287,23 +27489,28 @@ type SearchCashflowResponse429Headers struct {
 	RetryAfter *int
 }
 
+// SearchCashflowResponseDefaultHeaders the declared response headers of an HTTP default response for SearchCashflow
+type SearchCashflowResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type SearchCashflowResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *AnalyticsCashflowResponse
 	// JSON400 the response for an HTTP 400 `application/json` response
-	JSON400 *AnalyticsBadRequest
+	JSON400 *BadRequestAnalytics
 	// JSON401 the response for an HTTP 401 `application/json` response
-	JSON401 *Unauthorized
+	JSON401 *UnauthorizedV2
 	// JSON403 the response for an HTTP 403 `application/json` response
 	JSON403 *ForbiddenAnalytics
 	// JSON422 the response for an HTTP 422 `application/json` response
-	JSON422 *AnalyticsNotEnabled
+	JSON422 *UnprocessableEntityAnalyticsNotEnabled
 	// JSON429 the response for an HTTP 429 `application/json` response
-	JSON429 *AnalyticsRateLimited
+	JSON429 *TooManyRequestsV2
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *ErrorWithId
+	JSONDefault *UnexpectedErrorV2
 	// Headers200 the parsed response headers for an HTTP 200 response
 	Headers200 *SearchCashflowResponse200Headers
 	// Headers400 the parsed response headers for an HTTP 400 response
@@ -27316,6 +27523,8 @@ type SearchCashflowResponse struct {
 	Headers422 *SearchCashflowResponse422Headers
 	// Headers429 the parsed response headers for an HTTP 429 response
 	Headers429 *SearchCashflowResponse429Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *SearchCashflowResponseDefaultHeaders
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -27324,12 +27533,12 @@ func (r SearchCashflowResponse) GetJSON200() *AnalyticsCashflowResponse {
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r SearchCashflowResponse) GetJSON400() *AnalyticsBadRequest {
+func (r SearchCashflowResponse) GetJSON400() *BadRequestAnalytics {
 	return r.JSON400
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r SearchCashflowResponse) GetJSON401() *Unauthorized {
+func (r SearchCashflowResponse) GetJSON401() *UnauthorizedV2 {
 	return r.JSON401
 }
 
@@ -27339,17 +27548,17 @@ func (r SearchCashflowResponse) GetJSON403() *ForbiddenAnalytics {
 }
 
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
-func (r SearchCashflowResponse) GetJSON422() *AnalyticsNotEnabled {
+func (r SearchCashflowResponse) GetJSON422() *UnprocessableEntityAnalyticsNotEnabled {
 	return r.JSON422
 }
 
 // GetJSON429 returns the response for an HTTP 429 `application/json` response
-func (r SearchCashflowResponse) GetJSON429() *AnalyticsRateLimited {
+func (r SearchCashflowResponse) GetJSON429() *TooManyRequestsV2 {
 	return r.JSON429
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r SearchCashflowResponse) GetJSONDefault() *ErrorWithId {
+func (r SearchCashflowResponse) GetJSONDefault() *UnexpectedErrorV2 {
 	return r.JSONDefault
 }
 
@@ -27413,23 +27622,28 @@ type SearchIncomeBreakdownResponse429Headers struct {
 	RetryAfter *int
 }
 
+// SearchIncomeBreakdownResponseDefaultHeaders the declared response headers of an HTTP default response for SearchIncomeBreakdown
+type SearchIncomeBreakdownResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type SearchIncomeBreakdownResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *AnalyticsIncomeBreakdownResponse
 	// JSON400 the response for an HTTP 400 `application/json` response
-	JSON400 *AnalyticsBadRequest
+	JSON400 *BadRequestAnalytics
 	// JSON401 the response for an HTTP 401 `application/json` response
-	JSON401 *Unauthorized
+	JSON401 *UnauthorizedV2
 	// JSON403 the response for an HTTP 403 `application/json` response
 	JSON403 *ForbiddenAnalytics
 	// JSON422 the response for an HTTP 422 `application/json` response
-	JSON422 *AnalyticsNotEnabled
+	JSON422 *UnprocessableEntityAnalyticsNotEnabled
 	// JSON429 the response for an HTTP 429 `application/json` response
-	JSON429 *AnalyticsRateLimited
+	JSON429 *TooManyRequestsV2
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *ErrorWithId
+	JSONDefault *UnexpectedErrorV2
 	// Headers200 the parsed response headers for an HTTP 200 response
 	Headers200 *SearchIncomeBreakdownResponse200Headers
 	// Headers400 the parsed response headers for an HTTP 400 response
@@ -27442,6 +27656,8 @@ type SearchIncomeBreakdownResponse struct {
 	Headers422 *SearchIncomeBreakdownResponse422Headers
 	// Headers429 the parsed response headers for an HTTP 429 response
 	Headers429 *SearchIncomeBreakdownResponse429Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *SearchIncomeBreakdownResponseDefaultHeaders
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -27450,12 +27666,12 @@ func (r SearchIncomeBreakdownResponse) GetJSON200() *AnalyticsIncomeBreakdownRes
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r SearchIncomeBreakdownResponse) GetJSON400() *AnalyticsBadRequest {
+func (r SearchIncomeBreakdownResponse) GetJSON400() *BadRequestAnalytics {
 	return r.JSON400
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r SearchIncomeBreakdownResponse) GetJSON401() *Unauthorized {
+func (r SearchIncomeBreakdownResponse) GetJSON401() *UnauthorizedV2 {
 	return r.JSON401
 }
 
@@ -27465,17 +27681,17 @@ func (r SearchIncomeBreakdownResponse) GetJSON403() *ForbiddenAnalytics {
 }
 
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
-func (r SearchIncomeBreakdownResponse) GetJSON422() *AnalyticsNotEnabled {
+func (r SearchIncomeBreakdownResponse) GetJSON422() *UnprocessableEntityAnalyticsNotEnabled {
 	return r.JSON422
 }
 
 // GetJSON429 returns the response for an HTTP 429 `application/json` response
-func (r SearchIncomeBreakdownResponse) GetJSON429() *AnalyticsRateLimited {
+func (r SearchIncomeBreakdownResponse) GetJSON429() *TooManyRequestsV2 {
 	return r.JSON429
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r SearchIncomeBreakdownResponse) GetJSONDefault() *ErrorWithId {
+func (r SearchIncomeBreakdownResponse) GetJSONDefault() *UnexpectedErrorV2 {
 	return r.JSONDefault
 }
 
@@ -27539,23 +27755,28 @@ type SearchIncomeResponse429Headers struct {
 	RetryAfter *int
 }
 
+// SearchIncomeResponseDefaultHeaders the declared response headers of an HTTP default response for SearchIncome
+type SearchIncomeResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type SearchIncomeResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *AnalyticsIncomeSearchResponse
 	// JSON400 the response for an HTTP 400 `application/json` response
-	JSON400 *AnalyticsBadRequest
+	JSON400 *BadRequestAnalytics
 	// JSON401 the response for an HTTP 401 `application/json` response
-	JSON401 *Unauthorized
+	JSON401 *UnauthorizedV2
 	// JSON403 the response for an HTTP 403 `application/json` response
 	JSON403 *ForbiddenAnalytics
 	// JSON422 the response for an HTTP 422 `application/json` response
-	JSON422 *AnalyticsNotEnabled
+	JSON422 *UnprocessableEntityAnalyticsNotEnabled
 	// JSON429 the response for an HTTP 429 `application/json` response
-	JSON429 *AnalyticsRateLimited
+	JSON429 *TooManyRequestsV2
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *ErrorWithId
+	JSONDefault *UnexpectedErrorV2
 	// Headers200 the parsed response headers for an HTTP 200 response
 	Headers200 *SearchIncomeResponse200Headers
 	// Headers400 the parsed response headers for an HTTP 400 response
@@ -27568,6 +27789,8 @@ type SearchIncomeResponse struct {
 	Headers422 *SearchIncomeResponse422Headers
 	// Headers429 the parsed response headers for an HTTP 429 response
 	Headers429 *SearchIncomeResponse429Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *SearchIncomeResponseDefaultHeaders
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -27576,12 +27799,12 @@ func (r SearchIncomeResponse) GetJSON200() *AnalyticsIncomeSearchResponse {
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r SearchIncomeResponse) GetJSON400() *AnalyticsBadRequest {
+func (r SearchIncomeResponse) GetJSON400() *BadRequestAnalytics {
 	return r.JSON400
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r SearchIncomeResponse) GetJSON401() *Unauthorized {
+func (r SearchIncomeResponse) GetJSON401() *UnauthorizedV2 {
 	return r.JSON401
 }
 
@@ -27591,17 +27814,17 @@ func (r SearchIncomeResponse) GetJSON403() *ForbiddenAnalytics {
 }
 
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
-func (r SearchIncomeResponse) GetJSON422() *AnalyticsNotEnabled {
+func (r SearchIncomeResponse) GetJSON422() *UnprocessableEntityAnalyticsNotEnabled {
 	return r.JSON422
 }
 
 // GetJSON429 returns the response for an HTTP 429 `application/json` response
-func (r SearchIncomeResponse) GetJSON429() *AnalyticsRateLimited {
+func (r SearchIncomeResponse) GetJSON429() *TooManyRequestsV2 {
 	return r.JSON429
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r SearchIncomeResponse) GetJSONDefault() *ErrorWithId {
+func (r SearchIncomeResponse) GetJSONDefault() *UnexpectedErrorV2 {
 	return r.JSONDefault
 }
 
@@ -27665,23 +27888,28 @@ type SearchSpendingBreakdownResponse429Headers struct {
 	RetryAfter *int
 }
 
+// SearchSpendingBreakdownResponseDefaultHeaders the declared response headers of an HTTP default response for SearchSpendingBreakdown
+type SearchSpendingBreakdownResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type SearchSpendingBreakdownResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *AnalyticsSpendingBreakdownResponse
 	// JSON400 the response for an HTTP 400 `application/json` response
-	JSON400 *AnalyticsBadRequest
+	JSON400 *BadRequestAnalytics
 	// JSON401 the response for an HTTP 401 `application/json` response
-	JSON401 *Unauthorized
+	JSON401 *UnauthorizedV2
 	// JSON403 the response for an HTTP 403 `application/json` response
 	JSON403 *ForbiddenAnalytics
 	// JSON422 the response for an HTTP 422 `application/json` response
-	JSON422 *AnalyticsNotEnabled
+	JSON422 *UnprocessableEntityAnalyticsNotEnabled
 	// JSON429 the response for an HTTP 429 `application/json` response
-	JSON429 *AnalyticsRateLimited
+	JSON429 *TooManyRequestsV2
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *ErrorWithId
+	JSONDefault *UnexpectedErrorV2
 	// Headers200 the parsed response headers for an HTTP 200 response
 	Headers200 *SearchSpendingBreakdownResponse200Headers
 	// Headers400 the parsed response headers for an HTTP 400 response
@@ -27694,6 +27922,8 @@ type SearchSpendingBreakdownResponse struct {
 	Headers422 *SearchSpendingBreakdownResponse422Headers
 	// Headers429 the parsed response headers for an HTTP 429 response
 	Headers429 *SearchSpendingBreakdownResponse429Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *SearchSpendingBreakdownResponseDefaultHeaders
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -27702,12 +27932,12 @@ func (r SearchSpendingBreakdownResponse) GetJSON200() *AnalyticsSpendingBreakdow
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r SearchSpendingBreakdownResponse) GetJSON400() *AnalyticsBadRequest {
+func (r SearchSpendingBreakdownResponse) GetJSON400() *BadRequestAnalytics {
 	return r.JSON400
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r SearchSpendingBreakdownResponse) GetJSON401() *Unauthorized {
+func (r SearchSpendingBreakdownResponse) GetJSON401() *UnauthorizedV2 {
 	return r.JSON401
 }
 
@@ -27717,17 +27947,17 @@ func (r SearchSpendingBreakdownResponse) GetJSON403() *ForbiddenAnalytics {
 }
 
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
-func (r SearchSpendingBreakdownResponse) GetJSON422() *AnalyticsNotEnabled {
+func (r SearchSpendingBreakdownResponse) GetJSON422() *UnprocessableEntityAnalyticsNotEnabled {
 	return r.JSON422
 }
 
 // GetJSON429 returns the response for an HTTP 429 `application/json` response
-func (r SearchSpendingBreakdownResponse) GetJSON429() *AnalyticsRateLimited {
+func (r SearchSpendingBreakdownResponse) GetJSON429() *TooManyRequestsV2 {
 	return r.JSON429
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r SearchSpendingBreakdownResponse) GetJSONDefault() *ErrorWithId {
+func (r SearchSpendingBreakdownResponse) GetJSONDefault() *UnexpectedErrorV2 {
 	return r.JSONDefault
 }
 
@@ -27791,23 +28021,28 @@ type SearchSpendingResponse429Headers struct {
 	RetryAfter *int
 }
 
+// SearchSpendingResponseDefaultHeaders the declared response headers of an HTTP default response for SearchSpending
+type SearchSpendingResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type SearchSpendingResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *AnalyticsSpendingSearchResponse
 	// JSON400 the response for an HTTP 400 `application/json` response
-	JSON400 *AnalyticsBadRequest
+	JSON400 *BadRequestAnalytics
 	// JSON401 the response for an HTTP 401 `application/json` response
-	JSON401 *Unauthorized
+	JSON401 *UnauthorizedV2
 	// JSON403 the response for an HTTP 403 `application/json` response
 	JSON403 *ForbiddenAnalytics
 	// JSON422 the response for an HTTP 422 `application/json` response
-	JSON422 *AnalyticsNotEnabled
+	JSON422 *UnprocessableEntityAnalyticsNotEnabled
 	// JSON429 the response for an HTTP 429 `application/json` response
-	JSON429 *AnalyticsRateLimited
+	JSON429 *TooManyRequestsV2
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *ErrorWithId
+	JSONDefault *UnexpectedErrorV2
 	// Headers200 the parsed response headers for an HTTP 200 response
 	Headers200 *SearchSpendingResponse200Headers
 	// Headers400 the parsed response headers for an HTTP 400 response
@@ -27820,6 +28055,8 @@ type SearchSpendingResponse struct {
 	Headers422 *SearchSpendingResponse422Headers
 	// Headers429 the parsed response headers for an HTTP 429 response
 	Headers429 *SearchSpendingResponse429Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *SearchSpendingResponseDefaultHeaders
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -27828,12 +28065,12 @@ func (r SearchSpendingResponse) GetJSON200() *AnalyticsSpendingSearchResponse {
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r SearchSpendingResponse) GetJSON400() *AnalyticsBadRequest {
+func (r SearchSpendingResponse) GetJSON400() *BadRequestAnalytics {
 	return r.JSON400
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r SearchSpendingResponse) GetJSON401() *Unauthorized {
+func (r SearchSpendingResponse) GetJSON401() *UnauthorizedV2 {
 	return r.JSON401
 }
 
@@ -27843,17 +28080,17 @@ func (r SearchSpendingResponse) GetJSON403() *ForbiddenAnalytics {
 }
 
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
-func (r SearchSpendingResponse) GetJSON422() *AnalyticsNotEnabled {
+func (r SearchSpendingResponse) GetJSON422() *UnprocessableEntityAnalyticsNotEnabled {
 	return r.JSON422
 }
 
 // GetJSON429 returns the response for an HTTP 429 `application/json` response
-func (r SearchSpendingResponse) GetJSON429() *AnalyticsRateLimited {
+func (r SearchSpendingResponse) GetJSON429() *TooManyRequestsV2 {
 	return r.JSON429
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r SearchSpendingResponse) GetJSONDefault() *ErrorWithId {
+func (r SearchSpendingResponse) GetJSONDefault() *UnexpectedErrorV2 {
 	return r.JSONDefault
 }
 
@@ -27917,23 +28154,28 @@ type SearchTotalWealthBreakdownResponse429Headers struct {
 	RetryAfter *int
 }
 
+// SearchTotalWealthBreakdownResponseDefaultHeaders the declared response headers of an HTTP default response for SearchTotalWealthBreakdown
+type SearchTotalWealthBreakdownResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type SearchTotalWealthBreakdownResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *AnalyticsTotalWealthBreakdownResponse
 	// JSON400 the response for an HTTP 400 `application/json` response
-	JSON400 *AnalyticsBadRequest
+	JSON400 *BadRequestAnalytics
 	// JSON401 the response for an HTTP 401 `application/json` response
-	JSON401 *Unauthorized
+	JSON401 *UnauthorizedV2
 	// JSON403 the response for an HTTP 403 `application/json` response
 	JSON403 *ForbiddenAnalytics
 	// JSON422 the response for an HTTP 422 `application/json` response
-	JSON422 *AnalyticsNotEnabled
+	JSON422 *UnprocessableEntityAnalyticsNotEnabled
 	// JSON429 the response for an HTTP 429 `application/json` response
-	JSON429 *AnalyticsRateLimited
+	JSON429 *TooManyRequestsV2
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *ErrorWithId
+	JSONDefault *UnexpectedErrorV2
 	// Headers200 the parsed response headers for an HTTP 200 response
 	Headers200 *SearchTotalWealthBreakdownResponse200Headers
 	// Headers400 the parsed response headers for an HTTP 400 response
@@ -27946,6 +28188,8 @@ type SearchTotalWealthBreakdownResponse struct {
 	Headers422 *SearchTotalWealthBreakdownResponse422Headers
 	// Headers429 the parsed response headers for an HTTP 429 response
 	Headers429 *SearchTotalWealthBreakdownResponse429Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *SearchTotalWealthBreakdownResponseDefaultHeaders
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -27954,12 +28198,12 @@ func (r SearchTotalWealthBreakdownResponse) GetJSON200() *AnalyticsTotalWealthBr
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r SearchTotalWealthBreakdownResponse) GetJSON400() *AnalyticsBadRequest {
+func (r SearchTotalWealthBreakdownResponse) GetJSON400() *BadRequestAnalytics {
 	return r.JSON400
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r SearchTotalWealthBreakdownResponse) GetJSON401() *Unauthorized {
+func (r SearchTotalWealthBreakdownResponse) GetJSON401() *UnauthorizedV2 {
 	return r.JSON401
 }
 
@@ -27969,17 +28213,17 @@ func (r SearchTotalWealthBreakdownResponse) GetJSON403() *ForbiddenAnalytics {
 }
 
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
-func (r SearchTotalWealthBreakdownResponse) GetJSON422() *AnalyticsNotEnabled {
+func (r SearchTotalWealthBreakdownResponse) GetJSON422() *UnprocessableEntityAnalyticsNotEnabled {
 	return r.JSON422
 }
 
 // GetJSON429 returns the response for an HTTP 429 `application/json` response
-func (r SearchTotalWealthBreakdownResponse) GetJSON429() *AnalyticsRateLimited {
+func (r SearchTotalWealthBreakdownResponse) GetJSON429() *TooManyRequestsV2 {
 	return r.JSON429
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r SearchTotalWealthBreakdownResponse) GetJSONDefault() *ErrorWithId {
+func (r SearchTotalWealthBreakdownResponse) GetJSONDefault() *UnexpectedErrorV2 {
 	return r.JSONDefault
 }
 
@@ -28043,23 +28287,28 @@ type SearchTotalWealthResponse429Headers struct {
 	RetryAfter *int
 }
 
+// SearchTotalWealthResponseDefaultHeaders the declared response headers of an HTTP default response for SearchTotalWealth
+type SearchTotalWealthResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type SearchTotalWealthResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *AnalyticsTotalWealthSearchResponse
 	// JSON400 the response for an HTTP 400 `application/json` response
-	JSON400 *AnalyticsBadRequest
+	JSON400 *BadRequestAnalytics
 	// JSON401 the response for an HTTP 401 `application/json` response
-	JSON401 *Unauthorized
+	JSON401 *UnauthorizedV2
 	// JSON403 the response for an HTTP 403 `application/json` response
 	JSON403 *ForbiddenAnalytics
 	// JSON422 the response for an HTTP 422 `application/json` response
-	JSON422 *AnalyticsNotEnabled
+	JSON422 *UnprocessableEntityAnalyticsNotEnabled
 	// JSON429 the response for an HTTP 429 `application/json` response
-	JSON429 *AnalyticsRateLimited
+	JSON429 *TooManyRequestsV2
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *ErrorWithId
+	JSONDefault *UnexpectedErrorV2
 	// Headers200 the parsed response headers for an HTTP 200 response
 	Headers200 *SearchTotalWealthResponse200Headers
 	// Headers400 the parsed response headers for an HTTP 400 response
@@ -28072,6 +28321,8 @@ type SearchTotalWealthResponse struct {
 	Headers422 *SearchTotalWealthResponse422Headers
 	// Headers429 the parsed response headers for an HTTP 429 response
 	Headers429 *SearchTotalWealthResponse429Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *SearchTotalWealthResponseDefaultHeaders
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -28080,12 +28331,12 @@ func (r SearchTotalWealthResponse) GetJSON200() *AnalyticsTotalWealthSearchRespo
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r SearchTotalWealthResponse) GetJSON400() *AnalyticsBadRequest {
+func (r SearchTotalWealthResponse) GetJSON400() *BadRequestAnalytics {
 	return r.JSON400
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r SearchTotalWealthResponse) GetJSON401() *Unauthorized {
+func (r SearchTotalWealthResponse) GetJSON401() *UnauthorizedV2 {
 	return r.JSON401
 }
 
@@ -28095,17 +28346,17 @@ func (r SearchTotalWealthResponse) GetJSON403() *ForbiddenAnalytics {
 }
 
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
-func (r SearchTotalWealthResponse) GetJSON422() *AnalyticsNotEnabled {
+func (r SearchTotalWealthResponse) GetJSON422() *UnprocessableEntityAnalyticsNotEnabled {
 	return r.JSON422
 }
 
 // GetJSON429 returns the response for an HTTP 429 `application/json` response
-func (r SearchTotalWealthResponse) GetJSON429() *AnalyticsRateLimited {
+func (r SearchTotalWealthResponse) GetJSON429() *TooManyRequestsV2 {
 	return r.JSON429
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r SearchTotalWealthResponse) GetJSONDefault() *ErrorWithId {
+func (r SearchTotalWealthResponse) GetJSONDefault() *UnexpectedErrorV2 {
 	return r.JSONDefault
 }
 
@@ -28138,6 +28389,26 @@ func (r SearchTotalWealthResponse) ContentType() string {
 	return ""
 }
 
+// GetCardInvitationsResponse200Headers the declared response headers of an HTTP 200 response for GetCardInvitations
+type GetCardInvitationsResponse200Headers struct {
+	RequestId *string
+}
+
+// GetCardInvitationsResponse400Headers the declared response headers of an HTTP 400 response for GetCardInvitations
+type GetCardInvitationsResponse400Headers struct {
+	RequestId *string
+}
+
+// GetCardInvitationsResponse401Headers the declared response headers of an HTTP 401 response for GetCardInvitations
+type GetCardInvitationsResponse401Headers struct {
+	RequestId *string
+}
+
+// GetCardInvitationsResponseDefaultHeaders the declared response headers of an HTTP default response for GetCardInvitations
+type GetCardInvitationsResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type GetCardInvitationsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -28146,9 +28417,17 @@ type GetCardInvitationsResponse struct {
 	// JSON400 the response for an HTTP 400 `application/json` response
 	JSON400 *Error
 	// JSON401 the response for an HTTP 401 `application/json` response
-	JSON401 *ErrorUnauthorized
+	JSON401 *Error
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *Error
+	JSONDefault *UnexpectedError
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *GetCardInvitationsResponse200Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *GetCardInvitationsResponse400Headers
+	// Headers401 the parsed response headers for an HTTP 401 response
+	Headers401 *GetCardInvitationsResponse401Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *GetCardInvitationsResponseDefaultHeaders
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -28162,12 +28441,12 @@ func (r GetCardInvitationsResponse) GetJSON400() *Error {
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r GetCardInvitationsResponse) GetJSON401() *ErrorUnauthorized {
+func (r GetCardInvitationsResponse) GetJSON401() *Error {
 	return r.JSON401
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r GetCardInvitationsResponse) GetJSONDefault() *Error {
+func (r GetCardInvitationsResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -28200,6 +28479,41 @@ func (r GetCardInvitationsResponse) ContentType() string {
 	return ""
 }
 
+// CreateCardInvitationResponse200Headers the declared response headers of an HTTP 200 response for CreateCardInvitation
+type CreateCardInvitationResponse200Headers struct {
+	RequestId *string
+}
+
+// CreateCardInvitationResponse400Headers the declared response headers of an HTTP 400 response for CreateCardInvitation
+type CreateCardInvitationResponse400Headers struct {
+	RequestId *string
+}
+
+// CreateCardInvitationResponse401Headers the declared response headers of an HTTP 401 response for CreateCardInvitation
+type CreateCardInvitationResponse401Headers struct {
+	RequestId *string
+}
+
+// CreateCardInvitationResponse404Headers the declared response headers of an HTTP 404 response for CreateCardInvitation
+type CreateCardInvitationResponse404Headers struct {
+	RequestId *string
+}
+
+// CreateCardInvitationResponse422Headers the declared response headers of an HTTP 422 response for CreateCardInvitation
+type CreateCardInvitationResponse422Headers struct {
+	RequestId *string
+}
+
+// CreateCardInvitationResponse429Headers the declared response headers of an HTTP 429 response for CreateCardInvitation
+type CreateCardInvitationResponse429Headers struct {
+	RequestId *string
+}
+
+// CreateCardInvitationResponseDefaultHeaders the declared response headers of an HTTP default response for CreateCardInvitation
+type CreateCardInvitationResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type CreateCardInvitationResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -28208,15 +28522,29 @@ type CreateCardInvitationResponse struct {
 	// JSON400 the response for an HTTP 400 `application/json` response
 	JSON400 *Error
 	// JSON401 the response for an HTTP 401 `application/json` response
-	JSON401 *ErrorUnauthorized
+	JSON401 *Error
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *Error
 	// JSON422 the response for an HTTP 422 `application/json` response
-	JSON422 *ErrorUnprocessableEntity
+	JSON422 *Error
 	// JSON429 the response for an HTTP 429 `application/json` response
 	JSON429 *Error
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *Error
+	JSONDefault *UnexpectedError
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *CreateCardInvitationResponse200Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *CreateCardInvitationResponse400Headers
+	// Headers401 the parsed response headers for an HTTP 401 response
+	Headers401 *CreateCardInvitationResponse401Headers
+	// Headers404 the parsed response headers for an HTTP 404 response
+	Headers404 *CreateCardInvitationResponse404Headers
+	// Headers422 the parsed response headers for an HTTP 422 response
+	Headers422 *CreateCardInvitationResponse422Headers
+	// Headers429 the parsed response headers for an HTTP 429 response
+	Headers429 *CreateCardInvitationResponse429Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *CreateCardInvitationResponseDefaultHeaders
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -28230,7 +28558,7 @@ func (r CreateCardInvitationResponse) GetJSON400() *Error {
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r CreateCardInvitationResponse) GetJSON401() *ErrorUnauthorized {
+func (r CreateCardInvitationResponse) GetJSON401() *Error {
 	return r.JSON401
 }
 
@@ -28240,7 +28568,7 @@ func (r CreateCardInvitationResponse) GetJSON404() *Error {
 }
 
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
-func (r CreateCardInvitationResponse) GetJSON422() *ErrorUnprocessableEntity {
+func (r CreateCardInvitationResponse) GetJSON422() *Error {
 	return r.JSON422
 }
 
@@ -28250,7 +28578,7 @@ func (r CreateCardInvitationResponse) GetJSON429() *Error {
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r CreateCardInvitationResponse) GetJSONDefault() *Error {
+func (r CreateCardInvitationResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -28283,6 +28611,31 @@ func (r CreateCardInvitationResponse) ContentType() string {
 	return ""
 }
 
+// GetCardInvitationResponse200Headers the declared response headers of an HTTP 200 response for GetCardInvitation
+type GetCardInvitationResponse200Headers struct {
+	RequestId *string
+}
+
+// GetCardInvitationResponse400Headers the declared response headers of an HTTP 400 response for GetCardInvitation
+type GetCardInvitationResponse400Headers struct {
+	RequestId *string
+}
+
+// GetCardInvitationResponse401Headers the declared response headers of an HTTP 401 response for GetCardInvitation
+type GetCardInvitationResponse401Headers struct {
+	RequestId *string
+}
+
+// GetCardInvitationResponse404Headers the declared response headers of an HTTP 404 response for GetCardInvitation
+type GetCardInvitationResponse404Headers struct {
+	RequestId *string
+}
+
+// GetCardInvitationResponseDefaultHeaders the declared response headers of an HTTP default response for GetCardInvitation
+type GetCardInvitationResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type GetCardInvitationResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -28291,11 +28644,21 @@ type GetCardInvitationResponse struct {
 	// JSON400 the response for an HTTP 400 `application/json` response
 	JSON400 *Error
 	// JSON401 the response for an HTTP 401 `application/json` response
-	JSON401 *ErrorUnauthorized
+	JSON401 *Error
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *Error
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *Error
+	JSONDefault *UnexpectedError
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *GetCardInvitationResponse200Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *GetCardInvitationResponse400Headers
+	// Headers401 the parsed response headers for an HTTP 401 response
+	Headers401 *GetCardInvitationResponse401Headers
+	// Headers404 the parsed response headers for an HTTP 404 response
+	Headers404 *GetCardInvitationResponse404Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *GetCardInvitationResponseDefaultHeaders
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -28309,7 +28672,7 @@ func (r GetCardInvitationResponse) GetJSON400() *Error {
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r GetCardInvitationResponse) GetJSON401() *ErrorUnauthorized {
+func (r GetCardInvitationResponse) GetJSON401() *Error {
 	return r.JSON401
 }
 
@@ -28319,7 +28682,7 @@ func (r GetCardInvitationResponse) GetJSON404() *Error {
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r GetCardInvitationResponse) GetJSONDefault() *Error {
+func (r GetCardInvitationResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -28352,6 +28715,36 @@ func (r GetCardInvitationResponse) ContentType() string {
 	return ""
 }
 
+// UpdateCardInvitationResponse200Headers the declared response headers of an HTTP 200 response for UpdateCardInvitation
+type UpdateCardInvitationResponse200Headers struct {
+	RequestId *string
+}
+
+// UpdateCardInvitationResponse400Headers the declared response headers of an HTTP 400 response for UpdateCardInvitation
+type UpdateCardInvitationResponse400Headers struct {
+	RequestId *string
+}
+
+// UpdateCardInvitationResponse401Headers the declared response headers of an HTTP 401 response for UpdateCardInvitation
+type UpdateCardInvitationResponse401Headers struct {
+	RequestId *string
+}
+
+// UpdateCardInvitationResponse404Headers the declared response headers of an HTTP 404 response for UpdateCardInvitation
+type UpdateCardInvitationResponse404Headers struct {
+	RequestId *string
+}
+
+// UpdateCardInvitationResponse422Headers the declared response headers of an HTTP 422 response for UpdateCardInvitation
+type UpdateCardInvitationResponse422Headers struct {
+	RequestId *string
+}
+
+// UpdateCardInvitationResponseDefaultHeaders the declared response headers of an HTTP default response for UpdateCardInvitation
+type UpdateCardInvitationResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type UpdateCardInvitationResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -28360,13 +28753,25 @@ type UpdateCardInvitationResponse struct {
 	// JSON400 the response for an HTTP 400 `application/json` response
 	JSON400 *Error
 	// JSON401 the response for an HTTP 401 `application/json` response
-	JSON401 *ErrorUnauthorized
+	JSON401 *Error
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *Error
 	// JSON422 the response for an HTTP 422 `application/json` response
-	JSON422 *ErrorUnprocessableEntity
+	JSON422 *Error
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *Error
+	JSONDefault *UnexpectedError
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *UpdateCardInvitationResponse200Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *UpdateCardInvitationResponse400Headers
+	// Headers401 the parsed response headers for an HTTP 401 response
+	Headers401 *UpdateCardInvitationResponse401Headers
+	// Headers404 the parsed response headers for an HTTP 404 response
+	Headers404 *UpdateCardInvitationResponse404Headers
+	// Headers422 the parsed response headers for an HTTP 422 response
+	Headers422 *UpdateCardInvitationResponse422Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *UpdateCardInvitationResponseDefaultHeaders
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -28380,7 +28785,7 @@ func (r UpdateCardInvitationResponse) GetJSON400() *Error {
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r UpdateCardInvitationResponse) GetJSON401() *ErrorUnauthorized {
+func (r UpdateCardInvitationResponse) GetJSON401() *Error {
 	return r.JSON401
 }
 
@@ -28390,12 +28795,12 @@ func (r UpdateCardInvitationResponse) GetJSON404() *Error {
 }
 
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
-func (r UpdateCardInvitationResponse) GetJSON422() *ErrorUnprocessableEntity {
+func (r UpdateCardInvitationResponse) GetJSON422() *Error {
 	return r.JSON422
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r UpdateCardInvitationResponse) GetJSONDefault() *Error {
+func (r UpdateCardInvitationResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -28428,19 +28833,61 @@ func (r UpdateCardInvitationResponse) ContentType() string {
 	return ""
 }
 
+// CancelCardInvitationResponse204Headers the declared response headers of an HTTP 204 response for CancelCardInvitation
+type CancelCardInvitationResponse204Headers struct {
+	RequestId *string
+}
+
+// CancelCardInvitationResponse400Headers the declared response headers of an HTTP 400 response for CancelCardInvitation
+type CancelCardInvitationResponse400Headers struct {
+	RequestId *string
+}
+
+// CancelCardInvitationResponse401Headers the declared response headers of an HTTP 401 response for CancelCardInvitation
+type CancelCardInvitationResponse401Headers struct {
+	RequestId *string
+}
+
+// CancelCardInvitationResponse404Headers the declared response headers of an HTTP 404 response for CancelCardInvitation
+type CancelCardInvitationResponse404Headers struct {
+	RequestId *string
+}
+
+// CancelCardInvitationResponse422Headers the declared response headers of an HTTP 422 response for CancelCardInvitation
+type CancelCardInvitationResponse422Headers struct {
+	RequestId *string
+}
+
+// CancelCardInvitationResponseDefaultHeaders the declared response headers of an HTTP default response for CancelCardInvitation
+type CancelCardInvitationResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type CancelCardInvitationResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON400 the response for an HTTP 400 `application/json` response
 	JSON400 *Error
 	// JSON401 the response for an HTTP 401 `application/json` response
-	JSON401 *ErrorUnauthorized
+	JSON401 *Error
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *Error
 	// JSON422 the response for an HTTP 422 `application/json` response
-	JSON422 *ErrorUnprocessableEntity
+	JSON422 *Error
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *Error
+	JSONDefault *UnexpectedError
+	// Headers204 the parsed response headers for an HTTP 204 response
+	Headers204 *CancelCardInvitationResponse204Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *CancelCardInvitationResponse400Headers
+	// Headers401 the parsed response headers for an HTTP 401 response
+	Headers401 *CancelCardInvitationResponse401Headers
+	// Headers404 the parsed response headers for an HTTP 404 response
+	Headers404 *CancelCardInvitationResponse404Headers
+	// Headers422 the parsed response headers for an HTTP 422 response
+	Headers422 *CancelCardInvitationResponse422Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *CancelCardInvitationResponseDefaultHeaders
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
@@ -28449,7 +28896,7 @@ func (r CancelCardInvitationResponse) GetJSON400() *Error {
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r CancelCardInvitationResponse) GetJSON401() *ErrorUnauthorized {
+func (r CancelCardInvitationResponse) GetJSON401() *Error {
 	return r.JSON401
 }
 
@@ -28459,12 +28906,12 @@ func (r CancelCardInvitationResponse) GetJSON404() *Error {
 }
 
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
-func (r CancelCardInvitationResponse) GetJSON422() *ErrorUnprocessableEntity {
+func (r CancelCardInvitationResponse) GetJSON422() *Error {
 	return r.JSON422
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r CancelCardInvitationResponse) GetJSONDefault() *Error {
+func (r CancelCardInvitationResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -28497,15 +28944,36 @@ func (r CancelCardInvitationResponse) ContentType() string {
 	return ""
 }
 
+// GetCardsResponse200Headers the declared response headers of an HTTP 200 response for GetCards
+type GetCardsResponse200Headers struct {
+	RequestId *string
+}
+
+// GetCardsResponse400Headers the declared response headers of an HTTP 400 response for GetCards
+type GetCardsResponse400Headers struct {
+	RequestId *string
+}
+
+// GetCardsResponseDefaultHeaders the declared response headers of an HTTP default response for GetCards
+type GetCardsResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type GetCardsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *CardsResponse
 	// JSON400 the response for an HTTP 400 `application/json` response
-	JSON400 *ErrorWithId
+	JSON400 *Error
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *Error
+	JSONDefault *UnexpectedError
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *GetCardsResponse200Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *GetCardsResponse400Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *GetCardsResponseDefaultHeaders
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -28514,12 +28982,12 @@ func (r GetCardsResponse) GetJSON200() *CardsResponse {
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r GetCardsResponse) GetJSON400() *ErrorWithId {
+func (r GetCardsResponse) GetJSON400() *Error {
 	return r.JSON400
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r GetCardsResponse) GetJSONDefault() *Error {
+func (r GetCardsResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -28552,6 +29020,36 @@ func (r GetCardsResponse) ContentType() string {
 	return ""
 }
 
+// CreateCardResponse200Headers the declared response headers of an HTTP 200 response for CreateCard
+type CreateCardResponse200Headers struct {
+	RequestId *string
+}
+
+// CreateCardResponse400Headers the declared response headers of an HTTP 400 response for CreateCard
+type CreateCardResponse400Headers struct {
+	RequestId *string
+}
+
+// CreateCardResponse404Headers the declared response headers of an HTTP 404 response for CreateCard
+type CreateCardResponse404Headers struct {
+	RequestId *string
+}
+
+// CreateCardResponse422Headers the declared response headers of an HTTP 422 response for CreateCard
+type CreateCardResponse422Headers struct {
+	RequestId *string
+}
+
+// CreateCardResponse429Headers the declared response headers of an HTTP 429 response for CreateCard
+type CreateCardResponse429Headers struct {
+	RequestId *string
+}
+
+// CreateCardResponseDefaultHeaders the declared response headers of an HTTP default response for CreateCard
+type CreateCardResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type CreateCardResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -28566,7 +29064,19 @@ type CreateCardResponse struct {
 	// JSON429 the response for an HTTP 429 `application/json` response
 	JSON429 *Error
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *Error
+	JSONDefault *UnexpectedError
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *CreateCardResponse200Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *CreateCardResponse400Headers
+	// Headers404 the parsed response headers for an HTTP 404 response
+	Headers404 *CreateCardResponse404Headers
+	// Headers422 the parsed response headers for an HTTP 422 response
+	Headers422 *CreateCardResponse422Headers
+	// Headers429 the parsed response headers for an HTTP 429 response
+	Headers429 *CreateCardResponse429Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *CreateCardResponseDefaultHeaders
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -28595,7 +29105,7 @@ func (r CreateCardResponse) GetJSON429() *Error {
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r CreateCardResponse) GetJSONDefault() *Error {
+func (r CreateCardResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -28628,6 +29138,26 @@ func (r CreateCardResponse) ContentType() string {
 	return ""
 }
 
+// DeleteCardResponse204Headers the declared response headers of an HTTP 204 response for DeleteCard
+type DeleteCardResponse204Headers struct {
+	RequestId *string
+}
+
+// DeleteCardResponse400Headers the declared response headers of an HTTP 400 response for DeleteCard
+type DeleteCardResponse400Headers struct {
+	RequestId *string
+}
+
+// DeleteCardResponse404Headers the declared response headers of an HTTP 404 response for DeleteCard
+type DeleteCardResponse404Headers struct {
+	RequestId *string
+}
+
+// DeleteCardResponseDefaultHeaders the declared response headers of an HTTP default response for DeleteCard
+type DeleteCardResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type DeleteCardResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -28636,7 +29166,15 @@ type DeleteCardResponse struct {
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *Error
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *Error
+	JSONDefault *UnexpectedError
+	// Headers204 the parsed response headers for an HTTP 204 response
+	Headers204 *DeleteCardResponse204Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *DeleteCardResponse400Headers
+	// Headers404 the parsed response headers for an HTTP 404 response
+	Headers404 *DeleteCardResponse404Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *DeleteCardResponseDefaultHeaders
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
@@ -28650,7 +29188,7 @@ func (r DeleteCardResponse) GetJSON404() *Error {
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r DeleteCardResponse) GetJSONDefault() *Error {
+func (r DeleteCardResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -28683,6 +29221,26 @@ func (r DeleteCardResponse) ContentType() string {
 	return ""
 }
 
+// GetCardResponse200Headers the declared response headers of an HTTP 200 response for GetCard
+type GetCardResponse200Headers struct {
+	RequestId *string
+}
+
+// GetCardResponse400Headers the declared response headers of an HTTP 400 response for GetCard
+type GetCardResponse400Headers struct {
+	RequestId *string
+}
+
+// GetCardResponse404Headers the declared response headers of an HTTP 404 response for GetCard
+type GetCardResponse404Headers struct {
+	RequestId *string
+}
+
+// GetCardResponseDefaultHeaders the declared response headers of an HTTP default response for GetCard
+type GetCardResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type GetCardResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -28693,7 +29251,15 @@ type GetCardResponse struct {
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *Error
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *Error
+	JSONDefault *UnexpectedError
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *GetCardResponse200Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *GetCardResponse400Headers
+	// Headers404 the parsed response headers for an HTTP 404 response
+	Headers404 *GetCardResponse404Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *GetCardResponseDefaultHeaders
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -28712,7 +29278,7 @@ func (r GetCardResponse) GetJSON404() *Error {
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r GetCardResponse) GetJSONDefault() *Error {
+func (r GetCardResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -28745,6 +29311,31 @@ func (r GetCardResponse) ContentType() string {
 	return ""
 }
 
+// UpdateCardResponse200Headers the declared response headers of an HTTP 200 response for UpdateCard
+type UpdateCardResponse200Headers struct {
+	RequestId *string
+}
+
+// UpdateCardResponse400Headers the declared response headers of an HTTP 400 response for UpdateCard
+type UpdateCardResponse400Headers struct {
+	RequestId *string
+}
+
+// UpdateCardResponse404Headers the declared response headers of an HTTP 404 response for UpdateCard
+type UpdateCardResponse404Headers struct {
+	RequestId *string
+}
+
+// UpdateCardResponse422Headers the declared response headers of an HTTP 422 response for UpdateCard
+type UpdateCardResponse422Headers struct {
+	RequestId *string
+}
+
+// UpdateCardResponseDefaultHeaders the declared response headers of an HTTP default response for UpdateCard
+type UpdateCardResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type UpdateCardResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -28757,7 +29348,17 @@ type UpdateCardResponse struct {
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *Error
+	JSONDefault *UnexpectedError
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *UpdateCardResponse200Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *UpdateCardResponse400Headers
+	// Headers404 the parsed response headers for an HTTP 404 response
+	Headers404 *UpdateCardResponse404Headers
+	// Headers422 the parsed response headers for an HTTP 422 response
+	Headers422 *UpdateCardResponse422Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *UpdateCardResponseDefaultHeaders
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -28781,7 +29382,7 @@ func (r UpdateCardResponse) GetJSON422() *Error {
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r UpdateCardResponse) GetJSONDefault() *Error {
+func (r UpdateCardResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -28814,6 +29415,31 @@ func (r UpdateCardResponse) ContentType() string {
 	return ""
 }
 
+// UpdateCardContactsResponse200Headers the declared response headers of an HTTP 200 response for UpdateCardContacts
+type UpdateCardContactsResponse200Headers struct {
+	RequestId *string
+}
+
+// UpdateCardContactsResponse400Headers the declared response headers of an HTTP 400 response for UpdateCardContacts
+type UpdateCardContactsResponse400Headers struct {
+	RequestId *string
+}
+
+// UpdateCardContactsResponse404Headers the declared response headers of an HTTP 404 response for UpdateCardContacts
+type UpdateCardContactsResponse404Headers struct {
+	RequestId *string
+}
+
+// UpdateCardContactsResponse422Headers the declared response headers of an HTTP 422 response for UpdateCardContacts
+type UpdateCardContactsResponse422Headers struct {
+	RequestId *string
+}
+
+// UpdateCardContactsResponseDefaultHeaders the declared response headers of an HTTP default response for UpdateCardContacts
+type UpdateCardContactsResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type UpdateCardContactsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -28826,7 +29452,17 @@ type UpdateCardContactsResponse struct {
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *Error
+	JSONDefault *UnexpectedError
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *UpdateCardContactsResponse200Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *UpdateCardContactsResponse400Headers
+	// Headers404 the parsed response headers for an HTTP 404 response
+	Headers404 *UpdateCardContactsResponse404Headers
+	// Headers422 the parsed response headers for an HTTP 422 response
+	Headers422 *UpdateCardContactsResponse422Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *UpdateCardContactsResponseDefaultHeaders
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -28850,7 +29486,7 @@ func (r UpdateCardContactsResponse) GetJSON422() *Error {
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r UpdateCardContactsResponse) GetJSONDefault() *Error {
+func (r UpdateCardContactsResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -28883,6 +29519,31 @@ func (r UpdateCardContactsResponse) ContentType() string {
 	return ""
 }
 
+// FreezeCardResponse204Headers the declared response headers of an HTTP 204 response for FreezeCard
+type FreezeCardResponse204Headers struct {
+	RequestId *string
+}
+
+// FreezeCardResponse400Headers the declared response headers of an HTTP 400 response for FreezeCard
+type FreezeCardResponse400Headers struct {
+	RequestId *string
+}
+
+// FreezeCardResponse403Headers the declared response headers of an HTTP 403 response for FreezeCard
+type FreezeCardResponse403Headers struct {
+	RequestId *string
+}
+
+// FreezeCardResponse404Headers the declared response headers of an HTTP 404 response for FreezeCard
+type FreezeCardResponse404Headers struct {
+	RequestId *string
+}
+
+// FreezeCardResponseDefaultHeaders the declared response headers of an HTTP default response for FreezeCard
+type FreezeCardResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type FreezeCardResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -28893,7 +29554,17 @@ type FreezeCardResponse struct {
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *Error
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *Error
+	JSONDefault *UnexpectedError
+	// Headers204 the parsed response headers for an HTTP 204 response
+	Headers204 *FreezeCardResponse204Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *FreezeCardResponse400Headers
+	// Headers403 the parsed response headers for an HTTP 403 response
+	Headers403 *FreezeCardResponse403Headers
+	// Headers404 the parsed response headers for an HTTP 404 response
+	Headers404 *FreezeCardResponse404Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *FreezeCardResponseDefaultHeaders
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
@@ -28912,7 +29583,7 @@ func (r FreezeCardResponse) GetJSON404() *Error {
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r FreezeCardResponse) GetJSONDefault() *Error {
+func (r FreezeCardResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -28945,6 +29616,31 @@ func (r FreezeCardResponse) ContentType() string {
 	return ""
 }
 
+// LockCardResponse204Headers the declared response headers of an HTTP 204 response for LockCard
+type LockCardResponse204Headers struct {
+	RequestId *string
+}
+
+// LockCardResponse400Headers the declared response headers of an HTTP 400 response for LockCard
+type LockCardResponse400Headers struct {
+	RequestId *string
+}
+
+// LockCardResponse403Headers the declared response headers of an HTTP 403 response for LockCard
+type LockCardResponse403Headers struct {
+	RequestId *string
+}
+
+// LockCardResponse404Headers the declared response headers of an HTTP 404 response for LockCard
+type LockCardResponse404Headers struct {
+	RequestId *string
+}
+
+// LockCardResponseDefaultHeaders the declared response headers of an HTTP default response for LockCard
+type LockCardResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type LockCardResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -28955,7 +29651,17 @@ type LockCardResponse struct {
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *Error
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *Error
+	JSONDefault *UnexpectedError
+	// Headers204 the parsed response headers for an HTTP 204 response
+	Headers204 *LockCardResponse204Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *LockCardResponse400Headers
+	// Headers403 the parsed response headers for an HTTP 403 response
+	Headers403 *LockCardResponse403Headers
+	// Headers404 the parsed response headers for an HTTP 404 response
+	Headers404 *LockCardResponse404Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *LockCardResponseDefaultHeaders
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
@@ -28974,7 +29680,7 @@ func (r LockCardResponse) GetJSON404() *Error {
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r LockCardResponse) GetJSONDefault() *Error {
+func (r LockCardResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -29007,6 +29713,31 @@ func (r LockCardResponse) ContentType() string {
 	return ""
 }
 
+// UpdateCardReferencesResponse200Headers the declared response headers of an HTTP 200 response for UpdateCardReferences
+type UpdateCardReferencesResponse200Headers struct {
+	RequestId *string
+}
+
+// UpdateCardReferencesResponse400Headers the declared response headers of an HTTP 400 response for UpdateCardReferences
+type UpdateCardReferencesResponse400Headers struct {
+	RequestId *string
+}
+
+// UpdateCardReferencesResponse404Headers the declared response headers of an HTTP 404 response for UpdateCardReferences
+type UpdateCardReferencesResponse404Headers struct {
+	RequestId *string
+}
+
+// UpdateCardReferencesResponse422Headers the declared response headers of an HTTP 422 response for UpdateCardReferences
+type UpdateCardReferencesResponse422Headers struct {
+	RequestId *string
+}
+
+// UpdateCardReferencesResponseDefaultHeaders the declared response headers of an HTTP default response for UpdateCardReferences
+type UpdateCardReferencesResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type UpdateCardReferencesResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -29019,7 +29750,17 @@ type UpdateCardReferencesResponse struct {
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *Error
+	JSONDefault *UnexpectedError
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *UpdateCardReferencesResponse200Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *UpdateCardReferencesResponse400Headers
+	// Headers404 the parsed response headers for an HTTP 404 response
+	Headers404 *UpdateCardReferencesResponse404Headers
+	// Headers422 the parsed response headers for an HTTP 422 response
+	Headers422 *UpdateCardReferencesResponse422Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *UpdateCardReferencesResponseDefaultHeaders
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -29043,7 +29784,7 @@ func (r UpdateCardReferencesResponse) GetJSON422() *Error {
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r UpdateCardReferencesResponse) GetJSONDefault() *Error {
+func (r UpdateCardReferencesResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -29076,6 +29817,31 @@ func (r UpdateCardReferencesResponse) ContentType() string {
 	return ""
 }
 
+// GetSensitiveCardDetailsResponse200Headers the declared response headers of an HTTP 200 response for GetSensitiveCardDetails
+type GetSensitiveCardDetailsResponse200Headers struct {
+	RequestId *string
+}
+
+// GetSensitiveCardDetailsResponse400Headers the declared response headers of an HTTP 400 response for GetSensitiveCardDetails
+type GetSensitiveCardDetailsResponse400Headers struct {
+	RequestId *string
+}
+
+// GetSensitiveCardDetailsResponse403Headers the declared response headers of an HTTP 403 response for GetSensitiveCardDetails
+type GetSensitiveCardDetailsResponse403Headers struct {
+	RequestId *string
+}
+
+// GetSensitiveCardDetailsResponse404Headers the declared response headers of an HTTP 404 response for GetSensitiveCardDetails
+type GetSensitiveCardDetailsResponse404Headers struct {
+	RequestId *string
+}
+
+// GetSensitiveCardDetailsResponseDefaultHeaders the declared response headers of an HTTP default response for GetSensitiveCardDetails
+type GetSensitiveCardDetailsResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type GetSensitiveCardDetailsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -29097,7 +29863,17 @@ type GetSensitiveCardDetailsResponse struct {
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *Error
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *Error
+	JSONDefault *UnexpectedError
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *GetSensitiveCardDetailsResponse200Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *GetSensitiveCardDetailsResponse400Headers
+	// Headers403 the parsed response headers for an HTTP 403 response
+	Headers403 *GetSensitiveCardDetailsResponse403Headers
+	// Headers404 the parsed response headers for an HTTP 404 response
+	Headers404 *GetSensitiveCardDetailsResponse404Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *GetSensitiveCardDetailsResponseDefaultHeaders
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -29130,7 +29906,7 @@ func (r GetSensitiveCardDetailsResponse) GetJSON404() *Error {
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r GetSensitiveCardDetailsResponse) GetJSONDefault() *Error {
+func (r GetSensitiveCardDetailsResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -29163,6 +29939,31 @@ func (r GetSensitiveCardDetailsResponse) ContentType() string {
 	return ""
 }
 
+// UnfreezeCardResponse204Headers the declared response headers of an HTTP 204 response for UnfreezeCard
+type UnfreezeCardResponse204Headers struct {
+	RequestId *string
+}
+
+// UnfreezeCardResponse400Headers the declared response headers of an HTTP 400 response for UnfreezeCard
+type UnfreezeCardResponse400Headers struct {
+	RequestId *string
+}
+
+// UnfreezeCardResponse403Headers the declared response headers of an HTTP 403 response for UnfreezeCard
+type UnfreezeCardResponse403Headers struct {
+	RequestId *string
+}
+
+// UnfreezeCardResponse404Headers the declared response headers of an HTTP 404 response for UnfreezeCard
+type UnfreezeCardResponse404Headers struct {
+	RequestId *string
+}
+
+// UnfreezeCardResponseDefaultHeaders the declared response headers of an HTTP default response for UnfreezeCard
+type UnfreezeCardResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type UnfreezeCardResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -29173,7 +29974,17 @@ type UnfreezeCardResponse struct {
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *Error
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *Error
+	JSONDefault *UnexpectedError
+	// Headers204 the parsed response headers for an HTTP 204 response
+	Headers204 *UnfreezeCardResponse204Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *UnfreezeCardResponse400Headers
+	// Headers403 the parsed response headers for an HTTP 403 response
+	Headers403 *UnfreezeCardResponse403Headers
+	// Headers404 the parsed response headers for an HTTP 404 response
+	Headers404 *UnfreezeCardResponse404Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *UnfreezeCardResponseDefaultHeaders
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
@@ -29192,7 +30003,7 @@ func (r UnfreezeCardResponse) GetJSON404() *Error {
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r UnfreezeCardResponse) GetJSONDefault() *Error {
+func (r UnfreezeCardResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -29225,6 +30036,31 @@ func (r UnfreezeCardResponse) ContentType() string {
 	return ""
 }
 
+// UnlockCardResponse204Headers the declared response headers of an HTTP 204 response for UnlockCard
+type UnlockCardResponse204Headers struct {
+	RequestId *string
+}
+
+// UnlockCardResponse400Headers the declared response headers of an HTTP 400 response for UnlockCard
+type UnlockCardResponse400Headers struct {
+	RequestId *string
+}
+
+// UnlockCardResponse403Headers the declared response headers of an HTTP 403 response for UnlockCard
+type UnlockCardResponse403Headers struct {
+	RequestId *string
+}
+
+// UnlockCardResponse404Headers the declared response headers of an HTTP 404 response for UnlockCard
+type UnlockCardResponse404Headers struct {
+	RequestId *string
+}
+
+// UnlockCardResponseDefaultHeaders the declared response headers of an HTTP default response for UnlockCard
+type UnlockCardResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type UnlockCardResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -29235,7 +30071,17 @@ type UnlockCardResponse struct {
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *Error
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *Error
+	JSONDefault *UnexpectedError
+	// Headers204 the parsed response headers for an HTTP 204 response
+	Headers204 *UnlockCardResponse204Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *UnlockCardResponse400Headers
+	// Headers403 the parsed response headers for an HTTP 403 response
+	Headers403 *UnlockCardResponse403Headers
+	// Headers404 the parsed response headers for an HTTP 404 response
+	Headers404 *UnlockCardResponse404Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *UnlockCardResponseDefaultHeaders
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
@@ -29254,7 +30100,7 @@ func (r UnlockCardResponse) GetJSON404() *Error {
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r UnlockCardResponse) GetJSONDefault() *Error {
+func (r UnlockCardResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -29287,6 +30133,26 @@ func (r UnlockCardResponse) ContentType() string {
 	return ""
 }
 
+// GetCounterpartiesResponse200Headers the declared response headers of an HTTP 200 response for GetCounterparties
+type GetCounterpartiesResponse200Headers struct {
+	RequestId *string
+}
+
+// GetCounterpartiesResponse400Headers the declared response headers of an HTTP 400 response for GetCounterparties
+type GetCounterpartiesResponse400Headers struct {
+	RequestId *string
+}
+
+// GetCounterpartiesResponse401Headers the declared response headers of an HTTP 401 response for GetCounterparties
+type GetCounterpartiesResponse401Headers struct {
+	RequestId *string
+}
+
+// GetCounterpartiesResponseDefaultHeaders the declared response headers of an HTTP default response for GetCounterparties
+type GetCounterpartiesResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type GetCounterpartiesResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -29297,7 +30163,15 @@ type GetCounterpartiesResponse struct {
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *Error
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *Error
+	JSONDefault *UnexpectedError
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *GetCounterpartiesResponse200Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *GetCounterpartiesResponse400Headers
+	// Headers401 the parsed response headers for an HTTP 401 response
+	Headers401 *GetCounterpartiesResponse401Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *GetCounterpartiesResponseDefaultHeaders
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -29316,7 +30190,7 @@ func (r GetCounterpartiesResponse) GetJSON401() *Error {
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r GetCounterpartiesResponse) GetJSONDefault() *Error {
+func (r GetCounterpartiesResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -29349,13 +30223,27 @@ func (r GetCounterpartiesResponse) ContentType() string {
 	return ""
 }
 
+// GetCounterpartyCountriesResponse200Headers the declared response headers of an HTTP 200 response for GetCounterpartyCountries
+type GetCounterpartyCountriesResponse200Headers struct {
+	RequestId *string
+}
+
+// GetCounterpartyCountriesResponseDefaultHeaders the declared response headers of an HTTP default response for GetCounterpartyCountries
+type GetCounterpartyCountriesResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type GetCounterpartyCountriesResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *CounterpartyCountriesResponse
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *ErrorWithId
+	JSONDefault *UnexpectedError
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *GetCounterpartyCountriesResponse200Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *GetCounterpartyCountriesResponseDefaultHeaders
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -29364,7 +30252,7 @@ func (r GetCounterpartyCountriesResponse) GetJSON200() *CounterpartyCountriesRes
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r GetCounterpartyCountriesResponse) GetJSONDefault() *ErrorWithId {
+func (r GetCounterpartyCountriesResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -29397,19 +30285,54 @@ func (r GetCounterpartyCountriesResponse) ContentType() string {
 	return ""
 }
 
+// GetCounterpartyRequirementsResponse200Headers the declared response headers of an HTTP 200 response for GetCounterpartyRequirements
+type GetCounterpartyRequirementsResponse200Headers struct {
+	RequestId *string
+}
+
+// GetCounterpartyRequirementsResponse400Headers the declared response headers of an HTTP 400 response for GetCounterpartyRequirements
+type GetCounterpartyRequirementsResponse400Headers struct {
+	RequestId *string
+}
+
+// GetCounterpartyRequirementsResponse404Headers the declared response headers of an HTTP 404 response for GetCounterpartyRequirements
+type GetCounterpartyRequirementsResponse404Headers struct {
+	RequestId *string
+}
+
+// GetCounterpartyRequirementsResponse422Headers the declared response headers of an HTTP 422 response for GetCounterpartyRequirements
+type GetCounterpartyRequirementsResponse422Headers struct {
+	RequestId *string
+}
+
+// GetCounterpartyRequirementsResponseDefaultHeaders the declared response headers of an HTTP default response for GetCounterpartyRequirements
+type GetCounterpartyRequirementsResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type GetCounterpartyRequirementsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *CounterpartyRequirementsResponse
 	// JSON400 the response for an HTTP 400 `application/json` response
-	JSON400 *ErrorWithId
+	JSON400 *Error
 	// JSON404 the response for an HTTP 404 `application/json` response
-	JSON404 *ErrorWithId
+	JSON404 *Error
 	// JSON422 the response for an HTTP 422 `application/json` response
-	JSON422 *ErrorWithId
+	JSON422 *Error
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *ErrorWithId
+	JSONDefault *UnexpectedError
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *GetCounterpartyRequirementsResponse200Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *GetCounterpartyRequirementsResponse400Headers
+	// Headers404 the parsed response headers for an HTTP 404 response
+	Headers404 *GetCounterpartyRequirementsResponse404Headers
+	// Headers422 the parsed response headers for an HTTP 422 response
+	Headers422 *GetCounterpartyRequirementsResponse422Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *GetCounterpartyRequirementsResponseDefaultHeaders
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -29418,22 +30341,22 @@ func (r GetCounterpartyRequirementsResponse) GetJSON200() *CounterpartyRequireme
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r GetCounterpartyRequirementsResponse) GetJSON400() *ErrorWithId {
+func (r GetCounterpartyRequirementsResponse) GetJSON400() *Error {
 	return r.JSON400
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r GetCounterpartyRequirementsResponse) GetJSON404() *ErrorWithId {
+func (r GetCounterpartyRequirementsResponse) GetJSON404() *Error {
 	return r.JSON404
 }
 
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
-func (r GetCounterpartyRequirementsResponse) GetJSON422() *ErrorWithId {
+func (r GetCounterpartyRequirementsResponse) GetJSON422() *Error {
 	return r.JSON422
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r GetCounterpartyRequirementsResponse) GetJSONDefault() *ErrorWithId {
+func (r GetCounterpartyRequirementsResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -29466,15 +30389,29 @@ func (r GetCounterpartyRequirementsResponse) ContentType() string {
 	return ""
 }
 
+// UpdateCounterpartyPaymentMethodResponse204Headers the declared response headers of an HTTP 204 response for UpdateCounterpartyPaymentMethod
+type UpdateCounterpartyPaymentMethodResponse204Headers struct {
+	RequestId *string
+}
+
+// UpdateCounterpartyPaymentMethodResponseDefaultHeaders the declared response headers of an HTTP default response for UpdateCounterpartyPaymentMethod
+type UpdateCounterpartyPaymentMethodResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type UpdateCounterpartyPaymentMethodResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *ErrorWithId
+	JSONDefault *UnexpectedError
+	// Headers204 the parsed response headers for an HTTP 204 response
+	Headers204 *UpdateCounterpartyPaymentMethodResponse204Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *UpdateCounterpartyPaymentMethodResponseDefaultHeaders
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r UpdateCounterpartyPaymentMethodResponse) GetJSONDefault() *ErrorWithId {
+func (r UpdateCounterpartyPaymentMethodResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -29507,6 +30444,31 @@ func (r UpdateCounterpartyPaymentMethodResponse) ContentType() string {
 	return ""
 }
 
+// AddCounterpartyResponse200Headers the declared response headers of an HTTP 200 response for AddCounterparty
+type AddCounterpartyResponse200Headers struct {
+	RequestId *string
+}
+
+// AddCounterpartyResponse400Headers the declared response headers of an HTTP 400 response for AddCounterparty
+type AddCounterpartyResponse400Headers struct {
+	RequestId *string
+}
+
+// AddCounterpartyResponse404Headers the declared response headers of an HTTP 404 response for AddCounterparty
+type AddCounterpartyResponse404Headers struct {
+	RequestId *string
+}
+
+// AddCounterpartyResponse422Headers the declared response headers of an HTTP 422 response for AddCounterparty
+type AddCounterpartyResponse422Headers struct {
+	RequestId *string
+}
+
+// AddCounterpartyResponseDefaultHeaders the declared response headers of an HTTP default response for AddCounterparty
+type AddCounterpartyResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type AddCounterpartyResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -29519,7 +30481,17 @@ type AddCounterpartyResponse struct {
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *CounterpartyError
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *Error
+	JSONDefault *UnexpectedError
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *AddCounterpartyResponse200Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *AddCounterpartyResponse400Headers
+	// Headers404 the parsed response headers for an HTTP 404 response
+	Headers404 *AddCounterpartyResponse404Headers
+	// Headers422 the parsed response headers for an HTTP 422 response
+	Headers422 *AddCounterpartyResponse422Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *AddCounterpartyResponseDefaultHeaders
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -29543,7 +30515,7 @@ func (r AddCounterpartyResponse) GetJSON422() *CounterpartyError {
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r AddCounterpartyResponse) GetJSONDefault() *Error {
+func (r AddCounterpartyResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -29576,15 +30548,29 @@ func (r AddCounterpartyResponse) ContentType() string {
 	return ""
 }
 
+// DeleteCounterpartyResponse204Headers the declared response headers of an HTTP 204 response for DeleteCounterparty
+type DeleteCounterpartyResponse204Headers struct {
+	RequestId *string
+}
+
+// DeleteCounterpartyResponseDefaultHeaders the declared response headers of an HTTP default response for DeleteCounterparty
+type DeleteCounterpartyResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type DeleteCounterpartyResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *Error
+	JSONDefault *UnexpectedError
+	// Headers204 the parsed response headers for an HTTP 204 response
+	Headers204 *DeleteCounterpartyResponse204Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *DeleteCounterpartyResponseDefaultHeaders
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r DeleteCounterpartyResponse) GetJSONDefault() *Error {
+func (r DeleteCounterpartyResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -29617,13 +30603,27 @@ func (r DeleteCounterpartyResponse) ContentType() string {
 	return ""
 }
 
+// GetCounterpartyResponse200Headers the declared response headers of an HTTP 200 response for GetCounterparty
+type GetCounterpartyResponse200Headers struct {
+	RequestId *string
+}
+
+// GetCounterpartyResponseDefaultHeaders the declared response headers of an HTTP default response for GetCounterparty
+type GetCounterpartyResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type GetCounterpartyResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *Counterparty
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *Error
+	JSONDefault *UnexpectedError
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *GetCounterpartyResponse200Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *GetCounterpartyResponseDefaultHeaders
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -29632,7 +30632,7 @@ func (r GetCounterpartyResponse) GetJSON200() *Counterparty {
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r GetCounterpartyResponse) GetJSONDefault() *Error {
+func (r GetCounterpartyResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -29665,6 +30665,16 @@ func (r GetCounterpartyResponse) ContentType() string {
 	return ""
 }
 
+// GetDepartmentsResponse200Headers the declared response headers of an HTTP 200 response for GetDepartments
+type GetDepartmentsResponse200Headers struct {
+	RequestId *string
+}
+
+// GetDepartmentsResponse400Headers the declared response headers of an HTTP 400 response for GetDepartments
+type GetDepartmentsResponse400Headers struct {
+	RequestId *string
+}
+
 // GetDepartmentsResponse401Headers the declared response headers of an HTTP 401 response for GetDepartments
 type GetDepartmentsResponse401Headers struct {
 	RequestId *string
@@ -29675,6 +30685,11 @@ type GetDepartmentsResponse403Headers struct {
 	RequestId *string
 }
 
+// GetDepartmentsResponseDefaultHeaders the declared response headers of an HTTP default response for GetDepartments
+type GetDepartmentsResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type GetDepartmentsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -29682,39 +30697,49 @@ type GetDepartmentsResponse struct {
 	JSON200 *struct {
 		Departments []Department `json:"departments"`
 
-		// NextPageToken Token to fetch the next page.
+		// NextPageToken An opaque cursor for the next page.
+		// Omitted when no further pages exist.
+		// Keep paginating as long as the response contains `next_page_token`, even when a page is empty.
 		//
-		// Omitted when there are no more results.
-		NextPageToken *string `json:"next_page_token,omitempty"`
+		// Example: MjAyNi0wMS0wMVQwOToxMzoxNS40MDZaN2RhNTFjZGY0LTZiYjctNDRkNi04OWU1LTc2OWEzZGYxZDc5ZA
+		NextPageToken *NextPageToken `json:"next_page_token,omitempty"`
 	}
 	// JSON400 the response for an HTTP 400 `application/json` response
-	JSON400 *ErrorWithId
+	JSON400 *Error
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *Unauthorized
 	// JSON403 the response for an HTTP 403 `application/json` response
 	JSON403 *Forbidden
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *ErrorWithId
+	JSONDefault *UnexpectedError
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *GetDepartmentsResponse200Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *GetDepartmentsResponse400Headers
 	// Headers401 the parsed response headers for an HTTP 401 response
 	Headers401 *GetDepartmentsResponse401Headers
 	// Headers403 the parsed response headers for an HTTP 403 response
 	Headers403 *GetDepartmentsResponse403Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *GetDepartmentsResponseDefaultHeaders
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
 func (r GetDepartmentsResponse) GetJSON200() *struct {
 	Departments []Department `json:"departments"`
 
-	// NextPageToken Token to fetch the next page.
+	// NextPageToken An opaque cursor for the next page.
+	// Omitted when no further pages exist.
+	// Keep paginating as long as the response contains `next_page_token`, even when a page is empty.
 	//
-	// Omitted when there are no more results.
-	NextPageToken *string `json:"next_page_token,omitempty"`
+	// Example: MjAyNi0wMS0wMVQwOToxMzoxNS40MDZaN2RhNTFjZGY0LTZiYjctNDRkNi04OWU1LTc2OWEzZGYxZDc5ZA
+	NextPageToken *NextPageToken `json:"next_page_token,omitempty"`
 } {
 	return r.JSON200
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r GetDepartmentsResponse) GetJSON400() *ErrorWithId {
+func (r GetDepartmentsResponse) GetJSON400() *Error {
 	return r.JSON400
 }
 
@@ -29729,7 +30754,7 @@ func (r GetDepartmentsResponse) GetJSON403() *Forbidden {
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r GetDepartmentsResponse) GetJSONDefault() *ErrorWithId {
+func (r GetDepartmentsResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -29762,6 +30787,16 @@ func (r GetDepartmentsResponse) ContentType() string {
 	return ""
 }
 
+// CreateDepartmentResponse201Headers the declared response headers of an HTTP 201 response for CreateDepartment
+type CreateDepartmentResponse201Headers struct {
+	RequestId *string
+}
+
+// CreateDepartmentResponse400Headers the declared response headers of an HTTP 400 response for CreateDepartment
+type CreateDepartmentResponse400Headers struct {
+	RequestId *string
+}
+
 // CreateDepartmentResponse401Headers the declared response headers of an HTTP 401 response for CreateDepartment
 type CreateDepartmentResponse401Headers struct {
 	RequestId *string
@@ -29769,6 +30804,16 @@ type CreateDepartmentResponse401Headers struct {
 
 // CreateDepartmentResponse403Headers the declared response headers of an HTTP 403 response for CreateDepartment
 type CreateDepartmentResponse403Headers struct {
+	RequestId *string
+}
+
+// CreateDepartmentResponse409Headers the declared response headers of an HTTP 409 response for CreateDepartment
+type CreateDepartmentResponse409Headers struct {
+	RequestId *string
+}
+
+// CreateDepartmentResponseDefaultHeaders the declared response headers of an HTTP default response for CreateDepartment
+type CreateDepartmentResponseDefaultHeaders struct {
 	RequestId *string
 }
 
@@ -29781,19 +30826,27 @@ type CreateDepartmentResponse struct {
 		Id openapi_types.UUID `json:"id"`
 	}
 	// JSON400 the response for an HTTP 400 `application/json` response
-	JSON400 *ErrorWithId
+	JSON400 *Error
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *Unauthorized
 	// JSON403 the response for an HTTP 403 `application/json` response
 	JSON403 *Forbidden
 	// JSON409 the response for an HTTP 409 `application/json` response
-	JSON409 *ErrorWithId
+	JSON409 *Error
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *ErrorWithId
+	JSONDefault *UnexpectedError
+	// Headers201 the parsed response headers for an HTTP 201 response
+	Headers201 *CreateDepartmentResponse201Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *CreateDepartmentResponse400Headers
 	// Headers401 the parsed response headers for an HTTP 401 response
 	Headers401 *CreateDepartmentResponse401Headers
 	// Headers403 the parsed response headers for an HTTP 403 response
 	Headers403 *CreateDepartmentResponse403Headers
+	// Headers409 the parsed response headers for an HTTP 409 response
+	Headers409 *CreateDepartmentResponse409Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *CreateDepartmentResponseDefaultHeaders
 }
 
 // GetJSON201 returns the response for an HTTP 201 `application/json` response
@@ -29805,7 +30858,7 @@ func (r CreateDepartmentResponse) GetJSON201() *struct {
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r CreateDepartmentResponse) GetJSON400() *ErrorWithId {
+func (r CreateDepartmentResponse) GetJSON400() *Error {
 	return r.JSON400
 }
 
@@ -29820,12 +30873,12 @@ func (r CreateDepartmentResponse) GetJSON403() *Forbidden {
 }
 
 // GetJSON409 returns the response for an HTTP 409 `application/json` response
-func (r CreateDepartmentResponse) GetJSON409() *ErrorWithId {
+func (r CreateDepartmentResponse) GetJSON409() *Error {
 	return r.JSON409
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r CreateDepartmentResponse) GetJSONDefault() *ErrorWithId {
+func (r CreateDepartmentResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -29858,6 +30911,11 @@ func (r CreateDepartmentResponse) ContentType() string {
 	return ""
 }
 
+// DeleteDepartmentResponse204Headers the declared response headers of an HTTP 204 response for DeleteDepartment
+type DeleteDepartmentResponse204Headers struct {
+	RequestId *string
+}
+
 // DeleteDepartmentResponse401Headers the declared response headers of an HTTP 401 response for DeleteDepartment
 type DeleteDepartmentResponse401Headers struct {
 	RequestId *string
@@ -29865,6 +30923,16 @@ type DeleteDepartmentResponse401Headers struct {
 
 // DeleteDepartmentResponse403Headers the declared response headers of an HTTP 403 response for DeleteDepartment
 type DeleteDepartmentResponse403Headers struct {
+	RequestId *string
+}
+
+// DeleteDepartmentResponse404Headers the declared response headers of an HTTP 404 response for DeleteDepartment
+type DeleteDepartmentResponse404Headers struct {
+	RequestId *string
+}
+
+// DeleteDepartmentResponseDefaultHeaders the declared response headers of an HTTP default response for DeleteDepartment
+type DeleteDepartmentResponseDefaultHeaders struct {
 	RequestId *string
 }
 
@@ -29876,13 +30944,19 @@ type DeleteDepartmentResponse struct {
 	// JSON403 the response for an HTTP 403 `application/json` response
 	JSON403 *Forbidden
 	// JSON404 the response for an HTTP 404 `application/json` response
-	JSON404 *ErrorWithId
+	JSON404 *Error
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *ErrorWithId
+	JSONDefault *UnexpectedError
+	// Headers204 the parsed response headers for an HTTP 204 response
+	Headers204 *DeleteDepartmentResponse204Headers
 	// Headers401 the parsed response headers for an HTTP 401 response
 	Headers401 *DeleteDepartmentResponse401Headers
 	// Headers403 the parsed response headers for an HTTP 403 response
 	Headers403 *DeleteDepartmentResponse403Headers
+	// Headers404 the parsed response headers for an HTTP 404 response
+	Headers404 *DeleteDepartmentResponse404Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *DeleteDepartmentResponseDefaultHeaders
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
@@ -29896,12 +30970,12 @@ func (r DeleteDepartmentResponse) GetJSON403() *Forbidden {
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r DeleteDepartmentResponse) GetJSON404() *ErrorWithId {
+func (r DeleteDepartmentResponse) GetJSON404() *Error {
 	return r.JSON404
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r DeleteDepartmentResponse) GetJSONDefault() *ErrorWithId {
+func (r DeleteDepartmentResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -29934,6 +31008,11 @@ func (r DeleteDepartmentResponse) ContentType() string {
 	return ""
 }
 
+// GetDepartmentResponse200Headers the declared response headers of an HTTP 200 response for GetDepartment
+type GetDepartmentResponse200Headers struct {
+	RequestId *string
+}
+
 // GetDepartmentResponse401Headers the declared response headers of an HTTP 401 response for GetDepartment
 type GetDepartmentResponse401Headers struct {
 	RequestId *string
@@ -29941,6 +31020,16 @@ type GetDepartmentResponse401Headers struct {
 
 // GetDepartmentResponse403Headers the declared response headers of an HTTP 403 response for GetDepartment
 type GetDepartmentResponse403Headers struct {
+	RequestId *string
+}
+
+// GetDepartmentResponse404Headers the declared response headers of an HTTP 404 response for GetDepartment
+type GetDepartmentResponse404Headers struct {
+	RequestId *string
+}
+
+// GetDepartmentResponseDefaultHeaders the declared response headers of an HTTP default response for GetDepartment
+type GetDepartmentResponseDefaultHeaders struct {
 	RequestId *string
 }
 
@@ -29954,13 +31043,19 @@ type GetDepartmentResponse struct {
 	// JSON403 the response for an HTTP 403 `application/json` response
 	JSON403 *Forbidden
 	// JSON404 the response for an HTTP 404 `application/json` response
-	JSON404 *ErrorWithId
+	JSON404 *Error
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *ErrorWithId
+	JSONDefault *UnexpectedError
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *GetDepartmentResponse200Headers
 	// Headers401 the parsed response headers for an HTTP 401 response
 	Headers401 *GetDepartmentResponse401Headers
 	// Headers403 the parsed response headers for an HTTP 403 response
 	Headers403 *GetDepartmentResponse403Headers
+	// Headers404 the parsed response headers for an HTTP 404 response
+	Headers404 *GetDepartmentResponse404Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *GetDepartmentResponseDefaultHeaders
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -29979,12 +31074,12 @@ func (r GetDepartmentResponse) GetJSON403() *Forbidden {
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r GetDepartmentResponse) GetJSON404() *ErrorWithId {
+func (r GetDepartmentResponse) GetJSON404() *Error {
 	return r.JSON404
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r GetDepartmentResponse) GetJSONDefault() *ErrorWithId {
+func (r GetDepartmentResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -30017,6 +31112,16 @@ func (r GetDepartmentResponse) ContentType() string {
 	return ""
 }
 
+// UpdateDepartmentResponse204Headers the declared response headers of an HTTP 204 response for UpdateDepartment
+type UpdateDepartmentResponse204Headers struct {
+	RequestId *string
+}
+
+// UpdateDepartmentResponse400Headers the declared response headers of an HTTP 400 response for UpdateDepartment
+type UpdateDepartmentResponse400Headers struct {
+	RequestId *string
+}
+
 // UpdateDepartmentResponse401Headers the declared response headers of an HTTP 401 response for UpdateDepartment
 type UpdateDepartmentResponse401Headers struct {
 	RequestId *string
@@ -30027,29 +31132,54 @@ type UpdateDepartmentResponse403Headers struct {
 	RequestId *string
 }
 
+// UpdateDepartmentResponse404Headers the declared response headers of an HTTP 404 response for UpdateDepartment
+type UpdateDepartmentResponse404Headers struct {
+	RequestId *string
+}
+
+// UpdateDepartmentResponse409Headers the declared response headers of an HTTP 409 response for UpdateDepartment
+type UpdateDepartmentResponse409Headers struct {
+	RequestId *string
+}
+
+// UpdateDepartmentResponseDefaultHeaders the declared response headers of an HTTP default response for UpdateDepartment
+type UpdateDepartmentResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type UpdateDepartmentResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON400 the response for an HTTP 400 `application/json` response
-	JSON400 *ErrorWithId
+	JSON400 *Error
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *Unauthorized
 	// JSON403 the response for an HTTP 403 `application/json` response
 	JSON403 *Forbidden
 	// JSON404 the response for an HTTP 404 `application/json` response
-	JSON404 *ErrorWithId
+	JSON404 *Error
 	// JSON409 the response for an HTTP 409 `application/json` response
-	JSON409 *ErrorWithId
+	JSON409 *Error
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *ErrorWithId
+	JSONDefault *UnexpectedError
+	// Headers204 the parsed response headers for an HTTP 204 response
+	Headers204 *UpdateDepartmentResponse204Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *UpdateDepartmentResponse400Headers
 	// Headers401 the parsed response headers for an HTTP 401 response
 	Headers401 *UpdateDepartmentResponse401Headers
 	// Headers403 the parsed response headers for an HTTP 403 response
 	Headers403 *UpdateDepartmentResponse403Headers
+	// Headers404 the parsed response headers for an HTTP 404 response
+	Headers404 *UpdateDepartmentResponse404Headers
+	// Headers409 the parsed response headers for an HTTP 409 response
+	Headers409 *UpdateDepartmentResponse409Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *UpdateDepartmentResponseDefaultHeaders
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r UpdateDepartmentResponse) GetJSON400() *ErrorWithId {
+func (r UpdateDepartmentResponse) GetJSON400() *Error {
 	return r.JSON400
 }
 
@@ -30064,17 +31194,17 @@ func (r UpdateDepartmentResponse) GetJSON403() *Forbidden {
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r UpdateDepartmentResponse) GetJSON404() *ErrorWithId {
+func (r UpdateDepartmentResponse) GetJSON404() *Error {
 	return r.JSON404
 }
 
 // GetJSON409 returns the response for an HTTP 409 `application/json` response
-func (r UpdateDepartmentResponse) GetJSON409() *ErrorWithId {
+func (r UpdateDepartmentResponse) GetJSON409() *Error {
 	return r.JSON409
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r UpdateDepartmentResponse) GetJSONDefault() *ErrorWithId {
+func (r UpdateDepartmentResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -30107,6 +31237,21 @@ func (r UpdateDepartmentResponse) ContentType() string {
 	return ""
 }
 
+// ExchangeMoneyResponse200Headers the declared response headers of an HTTP 200 response for ExchangeMoney
+type ExchangeMoneyResponse200Headers struct {
+	RequestId *string
+}
+
+// ExchangeMoneyResponse400Headers the declared response headers of an HTTP 400 response for ExchangeMoney
+type ExchangeMoneyResponse400Headers struct {
+	RequestId *string
+}
+
+// ExchangeMoneyResponseDefaultHeaders the declared response headers of an HTTP default response for ExchangeMoney
+type ExchangeMoneyResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type ExchangeMoneyResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -30115,7 +31260,13 @@ type ExchangeMoneyResponse struct {
 	// JSON400 the response for an HTTP 400 `application/json` response
 	JSON400 *Error
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *Error
+	JSONDefault *UnexpectedError
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *ExchangeMoneyResponse200Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *ExchangeMoneyResponse400Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *ExchangeMoneyResponseDefaultHeaders
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -30129,7 +31280,7 @@ func (r ExchangeMoneyResponse) GetJSON400() *Error {
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r ExchangeMoneyResponse) GetJSONDefault() *Error {
+func (r ExchangeMoneyResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -30162,13 +31313,27 @@ func (r ExchangeMoneyResponse) ContentType() string {
 	return ""
 }
 
+// GetExchangeReasonsResponse200Headers the declared response headers of an HTTP 200 response for GetExchangeReasons
+type GetExchangeReasonsResponse200Headers struct {
+	RequestId *string
+}
+
+// GetExchangeReasonsResponseDefaultHeaders the declared response headers of an HTTP default response for GetExchangeReasons
+type GetExchangeReasonsResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type GetExchangeReasonsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *ExchangeReasons
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *Error
+	JSONDefault *UnexpectedError
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *GetExchangeReasonsResponse200Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *GetExchangeReasonsResponseDefaultHeaders
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -30177,7 +31342,7 @@ func (r GetExchangeReasonsResponse) GetJSON200() *ExchangeReasons {
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r GetExchangeReasonsResponse) GetJSONDefault() *Error {
+func (r GetExchangeReasonsResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -30210,6 +31375,31 @@ func (r GetExchangeReasonsResponse) ContentType() string {
 	return ""
 }
 
+// GetExpensesResponse200Headers the declared response headers of an HTTP 200 response for GetExpenses
+type GetExpensesResponse200Headers struct {
+	RequestId *string
+}
+
+// GetExpensesResponse400Headers the declared response headers of an HTTP 400 response for GetExpenses
+type GetExpensesResponse400Headers struct {
+	RequestId *string
+}
+
+// GetExpensesResponse403Headers the declared response headers of an HTTP 403 response for GetExpenses
+type GetExpensesResponse403Headers struct {
+	RequestId *string
+}
+
+// GetExpensesResponse422Headers the declared response headers of an HTTP 422 response for GetExpenses
+type GetExpensesResponse422Headers struct {
+	RequestId *string
+}
+
+// GetExpensesResponseDefaultHeaders the declared response headers of an HTTP default response for GetExpenses
+type GetExpensesResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type GetExpensesResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -30222,7 +31412,17 @@ type GetExpensesResponse struct {
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *Error
+	JSONDefault *UnexpectedError
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *GetExpensesResponse200Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *GetExpensesResponse400Headers
+	// Headers403 the parsed response headers for an HTTP 403 response
+	Headers403 *GetExpensesResponse403Headers
+	// Headers422 the parsed response headers for an HTTP 422 response
+	Headers422 *GetExpensesResponse422Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *GetExpensesResponseDefaultHeaders
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -30246,7 +31446,7 @@ func (r GetExpensesResponse) GetJSON422() *Error {
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r GetExpensesResponse) GetJSONDefault() *Error {
+func (r GetExpensesResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -30279,6 +31479,36 @@ func (r GetExpensesResponse) ContentType() string {
 	return ""
 }
 
+// GetExpenseResponse200Headers the declared response headers of an HTTP 200 response for GetExpense
+type GetExpenseResponse200Headers struct {
+	RequestId *string
+}
+
+// GetExpenseResponse400Headers the declared response headers of an HTTP 400 response for GetExpense
+type GetExpenseResponse400Headers struct {
+	RequestId *string
+}
+
+// GetExpenseResponse403Headers the declared response headers of an HTTP 403 response for GetExpense
+type GetExpenseResponse403Headers struct {
+	RequestId *string
+}
+
+// GetExpenseResponse404Headers the declared response headers of an HTTP 404 response for GetExpense
+type GetExpenseResponse404Headers struct {
+	RequestId *string
+}
+
+// GetExpenseResponse422Headers the declared response headers of an HTTP 422 response for GetExpense
+type GetExpenseResponse422Headers struct {
+	RequestId *string
+}
+
+// GetExpenseResponseDefaultHeaders the declared response headers of an HTTP default response for GetExpense
+type GetExpenseResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type GetExpenseResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -30293,7 +31523,19 @@ type GetExpenseResponse struct {
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *Error
+	JSONDefault *UnexpectedError
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *GetExpenseResponse200Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *GetExpenseResponse400Headers
+	// Headers403 the parsed response headers for an HTTP 403 response
+	Headers403 *GetExpenseResponse403Headers
+	// Headers404 the parsed response headers for an HTTP 404 response
+	Headers404 *GetExpenseResponse404Headers
+	// Headers422 the parsed response headers for an HTTP 422 response
+	Headers422 *GetExpenseResponse422Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *GetExpenseResponseDefaultHeaders
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -30322,7 +31564,7 @@ func (r GetExpenseResponse) GetJSON422() *Error {
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r GetExpenseResponse) GetJSONDefault() *Error {
+func (r GetExpenseResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -30355,6 +31597,36 @@ func (r GetExpenseResponse) ContentType() string {
 	return ""
 }
 
+// GetExpenseReceiptResponse200Headers the declared response headers of an HTTP 200 response for GetExpenseReceipt
+type GetExpenseReceiptResponse200Headers struct {
+	RequestId *string
+}
+
+// GetExpenseReceiptResponse400Headers the declared response headers of an HTTP 400 response for GetExpenseReceipt
+type GetExpenseReceiptResponse400Headers struct {
+	RequestId *string
+}
+
+// GetExpenseReceiptResponse403Headers the declared response headers of an HTTP 403 response for GetExpenseReceipt
+type GetExpenseReceiptResponse403Headers struct {
+	RequestId *string
+}
+
+// GetExpenseReceiptResponse404Headers the declared response headers of an HTTP 404 response for GetExpenseReceipt
+type GetExpenseReceiptResponse404Headers struct {
+	RequestId *string
+}
+
+// GetExpenseReceiptResponse422Headers the declared response headers of an HTTP 422 response for GetExpenseReceipt
+type GetExpenseReceiptResponse422Headers struct {
+	RequestId *string
+}
+
+// GetExpenseReceiptResponseDefaultHeaders the declared response headers of an HTTP default response for GetExpenseReceipt
+type GetExpenseReceiptResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type GetExpenseReceiptResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -30367,7 +31639,19 @@ type GetExpenseReceiptResponse struct {
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *Error
+	JSONDefault *UnexpectedError
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *GetExpenseReceiptResponse200Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *GetExpenseReceiptResponse400Headers
+	// Headers403 the parsed response headers for an HTTP 403 response
+	Headers403 *GetExpenseReceiptResponse403Headers
+	// Headers404 the parsed response headers for an HTTP 404 response
+	Headers404 *GetExpenseReceiptResponse404Headers
+	// Headers422 the parsed response headers for an HTTP 422 response
+	Headers422 *GetExpenseReceiptResponse422Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *GetExpenseReceiptResponseDefaultHeaders
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
@@ -30391,7 +31675,7 @@ func (r GetExpenseReceiptResponse) GetJSON422() *Error {
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r GetExpenseReceiptResponse) GetJSONDefault() *Error {
+func (r GetExpenseReceiptResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -30424,6 +31708,16 @@ func (r GetExpenseReceiptResponse) ContentType() string {
 	return ""
 }
 
+// GetLabelGroupsResponse200Headers the declared response headers of an HTTP 200 response for GetLabelGroups
+type GetLabelGroupsResponse200Headers struct {
+	RequestId *string
+}
+
+// GetLabelGroupsResponse400Headers the declared response headers of an HTTP 400 response for GetLabelGroups
+type GetLabelGroupsResponse400Headers struct {
+	RequestId *string
+}
+
 // GetLabelGroupsResponse401Headers the declared response headers of an HTTP 401 response for GetLabelGroups
 type GetLabelGroupsResponse401Headers struct {
 	RequestId *string
@@ -30450,6 +31744,11 @@ type GetLabelGroupsResponse503Headers struct {
 	RequestId *string
 }
 
+// GetLabelGroupsResponseDefaultHeaders the declared response headers of an HTTP default response for GetLabelGroups
+type GetLabelGroupsResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type GetLabelGroupsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -30458,20 +31757,15 @@ type GetLabelGroupsResponse struct {
 		// LabelGroups List of label groups.
 		LabelGroups []LabelGroupResponse `json:"label_groups"`
 
-		// NextPageToken Cursor for the next page.
-		// Used for pagination when the total number of results exceeds the maximum number per page.
-		//
-		// To get the next page of results, make a new request and set `page_token` to the `next_page_token` value returned in the previous response.
-		// Omit this parameter to fetch the first page.
-		// :::note
-		// If there are no more results to fetch, `next_page_token` is not returned in the response.
-		// :::
+		// NextPageToken An opaque cursor for the next page.
+		// Omitted when no further pages exist.
+		// Keep paginating as long as the response contains `next_page_token`, even when a page is empty.
 		//
 		// Example: MjAyNi0wMS0wMVQwOToxMzoxNS40MDZaN2RhNTFjZGY0LTZiYjctNDRkNi04OWU1LTc2OWEzZGYxZDc5ZA
-		NextPageToken *PageToken `json:"next_page_token,omitempty"`
+		NextPageToken *NextPageToken `json:"next_page_token,omitempty"`
 	}
 	// JSON400 the response for an HTTP 400 `application/json` response
-	JSON400 *ErrorWithId
+	JSON400 *Error
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *Unauthorized
 	// JSON403 the response for an HTTP 403 `application/json` response
@@ -30483,7 +31777,11 @@ type GetLabelGroupsResponse struct {
 	// JSON503 the response for an HTTP 503 `application/json` response
 	JSON503 *ServiceUnavailable
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *ErrorWithId
+	JSONDefault *UnexpectedError
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *GetLabelGroupsResponse200Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *GetLabelGroupsResponse400Headers
 	// Headers401 the parsed response headers for an HTTP 401 response
 	Headers401 *GetLabelGroupsResponse401Headers
 	// Headers403 the parsed response headers for an HTTP 403 response
@@ -30494,6 +31792,8 @@ type GetLabelGroupsResponse struct {
 	Headers500 *GetLabelGroupsResponse500Headers
 	// Headers503 the parsed response headers for an HTTP 503 response
 	Headers503 *GetLabelGroupsResponse503Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *GetLabelGroupsResponseDefaultHeaders
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -30501,23 +31801,18 @@ func (r GetLabelGroupsResponse) GetJSON200() *struct {
 	// LabelGroups List of label groups.
 	LabelGroups []LabelGroupResponse `json:"label_groups"`
 
-	// NextPageToken Cursor for the next page.
-	// Used for pagination when the total number of results exceeds the maximum number per page.
-	//
-	// To get the next page of results, make a new request and set `page_token` to the `next_page_token` value returned in the previous response.
-	// Omit this parameter to fetch the first page.
-	// :::note
-	// If there are no more results to fetch, `next_page_token` is not returned in the response.
-	// :::
+	// NextPageToken An opaque cursor for the next page.
+	// Omitted when no further pages exist.
+	// Keep paginating as long as the response contains `next_page_token`, even when a page is empty.
 	//
 	// Example: MjAyNi0wMS0wMVQwOToxMzoxNS40MDZaN2RhNTFjZGY0LTZiYjctNDRkNi04OWU1LTc2OWEzZGYxZDc5ZA
-	NextPageToken *PageToken `json:"next_page_token,omitempty"`
+	NextPageToken *NextPageToken `json:"next_page_token,omitempty"`
 } {
 	return r.JSON200
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r GetLabelGroupsResponse) GetJSON400() *ErrorWithId {
+func (r GetLabelGroupsResponse) GetJSON400() *Error {
 	return r.JSON400
 }
 
@@ -30547,7 +31842,7 @@ func (r GetLabelGroupsResponse) GetJSON503() *ServiceUnavailable {
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r GetLabelGroupsResponse) GetJSONDefault() *ErrorWithId {
+func (r GetLabelGroupsResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -30580,6 +31875,16 @@ func (r GetLabelGroupsResponse) ContentType() string {
 	return ""
 }
 
+// CreateLabelGroupResponse201Headers the declared response headers of an HTTP 201 response for CreateLabelGroup
+type CreateLabelGroupResponse201Headers struct {
+	RequestId *string
+}
+
+// CreateLabelGroupResponse400Headers the declared response headers of an HTTP 400 response for CreateLabelGroup
+type CreateLabelGroupResponse400Headers struct {
+	RequestId *string
+}
+
 // CreateLabelGroupResponse401Headers the declared response headers of an HTTP 401 response for CreateLabelGroup
 type CreateLabelGroupResponse401Headers struct {
 	RequestId *string
@@ -30587,6 +31892,16 @@ type CreateLabelGroupResponse401Headers struct {
 
 // CreateLabelGroupResponse403Headers the declared response headers of an HTTP 403 response for CreateLabelGroup
 type CreateLabelGroupResponse403Headers struct {
+	RequestId *string
+}
+
+// CreateLabelGroupResponse409Headers the declared response headers of an HTTP 409 response for CreateLabelGroup
+type CreateLabelGroupResponse409Headers struct {
+	RequestId *string
+}
+
+// CreateLabelGroupResponse422Headers the declared response headers of an HTTP 422 response for CreateLabelGroup
+type CreateLabelGroupResponse422Headers struct {
 	RequestId *string
 }
 
@@ -30606,21 +31921,26 @@ type CreateLabelGroupResponse503Headers struct {
 	RequestId *string
 }
 
+// CreateLabelGroupResponseDefaultHeaders the declared response headers of an HTTP default response for CreateLabelGroup
+type CreateLabelGroupResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type CreateLabelGroupResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON201 the response for an HTTP 201 `application/json` response
 	JSON201 *ResourceCreatedResponse2
 	// JSON400 the response for an HTTP 400 `application/json` response
-	JSON400 *ErrorWithId
+	JSON400 *Error
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *Unauthorized
 	// JSON403 the response for an HTTP 403 `application/json` response
 	JSON403 *Forbidden
 	// JSON409 the response for an HTTP 409 `application/json` response
-	JSON409 *ErrorWithId
+	JSON409 *Error
 	// JSON422 the response for an HTTP 422 `application/json` response
-	JSON422 *ErrorWithId
+	JSON422 *Error
 	// JSON429 the response for an HTTP 429 `application/json` response
 	JSON429 *TooManyRequests
 	// JSON500 the response for an HTTP 500 `application/json` response
@@ -30628,17 +31948,27 @@ type CreateLabelGroupResponse struct {
 	// JSON503 the response for an HTTP 503 `application/json` response
 	JSON503 *ServiceUnavailable
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *ErrorWithId
+	JSONDefault *UnexpectedError
+	// Headers201 the parsed response headers for an HTTP 201 response
+	Headers201 *CreateLabelGroupResponse201Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *CreateLabelGroupResponse400Headers
 	// Headers401 the parsed response headers for an HTTP 401 response
 	Headers401 *CreateLabelGroupResponse401Headers
 	// Headers403 the parsed response headers for an HTTP 403 response
 	Headers403 *CreateLabelGroupResponse403Headers
+	// Headers409 the parsed response headers for an HTTP 409 response
+	Headers409 *CreateLabelGroupResponse409Headers
+	// Headers422 the parsed response headers for an HTTP 422 response
+	Headers422 *CreateLabelGroupResponse422Headers
 	// Headers429 the parsed response headers for an HTTP 429 response
 	Headers429 *CreateLabelGroupResponse429Headers
 	// Headers500 the parsed response headers for an HTTP 500 response
 	Headers500 *CreateLabelGroupResponse500Headers
 	// Headers503 the parsed response headers for an HTTP 503 response
 	Headers503 *CreateLabelGroupResponse503Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *CreateLabelGroupResponseDefaultHeaders
 }
 
 // GetJSON201 returns the response for an HTTP 201 `application/json` response
@@ -30647,7 +31977,7 @@ func (r CreateLabelGroupResponse) GetJSON201() *ResourceCreatedResponse2 {
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r CreateLabelGroupResponse) GetJSON400() *ErrorWithId {
+func (r CreateLabelGroupResponse) GetJSON400() *Error {
 	return r.JSON400
 }
 
@@ -30662,12 +31992,12 @@ func (r CreateLabelGroupResponse) GetJSON403() *Forbidden {
 }
 
 // GetJSON409 returns the response for an HTTP 409 `application/json` response
-func (r CreateLabelGroupResponse) GetJSON409() *ErrorWithId {
+func (r CreateLabelGroupResponse) GetJSON409() *Error {
 	return r.JSON409
 }
 
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
-func (r CreateLabelGroupResponse) GetJSON422() *ErrorWithId {
+func (r CreateLabelGroupResponse) GetJSON422() *Error {
 	return r.JSON422
 }
 
@@ -30687,7 +32017,7 @@ func (r CreateLabelGroupResponse) GetJSON503() *ServiceUnavailable {
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r CreateLabelGroupResponse) GetJSONDefault() *ErrorWithId {
+func (r CreateLabelGroupResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -30720,6 +32050,16 @@ func (r CreateLabelGroupResponse) ContentType() string {
 	return ""
 }
 
+// DeleteLabelGroupResponse204Headers the declared response headers of an HTTP 204 response for DeleteLabelGroup
+type DeleteLabelGroupResponse204Headers struct {
+	RequestId *string
+}
+
+// DeleteLabelGroupResponse400Headers the declared response headers of an HTTP 400 response for DeleteLabelGroup
+type DeleteLabelGroupResponse400Headers struct {
+	RequestId *string
+}
+
 // DeleteLabelGroupResponse401Headers the declared response headers of an HTTP 401 response for DeleteLabelGroup
 type DeleteLabelGroupResponse401Headers struct {
 	RequestId *string
@@ -30727,6 +32067,16 @@ type DeleteLabelGroupResponse401Headers struct {
 
 // DeleteLabelGroupResponse403Headers the declared response headers of an HTTP 403 response for DeleteLabelGroup
 type DeleteLabelGroupResponse403Headers struct {
+	RequestId *string
+}
+
+// DeleteLabelGroupResponse404Headers the declared response headers of an HTTP 404 response for DeleteLabelGroup
+type DeleteLabelGroupResponse404Headers struct {
+	RequestId *string
+}
+
+// DeleteLabelGroupResponse422Headers the declared response headers of an HTTP 422 response for DeleteLabelGroup
+type DeleteLabelGroupResponse422Headers struct {
 	RequestId *string
 }
 
@@ -30746,19 +32096,24 @@ type DeleteLabelGroupResponse503Headers struct {
 	RequestId *string
 }
 
+// DeleteLabelGroupResponseDefaultHeaders the declared response headers of an HTTP default response for DeleteLabelGroup
+type DeleteLabelGroupResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type DeleteLabelGroupResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON400 the response for an HTTP 400 `application/json` response
-	JSON400 *ErrorWithId
+	JSON400 *Error
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *Unauthorized
 	// JSON403 the response for an HTTP 403 `application/json` response
 	JSON403 *Forbidden
 	// JSON404 the response for an HTTP 404 `application/json` response
-	JSON404 *ErrorWithId
+	JSON404 *Error
 	// JSON422 the response for an HTTP 422 `application/json` response
-	JSON422 *ErrorWithId
+	JSON422 *Error
 	// JSON429 the response for an HTTP 429 `application/json` response
 	JSON429 *TooManyRequests
 	// JSON500 the response for an HTTP 500 `application/json` response
@@ -30766,21 +32121,31 @@ type DeleteLabelGroupResponse struct {
 	// JSON503 the response for an HTTP 503 `application/json` response
 	JSON503 *ServiceUnavailable
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *ErrorWithId
+	JSONDefault *UnexpectedError
+	// Headers204 the parsed response headers for an HTTP 204 response
+	Headers204 *DeleteLabelGroupResponse204Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *DeleteLabelGroupResponse400Headers
 	// Headers401 the parsed response headers for an HTTP 401 response
 	Headers401 *DeleteLabelGroupResponse401Headers
 	// Headers403 the parsed response headers for an HTTP 403 response
 	Headers403 *DeleteLabelGroupResponse403Headers
+	// Headers404 the parsed response headers for an HTTP 404 response
+	Headers404 *DeleteLabelGroupResponse404Headers
+	// Headers422 the parsed response headers for an HTTP 422 response
+	Headers422 *DeleteLabelGroupResponse422Headers
 	// Headers429 the parsed response headers for an HTTP 429 response
 	Headers429 *DeleteLabelGroupResponse429Headers
 	// Headers500 the parsed response headers for an HTTP 500 response
 	Headers500 *DeleteLabelGroupResponse500Headers
 	// Headers503 the parsed response headers for an HTTP 503 response
 	Headers503 *DeleteLabelGroupResponse503Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *DeleteLabelGroupResponseDefaultHeaders
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r DeleteLabelGroupResponse) GetJSON400() *ErrorWithId {
+func (r DeleteLabelGroupResponse) GetJSON400() *Error {
 	return r.JSON400
 }
 
@@ -30795,12 +32160,12 @@ func (r DeleteLabelGroupResponse) GetJSON403() *Forbidden {
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r DeleteLabelGroupResponse) GetJSON404() *ErrorWithId {
+func (r DeleteLabelGroupResponse) GetJSON404() *Error {
 	return r.JSON404
 }
 
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
-func (r DeleteLabelGroupResponse) GetJSON422() *ErrorWithId {
+func (r DeleteLabelGroupResponse) GetJSON422() *Error {
 	return r.JSON422
 }
 
@@ -30820,7 +32185,7 @@ func (r DeleteLabelGroupResponse) GetJSON503() *ServiceUnavailable {
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r DeleteLabelGroupResponse) GetJSONDefault() *ErrorWithId {
+func (r DeleteLabelGroupResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -30853,6 +32218,16 @@ func (r DeleteLabelGroupResponse) ContentType() string {
 	return ""
 }
 
+// GetLabelGroupResponse200Headers the declared response headers of an HTTP 200 response for GetLabelGroup
+type GetLabelGroupResponse200Headers struct {
+	RequestId *string
+}
+
+// GetLabelGroupResponse400Headers the declared response headers of an HTTP 400 response for GetLabelGroup
+type GetLabelGroupResponse400Headers struct {
+	RequestId *string
+}
+
 // GetLabelGroupResponse401Headers the declared response headers of an HTTP 401 response for GetLabelGroup
 type GetLabelGroupResponse401Headers struct {
 	RequestId *string
@@ -30860,6 +32235,11 @@ type GetLabelGroupResponse401Headers struct {
 
 // GetLabelGroupResponse403Headers the declared response headers of an HTTP 403 response for GetLabelGroup
 type GetLabelGroupResponse403Headers struct {
+	RequestId *string
+}
+
+// GetLabelGroupResponse404Headers the declared response headers of an HTTP 404 response for GetLabelGroup
+type GetLabelGroupResponse404Headers struct {
 	RequestId *string
 }
 
@@ -30879,19 +32259,24 @@ type GetLabelGroupResponse503Headers struct {
 	RequestId *string
 }
 
+// GetLabelGroupResponseDefaultHeaders the declared response headers of an HTTP default response for GetLabelGroup
+type GetLabelGroupResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type GetLabelGroupResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *LabelGroupResponse
 	// JSON400 the response for an HTTP 400 `application/json` response
-	JSON400 *ErrorWithId
+	JSON400 *Error
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *Unauthorized
 	// JSON403 the response for an HTTP 403 `application/json` response
 	JSON403 *Forbidden
 	// JSON404 the response for an HTTP 404 `application/json` response
-	JSON404 *ErrorWithId
+	JSON404 *Error
 	// JSON429 the response for an HTTP 429 `application/json` response
 	JSON429 *TooManyRequests
 	// JSON500 the response for an HTTP 500 `application/json` response
@@ -30899,17 +32284,25 @@ type GetLabelGroupResponse struct {
 	// JSON503 the response for an HTTP 503 `application/json` response
 	JSON503 *ServiceUnavailable
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *ErrorWithId
+	JSONDefault *UnexpectedError
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *GetLabelGroupResponse200Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *GetLabelGroupResponse400Headers
 	// Headers401 the parsed response headers for an HTTP 401 response
 	Headers401 *GetLabelGroupResponse401Headers
 	// Headers403 the parsed response headers for an HTTP 403 response
 	Headers403 *GetLabelGroupResponse403Headers
+	// Headers404 the parsed response headers for an HTTP 404 response
+	Headers404 *GetLabelGroupResponse404Headers
 	// Headers429 the parsed response headers for an HTTP 429 response
 	Headers429 *GetLabelGroupResponse429Headers
 	// Headers500 the parsed response headers for an HTTP 500 response
 	Headers500 *GetLabelGroupResponse500Headers
 	// Headers503 the parsed response headers for an HTTP 503 response
 	Headers503 *GetLabelGroupResponse503Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *GetLabelGroupResponseDefaultHeaders
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -30918,7 +32311,7 @@ func (r GetLabelGroupResponse) GetJSON200() *LabelGroupResponse {
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r GetLabelGroupResponse) GetJSON400() *ErrorWithId {
+func (r GetLabelGroupResponse) GetJSON400() *Error {
 	return r.JSON400
 }
 
@@ -30933,7 +32326,7 @@ func (r GetLabelGroupResponse) GetJSON403() *Forbidden {
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r GetLabelGroupResponse) GetJSON404() *ErrorWithId {
+func (r GetLabelGroupResponse) GetJSON404() *Error {
 	return r.JSON404
 }
 
@@ -30953,7 +32346,7 @@ func (r GetLabelGroupResponse) GetJSON503() *ServiceUnavailable {
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r GetLabelGroupResponse) GetJSONDefault() *ErrorWithId {
+func (r GetLabelGroupResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -30986,6 +32379,16 @@ func (r GetLabelGroupResponse) ContentType() string {
 	return ""
 }
 
+// UpdateLabelGroupResponse204Headers the declared response headers of an HTTP 204 response for UpdateLabelGroup
+type UpdateLabelGroupResponse204Headers struct {
+	RequestId *string
+}
+
+// UpdateLabelGroupResponse400Headers the declared response headers of an HTTP 400 response for UpdateLabelGroup
+type UpdateLabelGroupResponse400Headers struct {
+	RequestId *string
+}
+
 // UpdateLabelGroupResponse401Headers the declared response headers of an HTTP 401 response for UpdateLabelGroup
 type UpdateLabelGroupResponse401Headers struct {
 	RequestId *string
@@ -30993,6 +32396,21 @@ type UpdateLabelGroupResponse401Headers struct {
 
 // UpdateLabelGroupResponse403Headers the declared response headers of an HTTP 403 response for UpdateLabelGroup
 type UpdateLabelGroupResponse403Headers struct {
+	RequestId *string
+}
+
+// UpdateLabelGroupResponse404Headers the declared response headers of an HTTP 404 response for UpdateLabelGroup
+type UpdateLabelGroupResponse404Headers struct {
+	RequestId *string
+}
+
+// UpdateLabelGroupResponse409Headers the declared response headers of an HTTP 409 response for UpdateLabelGroup
+type UpdateLabelGroupResponse409Headers struct {
+	RequestId *string
+}
+
+// UpdateLabelGroupResponse422Headers the declared response headers of an HTTP 422 response for UpdateLabelGroup
+type UpdateLabelGroupResponse422Headers struct {
 	RequestId *string
 }
 
@@ -31012,21 +32430,26 @@ type UpdateLabelGroupResponse503Headers struct {
 	RequestId *string
 }
 
+// UpdateLabelGroupResponseDefaultHeaders the declared response headers of an HTTP default response for UpdateLabelGroup
+type UpdateLabelGroupResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type UpdateLabelGroupResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON400 the response for an HTTP 400 `application/json` response
-	JSON400 *ErrorWithId
+	JSON400 *Error
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *Unauthorized
 	// JSON403 the response for an HTTP 403 `application/json` response
 	JSON403 *Forbidden
 	// JSON404 the response for an HTTP 404 `application/json` response
-	JSON404 *ErrorWithId
+	JSON404 *Error
 	// JSON409 the response for an HTTP 409 `application/json` response
-	JSON409 *ErrorWithId
+	JSON409 *Error
 	// JSON422 the response for an HTTP 422 `application/json` response
-	JSON422 *ErrorWithId
+	JSON422 *Error
 	// JSON429 the response for an HTTP 429 `application/json` response
 	JSON429 *TooManyRequests
 	// JSON500 the response for an HTTP 500 `application/json` response
@@ -31034,21 +32457,33 @@ type UpdateLabelGroupResponse struct {
 	// JSON503 the response for an HTTP 503 `application/json` response
 	JSON503 *ServiceUnavailable
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *ErrorWithId
+	JSONDefault *UnexpectedError
+	// Headers204 the parsed response headers for an HTTP 204 response
+	Headers204 *UpdateLabelGroupResponse204Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *UpdateLabelGroupResponse400Headers
 	// Headers401 the parsed response headers for an HTTP 401 response
 	Headers401 *UpdateLabelGroupResponse401Headers
 	// Headers403 the parsed response headers for an HTTP 403 response
 	Headers403 *UpdateLabelGroupResponse403Headers
+	// Headers404 the parsed response headers for an HTTP 404 response
+	Headers404 *UpdateLabelGroupResponse404Headers
+	// Headers409 the parsed response headers for an HTTP 409 response
+	Headers409 *UpdateLabelGroupResponse409Headers
+	// Headers422 the parsed response headers for an HTTP 422 response
+	Headers422 *UpdateLabelGroupResponse422Headers
 	// Headers429 the parsed response headers for an HTTP 429 response
 	Headers429 *UpdateLabelGroupResponse429Headers
 	// Headers500 the parsed response headers for an HTTP 500 response
 	Headers500 *UpdateLabelGroupResponse500Headers
 	// Headers503 the parsed response headers for an HTTP 503 response
 	Headers503 *UpdateLabelGroupResponse503Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *UpdateLabelGroupResponseDefaultHeaders
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r UpdateLabelGroupResponse) GetJSON400() *ErrorWithId {
+func (r UpdateLabelGroupResponse) GetJSON400() *Error {
 	return r.JSON400
 }
 
@@ -31063,17 +32498,17 @@ func (r UpdateLabelGroupResponse) GetJSON403() *Forbidden {
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r UpdateLabelGroupResponse) GetJSON404() *ErrorWithId {
+func (r UpdateLabelGroupResponse) GetJSON404() *Error {
 	return r.JSON404
 }
 
 // GetJSON409 returns the response for an HTTP 409 `application/json` response
-func (r UpdateLabelGroupResponse) GetJSON409() *ErrorWithId {
+func (r UpdateLabelGroupResponse) GetJSON409() *Error {
 	return r.JSON409
 }
 
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
-func (r UpdateLabelGroupResponse) GetJSON422() *ErrorWithId {
+func (r UpdateLabelGroupResponse) GetJSON422() *Error {
 	return r.JSON422
 }
 
@@ -31093,7 +32528,7 @@ func (r UpdateLabelGroupResponse) GetJSON503() *ServiceUnavailable {
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r UpdateLabelGroupResponse) GetJSONDefault() *ErrorWithId {
+func (r UpdateLabelGroupResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -31126,6 +32561,16 @@ func (r UpdateLabelGroupResponse) ContentType() string {
 	return ""
 }
 
+// GetLabelsResponse200Headers the declared response headers of an HTTP 200 response for GetLabels
+type GetLabelsResponse200Headers struct {
+	RequestId *string
+}
+
+// GetLabelsResponse400Headers the declared response headers of an HTTP 400 response for GetLabels
+type GetLabelsResponse400Headers struct {
+	RequestId *string
+}
+
 // GetLabelsResponse401Headers the declared response headers of an HTTP 401 response for GetLabels
 type GetLabelsResponse401Headers struct {
 	RequestId *string
@@ -31152,6 +32597,11 @@ type GetLabelsResponse503Headers struct {
 	RequestId *string
 }
 
+// GetLabelsResponseDefaultHeaders the declared response headers of an HTTP default response for GetLabels
+type GetLabelsResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type GetLabelsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -31160,20 +32610,15 @@ type GetLabelsResponse struct {
 		// Labels List of labels in the specified group
 		Labels []LabelResponse `json:"labels"`
 
-		// NextPageToken Cursor for the next page.
-		// Used for pagination when the total number of results exceeds the maximum number per page.
-		//
-		// To get the next page of results, make a new request and set `page_token` to the `next_page_token` value returned in the previous response.
-		// Omit this parameter to fetch the first page.
-		// :::note
-		// If there are no more results to fetch, `next_page_token` is not returned in the response.
-		// :::
+		// NextPageToken An opaque cursor for the next page.
+		// Omitted when no further pages exist.
+		// Keep paginating as long as the response contains `next_page_token`, even when a page is empty.
 		//
 		// Example: MjAyNi0wMS0wMVQwOToxMzoxNS40MDZaN2RhNTFjZGY0LTZiYjctNDRkNi04OWU1LTc2OWEzZGYxZDc5ZA
-		NextPageToken *PageToken `json:"next_page_token,omitempty"`
+		NextPageToken *NextPageToken `json:"next_page_token,omitempty"`
 	}
 	// JSON400 the response for an HTTP 400 `application/json` response
-	JSON400 *ErrorWithId
+	JSON400 *Error
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *Unauthorized
 	// JSON403 the response for an HTTP 403 `application/json` response
@@ -31185,7 +32630,11 @@ type GetLabelsResponse struct {
 	// JSON503 the response for an HTTP 503 `application/json` response
 	JSON503 *ServiceUnavailable
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *ErrorWithId
+	JSONDefault *UnexpectedError
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *GetLabelsResponse200Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *GetLabelsResponse400Headers
 	// Headers401 the parsed response headers for an HTTP 401 response
 	Headers401 *GetLabelsResponse401Headers
 	// Headers403 the parsed response headers for an HTTP 403 response
@@ -31196,6 +32645,8 @@ type GetLabelsResponse struct {
 	Headers500 *GetLabelsResponse500Headers
 	// Headers503 the parsed response headers for an HTTP 503 response
 	Headers503 *GetLabelsResponse503Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *GetLabelsResponseDefaultHeaders
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -31203,23 +32654,18 @@ func (r GetLabelsResponse) GetJSON200() *struct {
 	// Labels List of labels in the specified group
 	Labels []LabelResponse `json:"labels"`
 
-	// NextPageToken Cursor for the next page.
-	// Used for pagination when the total number of results exceeds the maximum number per page.
-	//
-	// To get the next page of results, make a new request and set `page_token` to the `next_page_token` value returned in the previous response.
-	// Omit this parameter to fetch the first page.
-	// :::note
-	// If there are no more results to fetch, `next_page_token` is not returned in the response.
-	// :::
+	// NextPageToken An opaque cursor for the next page.
+	// Omitted when no further pages exist.
+	// Keep paginating as long as the response contains `next_page_token`, even when a page is empty.
 	//
 	// Example: MjAyNi0wMS0wMVQwOToxMzoxNS40MDZaN2RhNTFjZGY0LTZiYjctNDRkNi04OWU1LTc2OWEzZGYxZDc5ZA
-	NextPageToken *PageToken `json:"next_page_token,omitempty"`
+	NextPageToken *NextPageToken `json:"next_page_token,omitempty"`
 } {
 	return r.JSON200
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r GetLabelsResponse) GetJSON400() *ErrorWithId {
+func (r GetLabelsResponse) GetJSON400() *Error {
 	return r.JSON400
 }
 
@@ -31249,7 +32695,7 @@ func (r GetLabelsResponse) GetJSON503() *ServiceUnavailable {
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r GetLabelsResponse) GetJSONDefault() *ErrorWithId {
+func (r GetLabelsResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -31282,6 +32728,16 @@ func (r GetLabelsResponse) ContentType() string {
 	return ""
 }
 
+// CreateLabelResponse201Headers the declared response headers of an HTTP 201 response for CreateLabel
+type CreateLabelResponse201Headers struct {
+	RequestId *string
+}
+
+// CreateLabelResponse400Headers the declared response headers of an HTTP 400 response for CreateLabel
+type CreateLabelResponse400Headers struct {
+	RequestId *string
+}
+
 // CreateLabelResponse401Headers the declared response headers of an HTTP 401 response for CreateLabel
 type CreateLabelResponse401Headers struct {
 	RequestId *string
@@ -31289,6 +32745,16 @@ type CreateLabelResponse401Headers struct {
 
 // CreateLabelResponse403Headers the declared response headers of an HTTP 403 response for CreateLabel
 type CreateLabelResponse403Headers struct {
+	RequestId *string
+}
+
+// CreateLabelResponse409Headers the declared response headers of an HTTP 409 response for CreateLabel
+type CreateLabelResponse409Headers struct {
+	RequestId *string
+}
+
+// CreateLabelResponse422Headers the declared response headers of an HTTP 422 response for CreateLabel
+type CreateLabelResponse422Headers struct {
 	RequestId *string
 }
 
@@ -31308,21 +32774,26 @@ type CreateLabelResponse503Headers struct {
 	RequestId *string
 }
 
+// CreateLabelResponseDefaultHeaders the declared response headers of an HTTP default response for CreateLabel
+type CreateLabelResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type CreateLabelResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON201 the response for an HTTP 201 `application/json` response
 	JSON201 *ResourceCreatedResponse2
 	// JSON400 the response for an HTTP 400 `application/json` response
-	JSON400 *ErrorWithId
+	JSON400 *Error
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *Unauthorized
 	// JSON403 the response for an HTTP 403 `application/json` response
 	JSON403 *Forbidden
 	// JSON409 the response for an HTTP 409 `application/json` response
-	JSON409 *ErrorWithId
+	JSON409 *Error
 	// JSON422 the response for an HTTP 422 `application/json` response
-	JSON422 *ErrorWithId
+	JSON422 *Error
 	// JSON429 the response for an HTTP 429 `application/json` response
 	JSON429 *TooManyRequests
 	// JSON500 the response for an HTTP 500 `application/json` response
@@ -31330,17 +32801,27 @@ type CreateLabelResponse struct {
 	// JSON503 the response for an HTTP 503 `application/json` response
 	JSON503 *ServiceUnavailable
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *ErrorWithId
+	JSONDefault *UnexpectedError
+	// Headers201 the parsed response headers for an HTTP 201 response
+	Headers201 *CreateLabelResponse201Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *CreateLabelResponse400Headers
 	// Headers401 the parsed response headers for an HTTP 401 response
 	Headers401 *CreateLabelResponse401Headers
 	// Headers403 the parsed response headers for an HTTP 403 response
 	Headers403 *CreateLabelResponse403Headers
+	// Headers409 the parsed response headers for an HTTP 409 response
+	Headers409 *CreateLabelResponse409Headers
+	// Headers422 the parsed response headers for an HTTP 422 response
+	Headers422 *CreateLabelResponse422Headers
 	// Headers429 the parsed response headers for an HTTP 429 response
 	Headers429 *CreateLabelResponse429Headers
 	// Headers500 the parsed response headers for an HTTP 500 response
 	Headers500 *CreateLabelResponse500Headers
 	// Headers503 the parsed response headers for an HTTP 503 response
 	Headers503 *CreateLabelResponse503Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *CreateLabelResponseDefaultHeaders
 }
 
 // GetJSON201 returns the response for an HTTP 201 `application/json` response
@@ -31349,7 +32830,7 @@ func (r CreateLabelResponse) GetJSON201() *ResourceCreatedResponse2 {
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r CreateLabelResponse) GetJSON400() *ErrorWithId {
+func (r CreateLabelResponse) GetJSON400() *Error {
 	return r.JSON400
 }
 
@@ -31364,12 +32845,12 @@ func (r CreateLabelResponse) GetJSON403() *Forbidden {
 }
 
 // GetJSON409 returns the response for an HTTP 409 `application/json` response
-func (r CreateLabelResponse) GetJSON409() *ErrorWithId {
+func (r CreateLabelResponse) GetJSON409() *Error {
 	return r.JSON409
 }
 
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
-func (r CreateLabelResponse) GetJSON422() *ErrorWithId {
+func (r CreateLabelResponse) GetJSON422() *Error {
 	return r.JSON422
 }
 
@@ -31389,7 +32870,7 @@ func (r CreateLabelResponse) GetJSON503() *ServiceUnavailable {
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r CreateLabelResponse) GetJSONDefault() *ErrorWithId {
+func (r CreateLabelResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -31422,6 +32903,16 @@ func (r CreateLabelResponse) ContentType() string {
 	return ""
 }
 
+// DeleteLabelResponse204Headers the declared response headers of an HTTP 204 response for DeleteLabel
+type DeleteLabelResponse204Headers struct {
+	RequestId *string
+}
+
+// DeleteLabelResponse400Headers the declared response headers of an HTTP 400 response for DeleteLabel
+type DeleteLabelResponse400Headers struct {
+	RequestId *string
+}
+
 // DeleteLabelResponse401Headers the declared response headers of an HTTP 401 response for DeleteLabel
 type DeleteLabelResponse401Headers struct {
 	RequestId *string
@@ -31429,6 +32920,16 @@ type DeleteLabelResponse401Headers struct {
 
 // DeleteLabelResponse403Headers the declared response headers of an HTTP 403 response for DeleteLabel
 type DeleteLabelResponse403Headers struct {
+	RequestId *string
+}
+
+// DeleteLabelResponse404Headers the declared response headers of an HTTP 404 response for DeleteLabel
+type DeleteLabelResponse404Headers struct {
+	RequestId *string
+}
+
+// DeleteLabelResponse422Headers the declared response headers of an HTTP 422 response for DeleteLabel
+type DeleteLabelResponse422Headers struct {
 	RequestId *string
 }
 
@@ -31448,19 +32949,24 @@ type DeleteLabelResponse503Headers struct {
 	RequestId *string
 }
 
+// DeleteLabelResponseDefaultHeaders the declared response headers of an HTTP default response for DeleteLabel
+type DeleteLabelResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type DeleteLabelResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON400 the response for an HTTP 400 `application/json` response
-	JSON400 *ErrorWithId
+	JSON400 *Error
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *Unauthorized
 	// JSON403 the response for an HTTP 403 `application/json` response
 	JSON403 *Forbidden
 	// JSON404 the response for an HTTP 404 `application/json` response
-	JSON404 *ErrorWithId
+	JSON404 *Error
 	// JSON422 the response for an HTTP 422 `application/json` response
-	JSON422 *ErrorWithId
+	JSON422 *Error
 	// JSON429 the response for an HTTP 429 `application/json` response
 	JSON429 *TooManyRequests
 	// JSON500 the response for an HTTP 500 `application/json` response
@@ -31468,21 +32974,31 @@ type DeleteLabelResponse struct {
 	// JSON503 the response for an HTTP 503 `application/json` response
 	JSON503 *ServiceUnavailable
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *ErrorWithId
+	JSONDefault *UnexpectedError
+	// Headers204 the parsed response headers for an HTTP 204 response
+	Headers204 *DeleteLabelResponse204Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *DeleteLabelResponse400Headers
 	// Headers401 the parsed response headers for an HTTP 401 response
 	Headers401 *DeleteLabelResponse401Headers
 	// Headers403 the parsed response headers for an HTTP 403 response
 	Headers403 *DeleteLabelResponse403Headers
+	// Headers404 the parsed response headers for an HTTP 404 response
+	Headers404 *DeleteLabelResponse404Headers
+	// Headers422 the parsed response headers for an HTTP 422 response
+	Headers422 *DeleteLabelResponse422Headers
 	// Headers429 the parsed response headers for an HTTP 429 response
 	Headers429 *DeleteLabelResponse429Headers
 	// Headers500 the parsed response headers for an HTTP 500 response
 	Headers500 *DeleteLabelResponse500Headers
 	// Headers503 the parsed response headers for an HTTP 503 response
 	Headers503 *DeleteLabelResponse503Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *DeleteLabelResponseDefaultHeaders
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r DeleteLabelResponse) GetJSON400() *ErrorWithId {
+func (r DeleteLabelResponse) GetJSON400() *Error {
 	return r.JSON400
 }
 
@@ -31497,12 +33013,12 @@ func (r DeleteLabelResponse) GetJSON403() *Forbidden {
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r DeleteLabelResponse) GetJSON404() *ErrorWithId {
+func (r DeleteLabelResponse) GetJSON404() *Error {
 	return r.JSON404
 }
 
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
-func (r DeleteLabelResponse) GetJSON422() *ErrorWithId {
+func (r DeleteLabelResponse) GetJSON422() *Error {
 	return r.JSON422
 }
 
@@ -31522,7 +33038,7 @@ func (r DeleteLabelResponse) GetJSON503() *ServiceUnavailable {
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r DeleteLabelResponse) GetJSONDefault() *ErrorWithId {
+func (r DeleteLabelResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -31555,6 +33071,16 @@ func (r DeleteLabelResponse) ContentType() string {
 	return ""
 }
 
+// UpdateLabelResponse204Headers the declared response headers of an HTTP 204 response for UpdateLabel
+type UpdateLabelResponse204Headers struct {
+	RequestId *string
+}
+
+// UpdateLabelResponse400Headers the declared response headers of an HTTP 400 response for UpdateLabel
+type UpdateLabelResponse400Headers struct {
+	RequestId *string
+}
+
 // UpdateLabelResponse401Headers the declared response headers of an HTTP 401 response for UpdateLabel
 type UpdateLabelResponse401Headers struct {
 	RequestId *string
@@ -31562,6 +33088,21 @@ type UpdateLabelResponse401Headers struct {
 
 // UpdateLabelResponse403Headers the declared response headers of an HTTP 403 response for UpdateLabel
 type UpdateLabelResponse403Headers struct {
+	RequestId *string
+}
+
+// UpdateLabelResponse404Headers the declared response headers of an HTTP 404 response for UpdateLabel
+type UpdateLabelResponse404Headers struct {
+	RequestId *string
+}
+
+// UpdateLabelResponse409Headers the declared response headers of an HTTP 409 response for UpdateLabel
+type UpdateLabelResponse409Headers struct {
+	RequestId *string
+}
+
+// UpdateLabelResponse422Headers the declared response headers of an HTTP 422 response for UpdateLabel
+type UpdateLabelResponse422Headers struct {
 	RequestId *string
 }
 
@@ -31581,21 +33122,26 @@ type UpdateLabelResponse503Headers struct {
 	RequestId *string
 }
 
+// UpdateLabelResponseDefaultHeaders the declared response headers of an HTTP default response for UpdateLabel
+type UpdateLabelResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type UpdateLabelResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON400 the response for an HTTP 400 `application/json` response
-	JSON400 *ErrorWithId
+	JSON400 *Error
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *Unauthorized
 	// JSON403 the response for an HTTP 403 `application/json` response
 	JSON403 *Forbidden
 	// JSON404 the response for an HTTP 404 `application/json` response
-	JSON404 *ErrorWithId
+	JSON404 *Error
 	// JSON409 the response for an HTTP 409 `application/json` response
-	JSON409 *ErrorWithId
+	JSON409 *Error
 	// JSON422 the response for an HTTP 422 `application/json` response
-	JSON422 *ErrorWithId
+	JSON422 *Error
 	// JSON429 the response for an HTTP 429 `application/json` response
 	JSON429 *TooManyRequests
 	// JSON500 the response for an HTTP 500 `application/json` response
@@ -31603,21 +33149,33 @@ type UpdateLabelResponse struct {
 	// JSON503 the response for an HTTP 503 `application/json` response
 	JSON503 *ServiceUnavailable
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *ErrorWithId
+	JSONDefault *UnexpectedError
+	// Headers204 the parsed response headers for an HTTP 204 response
+	Headers204 *UpdateLabelResponse204Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *UpdateLabelResponse400Headers
 	// Headers401 the parsed response headers for an HTTP 401 response
 	Headers401 *UpdateLabelResponse401Headers
 	// Headers403 the parsed response headers for an HTTP 403 response
 	Headers403 *UpdateLabelResponse403Headers
+	// Headers404 the parsed response headers for an HTTP 404 response
+	Headers404 *UpdateLabelResponse404Headers
+	// Headers409 the parsed response headers for an HTTP 409 response
+	Headers409 *UpdateLabelResponse409Headers
+	// Headers422 the parsed response headers for an HTTP 422 response
+	Headers422 *UpdateLabelResponse422Headers
 	// Headers429 the parsed response headers for an HTTP 429 response
 	Headers429 *UpdateLabelResponse429Headers
 	// Headers500 the parsed response headers for an HTTP 500 response
 	Headers500 *UpdateLabelResponse500Headers
 	// Headers503 the parsed response headers for an HTTP 503 response
 	Headers503 *UpdateLabelResponse503Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *UpdateLabelResponseDefaultHeaders
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r UpdateLabelResponse) GetJSON400() *ErrorWithId {
+func (r UpdateLabelResponse) GetJSON400() *Error {
 	return r.JSON400
 }
 
@@ -31632,17 +33190,17 @@ func (r UpdateLabelResponse) GetJSON403() *Forbidden {
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r UpdateLabelResponse) GetJSON404() *ErrorWithId {
+func (r UpdateLabelResponse) GetJSON404() *Error {
 	return r.JSON404
 }
 
 // GetJSON409 returns the response for an HTTP 409 `application/json` response
-func (r UpdateLabelResponse) GetJSON409() *ErrorWithId {
+func (r UpdateLabelResponse) GetJSON409() *Error {
 	return r.JSON409
 }
 
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
-func (r UpdateLabelResponse) GetJSON422() *ErrorWithId {
+func (r UpdateLabelResponse) GetJSON422() *Error {
 	return r.JSON422
 }
 
@@ -31662,7 +33220,7 @@ func (r UpdateLabelResponse) GetJSON503() *ServiceUnavailable {
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r UpdateLabelResponse) GetJSONDefault() *ErrorWithId {
+func (r UpdateLabelResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -31695,6 +33253,21 @@ func (r UpdateLabelResponse) ContentType() string {
 	return ""
 }
 
+// CreatePaymentResponse200Headers the declared response headers of an HTTP 200 response for CreatePayment
+type CreatePaymentResponse200Headers struct {
+	RequestId *string
+}
+
+// CreatePaymentResponse400Headers the declared response headers of an HTTP 400 response for CreatePayment
+type CreatePaymentResponse400Headers struct {
+	RequestId *string
+}
+
+// CreatePaymentResponseDefaultHeaders the declared response headers of an HTTP default response for CreatePayment
+type CreatePaymentResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type CreatePaymentResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -31703,7 +33276,13 @@ type CreatePaymentResponse struct {
 	// JSON400 the response for an HTTP 400 `application/json` response
 	JSON400 *Error
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *Error
+	JSONDefault *UnexpectedError
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *CreatePaymentResponse200Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *CreatePaymentResponse400Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *CreatePaymentResponseDefaultHeaders
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -31717,7 +33296,7 @@ func (r CreatePaymentResponse) GetJSON400() *Error {
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r CreatePaymentResponse) GetJSONDefault() *Error {
+func (r CreatePaymentResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -31750,6 +33329,26 @@ func (r CreatePaymentResponse) ContentType() string {
 	return ""
 }
 
+// GetPaymentRequirementsResponse200Headers the declared response headers of an HTTP 200 response for GetPaymentRequirements
+type GetPaymentRequirementsResponse200Headers struct {
+	RequestId *string
+}
+
+// GetPaymentRequirementsResponse400Headers the declared response headers of an HTTP 400 response for GetPaymentRequirements
+type GetPaymentRequirementsResponse400Headers struct {
+	RequestId *string
+}
+
+// GetPaymentRequirementsResponse404Headers the declared response headers of an HTTP 404 response for GetPaymentRequirements
+type GetPaymentRequirementsResponse404Headers struct {
+	RequestId *string
+}
+
+// GetPaymentRequirementsResponseDefaultHeaders the declared response headers of an HTTP default response for GetPaymentRequirements
+type GetPaymentRequirementsResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type GetPaymentRequirementsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -31760,7 +33359,15 @@ type GetPaymentRequirementsResponse struct {
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *Error
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *Error
+	JSONDefault *UnexpectedError
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *GetPaymentRequirementsResponse200Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *GetPaymentRequirementsResponse400Headers
+	// Headers404 the parsed response headers for an HTTP 404 response
+	Headers404 *GetPaymentRequirementsResponse404Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *GetPaymentRequirementsResponseDefaultHeaders
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -31779,7 +33386,7 @@ func (r GetPaymentRequirementsResponse) GetJSON404() *Error {
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r GetPaymentRequirementsResponse) GetJSONDefault() *Error {
+func (r GetPaymentRequirementsResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -31812,15 +33419,36 @@ func (r GetPaymentRequirementsResponse) ContentType() string {
 	return ""
 }
 
+// GetIndicativeQuoteResponse200Headers the declared response headers of an HTTP 200 response for GetIndicativeQuote
+type GetIndicativeQuoteResponse200Headers struct {
+	RequestId *string
+}
+
+// GetIndicativeQuoteResponse400Headers the declared response headers of an HTTP 400 response for GetIndicativeQuote
+type GetIndicativeQuoteResponse400Headers struct {
+	RequestId *string
+}
+
+// GetIndicativeQuoteResponseDefaultHeaders the declared response headers of an HTTP default response for GetIndicativeQuote
+type GetIndicativeQuoteResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type GetIndicativeQuoteResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *IndicativeQuoteResponse
 	// JSON400 the response for an HTTP 400 `application/json` response
-	JSON400 *ErrorWithId
+	JSON400 *Error
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *ErrorWithId
+	JSONDefault *UnexpectedError
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *GetIndicativeQuoteResponse200Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *GetIndicativeQuoteResponse400Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *GetIndicativeQuoteResponseDefaultHeaders
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -31829,12 +33457,12 @@ func (r GetIndicativeQuoteResponse) GetJSON200() *IndicativeQuoteResponse {
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r GetIndicativeQuoteResponse) GetJSON400() *ErrorWithId {
+func (r GetIndicativeQuoteResponse) GetJSON400() *Error {
 	return r.JSON400
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r GetIndicativeQuoteResponse) GetJSONDefault() *ErrorWithId {
+func (r GetIndicativeQuoteResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -31867,13 +33495,27 @@ func (r GetIndicativeQuoteResponse) ContentType() string {
 	return ""
 }
 
+// GetPaymentDraftsResponse200Headers the declared response headers of an HTTP 200 response for GetPaymentDrafts
+type GetPaymentDraftsResponse200Headers struct {
+	RequestId *string
+}
+
+// GetPaymentDraftsResponseDefaultHeaders the declared response headers of an HTTP default response for GetPaymentDrafts
+type GetPaymentDraftsResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type GetPaymentDraftsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *PaymentDraftsResponse
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *ErrorWithId
+	JSONDefault *UnexpectedError
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *GetPaymentDraftsResponse200Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *GetPaymentDraftsResponseDefaultHeaders
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -31882,7 +33524,7 @@ func (r GetPaymentDraftsResponse) GetJSON200() *PaymentDraftsResponse {
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r GetPaymentDraftsResponse) GetJSONDefault() *ErrorWithId {
+func (r GetPaymentDraftsResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -31915,15 +33557,43 @@ func (r GetPaymentDraftsResponse) ContentType() string {
 	return ""
 }
 
+// CreatePaymentDraftResponse2201Headers the declared response headers of an HTTP 201 response for CreatePaymentDraft
+type CreatePaymentDraftResponse2201Headers struct {
+	RequestId *string
+}
+
+// CreatePaymentDraftResponse2204Headers the declared response headers of an HTTP 204 response for CreatePaymentDraft
+type CreatePaymentDraftResponse2204Headers struct {
+	RequestId *string
+}
+
+// CreatePaymentDraftResponse2400Headers the declared response headers of an HTTP 400 response for CreatePaymentDraft
+type CreatePaymentDraftResponse2400Headers struct {
+	RequestId *string
+}
+
+// CreatePaymentDraftResponse2DefaultHeaders the declared response headers of an HTTP default response for CreatePaymentDraft
+type CreatePaymentDraftResponse2DefaultHeaders struct {
+	RequestId *string
+}
+
 type CreatePaymentDraftResponse2 struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON201 the response for an HTTP 201 `application/json` response
 	JSON201 *CreatePaymentDraftResponse
 	// JSON400 the response for an HTTP 400 `application/json` response
-	JSON400 *ErrorWithId
+	JSON400 *Error
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *ErrorWithId
+	JSONDefault *UnexpectedError
+	// Headers201 the parsed response headers for an HTTP 201 response
+	Headers201 *CreatePaymentDraftResponse2201Headers
+	// Headers204 the parsed response headers for an HTTP 204 response
+	Headers204 *CreatePaymentDraftResponse2204Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *CreatePaymentDraftResponse2400Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *CreatePaymentDraftResponse2DefaultHeaders
 }
 
 // GetJSON201 returns the response for an HTTP 201 `application/json` response
@@ -31932,12 +33602,12 @@ func (r CreatePaymentDraftResponse2) GetJSON201() *CreatePaymentDraftResponse {
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r CreatePaymentDraftResponse2) GetJSON400() *ErrorWithId {
+func (r CreatePaymentDraftResponse2) GetJSON400() *Error {
 	return r.JSON400
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r CreatePaymentDraftResponse2) GetJSONDefault() *ErrorWithId {
+func (r CreatePaymentDraftResponse2) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -31970,15 +33640,29 @@ func (r CreatePaymentDraftResponse2) ContentType() string {
 	return ""
 }
 
+// DeletePaymentDraftResponse204Headers the declared response headers of an HTTP 204 response for DeletePaymentDraft
+type DeletePaymentDraftResponse204Headers struct {
+	RequestId *string
+}
+
+// DeletePaymentDraftResponseDefaultHeaders the declared response headers of an HTTP default response for DeletePaymentDraft
+type DeletePaymentDraftResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type DeletePaymentDraftResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *ErrorWithId
+	JSONDefault *UnexpectedError
+	// Headers204 the parsed response headers for an HTTP 204 response
+	Headers204 *DeletePaymentDraftResponse204Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *DeletePaymentDraftResponseDefaultHeaders
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r DeletePaymentDraftResponse) GetJSONDefault() *ErrorWithId {
+func (r DeletePaymentDraftResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -32011,13 +33695,27 @@ func (r DeletePaymentDraftResponse) ContentType() string {
 	return ""
 }
 
+// GetPaymentDraftResponse200Headers the declared response headers of an HTTP 200 response for GetPaymentDraft
+type GetPaymentDraftResponse200Headers struct {
+	RequestId *string
+}
+
+// GetPaymentDraftResponseDefaultHeaders the declared response headers of an HTTP default response for GetPaymentDraft
+type GetPaymentDraftResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type GetPaymentDraftResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *PaymentDraftResponse
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *ErrorWithId
+	JSONDefault *UnexpectedError
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *GetPaymentDraftResponse200Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *GetPaymentDraftResponseDefaultHeaders
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -32026,7 +33724,7 @@ func (r GetPaymentDraftResponse) GetJSON200() *PaymentDraftResponse {
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r GetPaymentDraftResponse) GetJSONDefault() *ErrorWithId {
+func (r GetPaymentDraftResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -32059,36 +33757,71 @@ func (r GetPaymentDraftResponse) ContentType() string {
 	return ""
 }
 
+// UpdatePaymentDraftResponse204Headers the declared response headers of an HTTP 204 response for UpdatePaymentDraft
+type UpdatePaymentDraftResponse204Headers struct {
+	RequestId *string
+}
+
+// UpdatePaymentDraftResponse400Headers the declared response headers of an HTTP 400 response for UpdatePaymentDraft
+type UpdatePaymentDraftResponse400Headers struct {
+	RequestId *string
+}
+
+// UpdatePaymentDraftResponse404Headers the declared response headers of an HTTP 404 response for UpdatePaymentDraft
+type UpdatePaymentDraftResponse404Headers struct {
+	RequestId *string
+}
+
+// UpdatePaymentDraftResponse422Headers the declared response headers of an HTTP 422 response for UpdatePaymentDraft
+type UpdatePaymentDraftResponse422Headers struct {
+	RequestId *string
+}
+
+// UpdatePaymentDraftResponseDefaultHeaders the declared response headers of an HTTP default response for UpdatePaymentDraft
+type UpdatePaymentDraftResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type UpdatePaymentDraftResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON400 the response for an HTTP 400 `application/json` response
-	JSON400 *ErrorWithId
+	JSON400 *Error
 	// JSON404 the response for an HTTP 404 `application/json` response
-	JSON404 *ErrorWithId
+	JSON404 *Error
 	// JSON422 the response for an HTTP 422 `application/json` response
-	JSON422 *ErrorWithId
+	JSON422 *Error
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *ErrorWithId
+	JSONDefault *UnexpectedError
+	// Headers204 the parsed response headers for an HTTP 204 response
+	Headers204 *UpdatePaymentDraftResponse204Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *UpdatePaymentDraftResponse400Headers
+	// Headers404 the parsed response headers for an HTTP 404 response
+	Headers404 *UpdatePaymentDraftResponse404Headers
+	// Headers422 the parsed response headers for an HTTP 422 response
+	Headers422 *UpdatePaymentDraftResponse422Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *UpdatePaymentDraftResponseDefaultHeaders
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r UpdatePaymentDraftResponse) GetJSON400() *ErrorWithId {
+func (r UpdatePaymentDraftResponse) GetJSON400() *Error {
 	return r.JSON400
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r UpdatePaymentDraftResponse) GetJSON404() *ErrorWithId {
+func (r UpdatePaymentDraftResponse) GetJSON404() *Error {
 	return r.JSON404
 }
 
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
-func (r UpdatePaymentDraftResponse) GetJSON422() *ErrorWithId {
+func (r UpdatePaymentDraftResponse) GetJSON422() *Error {
 	return r.JSON422
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r UpdatePaymentDraftResponse) GetJSONDefault() *ErrorWithId {
+func (r UpdatePaymentDraftResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -32121,19 +33854,54 @@ func (r UpdatePaymentDraftResponse) ContentType() string {
 	return ""
 }
 
+// AddPaymentDraftPaymentResponse201Headers the declared response headers of an HTTP 201 response for AddPaymentDraftPayment
+type AddPaymentDraftPaymentResponse201Headers struct {
+	RequestId *string
+}
+
+// AddPaymentDraftPaymentResponse400Headers the declared response headers of an HTTP 400 response for AddPaymentDraftPayment
+type AddPaymentDraftPaymentResponse400Headers struct {
+	RequestId *string
+}
+
+// AddPaymentDraftPaymentResponse404Headers the declared response headers of an HTTP 404 response for AddPaymentDraftPayment
+type AddPaymentDraftPaymentResponse404Headers struct {
+	RequestId *string
+}
+
+// AddPaymentDraftPaymentResponse422Headers the declared response headers of an HTTP 422 response for AddPaymentDraftPayment
+type AddPaymentDraftPaymentResponse422Headers struct {
+	RequestId *string
+}
+
+// AddPaymentDraftPaymentResponseDefaultHeaders the declared response headers of an HTTP default response for AddPaymentDraftPayment
+type AddPaymentDraftPaymentResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type AddPaymentDraftPaymentResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON201 the response for an HTTP 201 `application/json` response
 	JSON201 *CreatePaymentDraftPaymentResponse
 	// JSON400 the response for an HTTP 400 `application/json` response
-	JSON400 *ErrorWithId
+	JSON400 *Error
 	// JSON404 the response for an HTTP 404 `application/json` response
-	JSON404 *ErrorWithId
+	JSON404 *Error
 	// JSON422 the response for an HTTP 422 `application/json` response
-	JSON422 *ErrorWithId
+	JSON422 *Error
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *ErrorWithId
+	JSONDefault *UnexpectedError
+	// Headers201 the parsed response headers for an HTTP 201 response
+	Headers201 *AddPaymentDraftPaymentResponse201Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *AddPaymentDraftPaymentResponse400Headers
+	// Headers404 the parsed response headers for an HTTP 404 response
+	Headers404 *AddPaymentDraftPaymentResponse404Headers
+	// Headers422 the parsed response headers for an HTTP 422 response
+	Headers422 *AddPaymentDraftPaymentResponse422Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *AddPaymentDraftPaymentResponseDefaultHeaders
 }
 
 // GetJSON201 returns the response for an HTTP 201 `application/json` response
@@ -32142,22 +33910,22 @@ func (r AddPaymentDraftPaymentResponse) GetJSON201() *CreatePaymentDraftPaymentR
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r AddPaymentDraftPaymentResponse) GetJSON400() *ErrorWithId {
+func (r AddPaymentDraftPaymentResponse) GetJSON400() *Error {
 	return r.JSON400
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r AddPaymentDraftPaymentResponse) GetJSON404() *ErrorWithId {
+func (r AddPaymentDraftPaymentResponse) GetJSON404() *Error {
 	return r.JSON404
 }
 
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
-func (r AddPaymentDraftPaymentResponse) GetJSON422() *ErrorWithId {
+func (r AddPaymentDraftPaymentResponse) GetJSON422() *Error {
 	return r.JSON422
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r AddPaymentDraftPaymentResponse) GetJSONDefault() *ErrorWithId {
+func (r AddPaymentDraftPaymentResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -32190,29 +33958,57 @@ func (r AddPaymentDraftPaymentResponse) ContentType() string {
 	return ""
 }
 
+// DeletePaymentDraftPaymentResponse204Headers the declared response headers of an HTTP 204 response for DeletePaymentDraftPayment
+type DeletePaymentDraftPaymentResponse204Headers struct {
+	RequestId *string
+}
+
+// DeletePaymentDraftPaymentResponse404Headers the declared response headers of an HTTP 404 response for DeletePaymentDraftPayment
+type DeletePaymentDraftPaymentResponse404Headers struct {
+	RequestId *string
+}
+
+// DeletePaymentDraftPaymentResponse422Headers the declared response headers of an HTTP 422 response for DeletePaymentDraftPayment
+type DeletePaymentDraftPaymentResponse422Headers struct {
+	RequestId *string
+}
+
+// DeletePaymentDraftPaymentResponseDefaultHeaders the declared response headers of an HTTP default response for DeletePaymentDraftPayment
+type DeletePaymentDraftPaymentResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type DeletePaymentDraftPaymentResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON404 the response for an HTTP 404 `application/json` response
-	JSON404 *ErrorWithId
+	JSON404 *Error
 	// JSON422 the response for an HTTP 422 `application/json` response
-	JSON422 *ErrorWithId
+	JSON422 *Error
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *ErrorWithId
+	JSONDefault *UnexpectedError
+	// Headers204 the parsed response headers for an HTTP 204 response
+	Headers204 *DeletePaymentDraftPaymentResponse204Headers
+	// Headers404 the parsed response headers for an HTTP 404 response
+	Headers404 *DeletePaymentDraftPaymentResponse404Headers
+	// Headers422 the parsed response headers for an HTTP 422 response
+	Headers422 *DeletePaymentDraftPaymentResponse422Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *DeletePaymentDraftPaymentResponseDefaultHeaders
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r DeletePaymentDraftPaymentResponse) GetJSON404() *ErrorWithId {
+func (r DeletePaymentDraftPaymentResponse) GetJSON404() *Error {
 	return r.JSON404
 }
 
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
-func (r DeletePaymentDraftPaymentResponse) GetJSON422() *ErrorWithId {
+func (r DeletePaymentDraftPaymentResponse) GetJSON422() *Error {
 	return r.JSON422
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r DeletePaymentDraftPaymentResponse) GetJSONDefault() *ErrorWithId {
+func (r DeletePaymentDraftPaymentResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -32245,36 +34041,71 @@ func (r DeletePaymentDraftPaymentResponse) ContentType() string {
 	return ""
 }
 
+// UpdatePaymentDraftPaymentResponse204Headers the declared response headers of an HTTP 204 response for UpdatePaymentDraftPayment
+type UpdatePaymentDraftPaymentResponse204Headers struct {
+	RequestId *string
+}
+
+// UpdatePaymentDraftPaymentResponse400Headers the declared response headers of an HTTP 400 response for UpdatePaymentDraftPayment
+type UpdatePaymentDraftPaymentResponse400Headers struct {
+	RequestId *string
+}
+
+// UpdatePaymentDraftPaymentResponse404Headers the declared response headers of an HTTP 404 response for UpdatePaymentDraftPayment
+type UpdatePaymentDraftPaymentResponse404Headers struct {
+	RequestId *string
+}
+
+// UpdatePaymentDraftPaymentResponse422Headers the declared response headers of an HTTP 422 response for UpdatePaymentDraftPayment
+type UpdatePaymentDraftPaymentResponse422Headers struct {
+	RequestId *string
+}
+
+// UpdatePaymentDraftPaymentResponseDefaultHeaders the declared response headers of an HTTP default response for UpdatePaymentDraftPayment
+type UpdatePaymentDraftPaymentResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type UpdatePaymentDraftPaymentResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON400 the response for an HTTP 400 `application/json` response
-	JSON400 *ErrorWithId
+	JSON400 *Error
 	// JSON404 the response for an HTTP 404 `application/json` response
-	JSON404 *ErrorWithId
+	JSON404 *Error
 	// JSON422 the response for an HTTP 422 `application/json` response
-	JSON422 *ErrorWithId
+	JSON422 *Error
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *ErrorWithId
+	JSONDefault *UnexpectedError
+	// Headers204 the parsed response headers for an HTTP 204 response
+	Headers204 *UpdatePaymentDraftPaymentResponse204Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *UpdatePaymentDraftPaymentResponse400Headers
+	// Headers404 the parsed response headers for an HTTP 404 response
+	Headers404 *UpdatePaymentDraftPaymentResponse404Headers
+	// Headers422 the parsed response headers for an HTTP 422 response
+	Headers422 *UpdatePaymentDraftPaymentResponse422Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *UpdatePaymentDraftPaymentResponseDefaultHeaders
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r UpdatePaymentDraftPaymentResponse) GetJSON400() *ErrorWithId {
+func (r UpdatePaymentDraftPaymentResponse) GetJSON400() *Error {
 	return r.JSON400
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r UpdatePaymentDraftPaymentResponse) GetJSON404() *ErrorWithId {
+func (r UpdatePaymentDraftPaymentResponse) GetJSON404() *Error {
 	return r.JSON404
 }
 
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
-func (r UpdatePaymentDraftPaymentResponse) GetJSON422() *ErrorWithId {
+func (r UpdatePaymentDraftPaymentResponse) GetJSON422() *Error {
 	return r.JSON422
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r UpdatePaymentDraftPaymentResponse) GetJSONDefault() *ErrorWithId {
+func (r UpdatePaymentDraftPaymentResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -32307,6 +34138,21 @@ func (r UpdatePaymentDraftPaymentResponse) ContentType() string {
 	return ""
 }
 
+// GetPayoutLinksResponse200Headers the declared response headers of an HTTP 200 response for GetPayoutLinks
+type GetPayoutLinksResponse200Headers struct {
+	RequestId *string
+}
+
+// GetPayoutLinksResponse403Headers the declared response headers of an HTTP 403 response for GetPayoutLinks
+type GetPayoutLinksResponse403Headers struct {
+	RequestId *string
+}
+
+// GetPayoutLinksResponseDefaultHeaders the declared response headers of an HTTP default response for GetPayoutLinks
+type GetPayoutLinksResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type GetPayoutLinksResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -32315,7 +34161,13 @@ type GetPayoutLinksResponse struct {
 	// JSON403 the response for an HTTP 403 `application/json` response
 	JSON403 *Error
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *Error
+	JSONDefault *UnexpectedError
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *GetPayoutLinksResponse200Headers
+	// Headers403 the parsed response headers for an HTTP 403 response
+	Headers403 *GetPayoutLinksResponse403Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *GetPayoutLinksResponseDefaultHeaders
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -32329,7 +34181,7 @@ func (r GetPayoutLinksResponse) GetJSON403() *Error {
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r GetPayoutLinksResponse) GetJSONDefault() *Error {
+func (r GetPayoutLinksResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -32362,6 +34214,26 @@ func (r GetPayoutLinksResponse) ContentType() string {
 	return ""
 }
 
+// CreatePayoutLinkResponse201Headers the declared response headers of an HTTP 201 response for CreatePayoutLink
+type CreatePayoutLinkResponse201Headers struct {
+	RequestId *string
+}
+
+// CreatePayoutLinkResponse400Headers the declared response headers of an HTTP 400 response for CreatePayoutLink
+type CreatePayoutLinkResponse400Headers struct {
+	RequestId *string
+}
+
+// CreatePayoutLinkResponse403Headers the declared response headers of an HTTP 403 response for CreatePayoutLink
+type CreatePayoutLinkResponse403Headers struct {
+	RequestId *string
+}
+
+// CreatePayoutLinkResponseDefaultHeaders the declared response headers of an HTTP default response for CreatePayoutLink
+type CreatePayoutLinkResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type CreatePayoutLinkResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -32372,7 +34244,15 @@ type CreatePayoutLinkResponse struct {
 	// JSON403 the response for an HTTP 403 `application/json` response
 	JSON403 *Error
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *Error
+	JSONDefault *UnexpectedError
+	// Headers201 the parsed response headers for an HTTP 201 response
+	Headers201 *CreatePayoutLinkResponse201Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *CreatePayoutLinkResponse400Headers
+	// Headers403 the parsed response headers for an HTTP 403 response
+	Headers403 *CreatePayoutLinkResponse403Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *CreatePayoutLinkResponseDefaultHeaders
 }
 
 // GetJSON201 returns the response for an HTTP 201 `application/json` response
@@ -32391,7 +34271,7 @@ func (r CreatePayoutLinkResponse) GetJSON403() *Error {
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r CreatePayoutLinkResponse) GetJSONDefault() *Error {
+func (r CreatePayoutLinkResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -32424,6 +34304,26 @@ func (r CreatePayoutLinkResponse) ContentType() string {
 	return ""
 }
 
+// GetPayoutLinkResponse200Headers the declared response headers of an HTTP 200 response for GetPayoutLink
+type GetPayoutLinkResponse200Headers struct {
+	RequestId *string
+}
+
+// GetPayoutLinkResponse403Headers the declared response headers of an HTTP 403 response for GetPayoutLink
+type GetPayoutLinkResponse403Headers struct {
+	RequestId *string
+}
+
+// GetPayoutLinkResponse404Headers the declared response headers of an HTTP 404 response for GetPayoutLink
+type GetPayoutLinkResponse404Headers struct {
+	RequestId *string
+}
+
+// GetPayoutLinkResponseDefaultHeaders the declared response headers of an HTTP default response for GetPayoutLink
+type GetPayoutLinkResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type GetPayoutLinkResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -32434,7 +34334,15 @@ type GetPayoutLinkResponse struct {
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *Error
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *Error
+	JSONDefault *UnexpectedError
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *GetPayoutLinkResponse200Headers
+	// Headers403 the parsed response headers for an HTTP 403 response
+	Headers403 *GetPayoutLinkResponse403Headers
+	// Headers404 the parsed response headers for an HTTP 404 response
+	Headers404 *GetPayoutLinkResponse404Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *GetPayoutLinkResponseDefaultHeaders
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -32453,7 +34361,7 @@ func (r GetPayoutLinkResponse) GetJSON404() *Error {
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r GetPayoutLinkResponse) GetJSONDefault() *Error {
+func (r GetPayoutLinkResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -32486,13 +34394,34 @@ func (r GetPayoutLinkResponse) ContentType() string {
 	return ""
 }
 
+// CancelPayoutLinkResponse204Headers the declared response headers of an HTTP 204 response for CancelPayoutLink
+type CancelPayoutLinkResponse204Headers struct {
+	RequestId *string
+}
+
+// CancelPayoutLinkResponse403Headers the declared response headers of an HTTP 403 response for CancelPayoutLink
+type CancelPayoutLinkResponse403Headers struct {
+	RequestId *string
+}
+
+// CancelPayoutLinkResponseDefaultHeaders the declared response headers of an HTTP default response for CancelPayoutLink
+type CancelPayoutLinkResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type CancelPayoutLinkResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON403 the response for an HTTP 403 `application/json` response
 	JSON403 *Error
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *Error
+	JSONDefault *UnexpectedError
+	// Headers204 the parsed response headers for an HTTP 204 response
+	Headers204 *CancelPayoutLinkResponse204Headers
+	// Headers403 the parsed response headers for an HTTP 403 response
+	Headers403 *CancelPayoutLinkResponse403Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *CancelPayoutLinkResponseDefaultHeaders
 }
 
 // GetJSON403 returns the response for an HTTP 403 `application/json` response
@@ -32501,7 +34430,7 @@ func (r CancelPayoutLinkResponse) GetJSON403() *Error {
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r CancelPayoutLinkResponse) GetJSONDefault() *Error {
+func (r CancelPayoutLinkResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -32534,6 +34463,21 @@ func (r CancelPayoutLinkResponse) ContentType() string {
 	return ""
 }
 
+// GetRateResponse200Headers the declared response headers of an HTTP 200 response for GetRate
+type GetRateResponse200Headers struct {
+	RequestId *string
+}
+
+// GetRateResponse404Headers the declared response headers of an HTTP 404 response for GetRate
+type GetRateResponse404Headers struct {
+	RequestId *string
+}
+
+// GetRateResponseDefaultHeaders the declared response headers of an HTTP default response for GetRate
+type GetRateResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type GetRateResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -32542,7 +34486,13 @@ type GetRateResponse struct {
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *Error
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *Error
+	JSONDefault *UnexpectedError
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *GetRateResponse200Headers
+	// Headers404 the parsed response headers for an HTTP 404 response
+	Headers404 *GetRateResponse404Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *GetRateResponseDefaultHeaders
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -32556,7 +34506,7 @@ func (r GetRateResponse) GetJSON404() *Error {
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r GetRateResponse) GetJSONDefault() *Error {
+func (r GetRateResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -32589,6 +34539,16 @@ func (r GetRateResponse) ContentType() string {
 	return ""
 }
 
+// GetRolesResponse200Headers the declared response headers of an HTTP 200 response for GetRoles
+type GetRolesResponse200Headers struct {
+	RequestId *string
+}
+
+// GetRolesResponse400Headers the declared response headers of an HTTP 400 response for GetRoles
+type GetRolesResponse400Headers struct {
+	RequestId *string
+}
+
 // GetRolesResponse401Headers the declared response headers of an HTTP 401 response for GetRoles
 type GetRolesResponse401Headers struct {
 	RequestId *string
@@ -32599,23 +34559,34 @@ type GetRolesResponse403Headers struct {
 	RequestId *string
 }
 
+// GetRolesResponseDefaultHeaders the declared response headers of an HTTP default response for GetRoles
+type GetRolesResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type GetRolesResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *[]Role
 	// JSON400 the response for an HTTP 400 `application/json` response
-	JSON400 *ErrorWithId
+	JSON400 *Error
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *Unauthorized
 	// JSON403 the response for an HTTP 403 `application/json` response
 	JSON403 *Forbidden
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *ErrorWithId
+	JSONDefault *UnexpectedError
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *GetRolesResponse200Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *GetRolesResponse400Headers
 	// Headers401 the parsed response headers for an HTTP 401 response
 	Headers401 *GetRolesResponse401Headers
 	// Headers403 the parsed response headers for an HTTP 403 response
 	Headers403 *GetRolesResponse403Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *GetRolesResponseDefaultHeaders
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -32624,7 +34595,7 @@ func (r GetRolesResponse) GetJSON200() *[]Role {
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r GetRolesResponse) GetJSON400() *ErrorWithId {
+func (r GetRolesResponse) GetJSON400() *Error {
 	return r.JSON400
 }
 
@@ -32639,7 +34610,7 @@ func (r GetRolesResponse) GetJSON403() *Forbidden {
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r GetRolesResponse) GetJSONDefault() *ErrorWithId {
+func (r GetRolesResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -32672,6 +34643,16 @@ func (r GetRolesResponse) ContentType() string {
 	return ""
 }
 
+// SimulateTopUpResponse200Headers the declared response headers of an HTTP 200 response for SimulateTopUp
+type SimulateTopUpResponse200Headers struct {
+	RequestId *string
+}
+
+// SimulateTopUpResponseDefaultHeaders the declared response headers of an HTTP default response for SimulateTopUp
+type SimulateTopUpResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type SimulateTopUpResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -32690,7 +34671,11 @@ type SimulateTopUpResponse struct {
 		State SimulateTopUp200JSONResponseBodyState `json:"state"`
 	}
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *Error
+	JSONDefault *UnexpectedError
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *SimulateTopUpResponse200Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *SimulateTopUpResponseDefaultHeaders
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -32711,7 +34696,7 @@ func (r SimulateTopUpResponse) GetJSON200() *struct {
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r SimulateTopUpResponse) GetJSONDefault() *Error {
+func (r SimulateTopUpResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -32744,6 +34729,16 @@ func (r SimulateTopUpResponse) ContentType() string {
 	return ""
 }
 
+// SimulateTransferStateUpdateResponse200Headers the declared response headers of an HTTP 200 response for SimulateTransferStateUpdate
+type SimulateTransferStateUpdateResponse200Headers struct {
+	RequestId *string
+}
+
+// SimulateTransferStateUpdateResponseDefaultHeaders the declared response headers of an HTTP default response for SimulateTransferStateUpdate
+type SimulateTransferStateUpdateResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type SimulateTransferStateUpdateResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -32766,7 +34761,11 @@ type SimulateTransferStateUpdateResponse struct {
 		State SimulateTransferStateUpdate200JSONResponseBodyState `json:"state"`
 	}
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *Error
+	JSONDefault *UnexpectedError
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *SimulateTransferStateUpdateResponse200Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *SimulateTransferStateUpdateResponseDefaultHeaders
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -32791,7 +34790,7 @@ func (r SimulateTransferStateUpdateResponse) GetJSON200() *struct {
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r SimulateTransferStateUpdateResponse) GetJSONDefault() *Error {
+func (r SimulateTransferStateUpdateResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -32824,6 +34823,16 @@ func (r SimulateTransferStateUpdateResponse) ContentType() string {
 	return ""
 }
 
+// GetTaxRatesResponse200Headers the declared response headers of an HTTP 200 response for GetTaxRates
+type GetTaxRatesResponse200Headers struct {
+	RequestId *string
+}
+
+// GetTaxRatesResponse400Headers the declared response headers of an HTTP 400 response for GetTaxRates
+type GetTaxRatesResponse400Headers struct {
+	RequestId *string
+}
+
 // GetTaxRatesResponse401Headers the declared response headers of an HTTP 401 response for GetTaxRates
 type GetTaxRatesResponse401Headers struct {
 	RequestId *string
@@ -32850,26 +34859,26 @@ type GetTaxRatesResponse503Headers struct {
 	RequestId *string
 }
 
+// GetTaxRatesResponseDefaultHeaders the declared response headers of an HTTP default response for GetTaxRates
+type GetTaxRatesResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type GetTaxRatesResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *struct {
-		// NextPageToken Cursor for the next page.
-		// Used for pagination when the total number of results exceeds the maximum number per page.
-		//
-		// To get the next page of results, make a new request and set `page_token` to the `next_page_token` value returned in the previous response.
-		// Omit this parameter to fetch the first page.
-		// :::note
-		// If there are no more results to fetch, `next_page_token` is not returned in the response.
-		// :::
+		// NextPageToken An opaque cursor for the next page.
+		// Omitted when no further pages exist.
+		// Keep paginating as long as the response contains `next_page_token`, even when a page is empty.
 		//
 		// Example: MjAyNi0wMS0wMVQwOToxMzoxNS40MDZaN2RhNTFjZGY0LTZiYjctNDRkNi04OWU1LTc2OWEzZGYxZDc5ZA
-		NextPageToken *PageToken        `json:"next_page_token,omitempty"`
+		NextPageToken *NextPageToken    `json:"next_page_token,omitempty"`
 		TaxRates      []TaxRateResponse `json:"tax_rates"`
 	}
 	// JSON400 the response for an HTTP 400 `application/json` response
-	JSON400 *ErrorWithId
+	JSON400 *Error
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *Unauthorized
 	// JSON403 the response for an HTTP 403 `application/json` response
@@ -32881,7 +34890,11 @@ type GetTaxRatesResponse struct {
 	// JSON503 the response for an HTTP 503 `application/json` response
 	JSON503 *ServiceUnavailable
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *ErrorWithId
+	JSONDefault *UnexpectedError
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *GetTaxRatesResponse200Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *GetTaxRatesResponse400Headers
 	// Headers401 the parsed response headers for an HTTP 401 response
 	Headers401 *GetTaxRatesResponse401Headers
 	// Headers403 the parsed response headers for an HTTP 403 response
@@ -32892,28 +34905,25 @@ type GetTaxRatesResponse struct {
 	Headers500 *GetTaxRatesResponse500Headers
 	// Headers503 the parsed response headers for an HTTP 503 response
 	Headers503 *GetTaxRatesResponse503Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *GetTaxRatesResponseDefaultHeaders
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
 func (r GetTaxRatesResponse) GetJSON200() *struct {
-	// NextPageToken Cursor for the next page.
-	// Used for pagination when the total number of results exceeds the maximum number per page.
-	//
-	// To get the next page of results, make a new request and set `page_token` to the `next_page_token` value returned in the previous response.
-	// Omit this parameter to fetch the first page.
-	// :::note
-	// If there are no more results to fetch, `next_page_token` is not returned in the response.
-	// :::
+	// NextPageToken An opaque cursor for the next page.
+	// Omitted when no further pages exist.
+	// Keep paginating as long as the response contains `next_page_token`, even when a page is empty.
 	//
 	// Example: MjAyNi0wMS0wMVQwOToxMzoxNS40MDZaN2RhNTFjZGY0LTZiYjctNDRkNi04OWU1LTc2OWEzZGYxZDc5ZA
-	NextPageToken *PageToken        `json:"next_page_token,omitempty"`
+	NextPageToken *NextPageToken    `json:"next_page_token,omitempty"`
 	TaxRates      []TaxRateResponse `json:"tax_rates"`
 } {
 	return r.JSON200
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r GetTaxRatesResponse) GetJSON400() *ErrorWithId {
+func (r GetTaxRatesResponse) GetJSON400() *Error {
 	return r.JSON400
 }
 
@@ -32943,7 +34953,7 @@ func (r GetTaxRatesResponse) GetJSON503() *ServiceUnavailable {
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r GetTaxRatesResponse) GetJSONDefault() *ErrorWithId {
+func (r GetTaxRatesResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -32976,6 +34986,16 @@ func (r GetTaxRatesResponse) ContentType() string {
 	return ""
 }
 
+// CreateTaxRateResponse201Headers the declared response headers of an HTTP 201 response for CreateTaxRate
+type CreateTaxRateResponse201Headers struct {
+	RequestId *string
+}
+
+// CreateTaxRateResponse400Headers the declared response headers of an HTTP 400 response for CreateTaxRate
+type CreateTaxRateResponse400Headers struct {
+	RequestId *string
+}
+
 // CreateTaxRateResponse401Headers the declared response headers of an HTTP 401 response for CreateTaxRate
 type CreateTaxRateResponse401Headers struct {
 	RequestId *string
@@ -32983,6 +35003,16 @@ type CreateTaxRateResponse401Headers struct {
 
 // CreateTaxRateResponse403Headers the declared response headers of an HTTP 403 response for CreateTaxRate
 type CreateTaxRateResponse403Headers struct {
+	RequestId *string
+}
+
+// CreateTaxRateResponse409Headers the declared response headers of an HTTP 409 response for CreateTaxRate
+type CreateTaxRateResponse409Headers struct {
+	RequestId *string
+}
+
+// CreateTaxRateResponse422Headers the declared response headers of an HTTP 422 response for CreateTaxRate
+type CreateTaxRateResponse422Headers struct {
 	RequestId *string
 }
 
@@ -33002,21 +35032,26 @@ type CreateTaxRateResponse503Headers struct {
 	RequestId *string
 }
 
+// CreateTaxRateResponseDefaultHeaders the declared response headers of an HTTP default response for CreateTaxRate
+type CreateTaxRateResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type CreateTaxRateResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON201 the response for an HTTP 201 `application/json` response
 	JSON201 *ResourceCreatedResponse2
 	// JSON400 the response for an HTTP 400 `application/json` response
-	JSON400 *ErrorWithId
+	JSON400 *Error
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *Unauthorized
 	// JSON403 the response for an HTTP 403 `application/json` response
 	JSON403 *Forbidden
 	// JSON409 the response for an HTTP 409 `application/json` response
-	JSON409 *ErrorWithId
+	JSON409 *Error
 	// JSON422 the response for an HTTP 422 `application/json` response
-	JSON422 *ErrorWithId
+	JSON422 *Error
 	// JSON429 the response for an HTTP 429 `application/json` response
 	JSON429 *TooManyRequests
 	// JSON500 the response for an HTTP 500 `application/json` response
@@ -33024,17 +35059,27 @@ type CreateTaxRateResponse struct {
 	// JSON503 the response for an HTTP 503 `application/json` response
 	JSON503 *ServiceUnavailable
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *ErrorWithId
+	JSONDefault *UnexpectedError
+	// Headers201 the parsed response headers for an HTTP 201 response
+	Headers201 *CreateTaxRateResponse201Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *CreateTaxRateResponse400Headers
 	// Headers401 the parsed response headers for an HTTP 401 response
 	Headers401 *CreateTaxRateResponse401Headers
 	// Headers403 the parsed response headers for an HTTP 403 response
 	Headers403 *CreateTaxRateResponse403Headers
+	// Headers409 the parsed response headers for an HTTP 409 response
+	Headers409 *CreateTaxRateResponse409Headers
+	// Headers422 the parsed response headers for an HTTP 422 response
+	Headers422 *CreateTaxRateResponse422Headers
 	// Headers429 the parsed response headers for an HTTP 429 response
 	Headers429 *CreateTaxRateResponse429Headers
 	// Headers500 the parsed response headers for an HTTP 500 response
 	Headers500 *CreateTaxRateResponse500Headers
 	// Headers503 the parsed response headers for an HTTP 503 response
 	Headers503 *CreateTaxRateResponse503Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *CreateTaxRateResponseDefaultHeaders
 }
 
 // GetJSON201 returns the response for an HTTP 201 `application/json` response
@@ -33043,7 +35088,7 @@ func (r CreateTaxRateResponse) GetJSON201() *ResourceCreatedResponse2 {
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r CreateTaxRateResponse) GetJSON400() *ErrorWithId {
+func (r CreateTaxRateResponse) GetJSON400() *Error {
 	return r.JSON400
 }
 
@@ -33058,12 +35103,12 @@ func (r CreateTaxRateResponse) GetJSON403() *Forbidden {
 }
 
 // GetJSON409 returns the response for an HTTP 409 `application/json` response
-func (r CreateTaxRateResponse) GetJSON409() *ErrorWithId {
+func (r CreateTaxRateResponse) GetJSON409() *Error {
 	return r.JSON409
 }
 
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
-func (r CreateTaxRateResponse) GetJSON422() *ErrorWithId {
+func (r CreateTaxRateResponse) GetJSON422() *Error {
 	return r.JSON422
 }
 
@@ -33083,7 +35128,7 @@ func (r CreateTaxRateResponse) GetJSON503() *ServiceUnavailable {
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r CreateTaxRateResponse) GetJSONDefault() *ErrorWithId {
+func (r CreateTaxRateResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -33116,6 +35161,16 @@ func (r CreateTaxRateResponse) ContentType() string {
 	return ""
 }
 
+// DeleteTaxRateResponse204Headers the declared response headers of an HTTP 204 response for DeleteTaxRate
+type DeleteTaxRateResponse204Headers struct {
+	RequestId *string
+}
+
+// DeleteTaxRateResponse400Headers the declared response headers of an HTTP 400 response for DeleteTaxRate
+type DeleteTaxRateResponse400Headers struct {
+	RequestId *string
+}
+
 // DeleteTaxRateResponse401Headers the declared response headers of an HTTP 401 response for DeleteTaxRate
 type DeleteTaxRateResponse401Headers struct {
 	RequestId *string
@@ -33123,6 +35178,16 @@ type DeleteTaxRateResponse401Headers struct {
 
 // DeleteTaxRateResponse403Headers the declared response headers of an HTTP 403 response for DeleteTaxRate
 type DeleteTaxRateResponse403Headers struct {
+	RequestId *string
+}
+
+// DeleteTaxRateResponse404Headers the declared response headers of an HTTP 404 response for DeleteTaxRate
+type DeleteTaxRateResponse404Headers struct {
+	RequestId *string
+}
+
+// DeleteTaxRateResponse422Headers the declared response headers of an HTTP 422 response for DeleteTaxRate
+type DeleteTaxRateResponse422Headers struct {
 	RequestId *string
 }
 
@@ -33142,19 +35207,24 @@ type DeleteTaxRateResponse503Headers struct {
 	RequestId *string
 }
 
+// DeleteTaxRateResponseDefaultHeaders the declared response headers of an HTTP default response for DeleteTaxRate
+type DeleteTaxRateResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type DeleteTaxRateResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON400 the response for an HTTP 400 `application/json` response
-	JSON400 *ErrorWithId
+	JSON400 *Error
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *Unauthorized
 	// JSON403 the response for an HTTP 403 `application/json` response
 	JSON403 *Forbidden
 	// JSON404 the response for an HTTP 404 `application/json` response
-	JSON404 *ErrorWithId
+	JSON404 *Error
 	// JSON422 the response for an HTTP 422 `application/json` response
-	JSON422 *ErrorWithId
+	JSON422 *Error
 	// JSON429 the response for an HTTP 429 `application/json` response
 	JSON429 *TooManyRequests
 	// JSON500 the response for an HTTP 500 `application/json` response
@@ -33162,21 +35232,31 @@ type DeleteTaxRateResponse struct {
 	// JSON503 the response for an HTTP 503 `application/json` response
 	JSON503 *ServiceUnavailable
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *ErrorWithId
+	JSONDefault *UnexpectedError
+	// Headers204 the parsed response headers for an HTTP 204 response
+	Headers204 *DeleteTaxRateResponse204Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *DeleteTaxRateResponse400Headers
 	// Headers401 the parsed response headers for an HTTP 401 response
 	Headers401 *DeleteTaxRateResponse401Headers
 	// Headers403 the parsed response headers for an HTTP 403 response
 	Headers403 *DeleteTaxRateResponse403Headers
+	// Headers404 the parsed response headers for an HTTP 404 response
+	Headers404 *DeleteTaxRateResponse404Headers
+	// Headers422 the parsed response headers for an HTTP 422 response
+	Headers422 *DeleteTaxRateResponse422Headers
 	// Headers429 the parsed response headers for an HTTP 429 response
 	Headers429 *DeleteTaxRateResponse429Headers
 	// Headers500 the parsed response headers for an HTTP 500 response
 	Headers500 *DeleteTaxRateResponse500Headers
 	// Headers503 the parsed response headers for an HTTP 503 response
 	Headers503 *DeleteTaxRateResponse503Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *DeleteTaxRateResponseDefaultHeaders
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r DeleteTaxRateResponse) GetJSON400() *ErrorWithId {
+func (r DeleteTaxRateResponse) GetJSON400() *Error {
 	return r.JSON400
 }
 
@@ -33191,12 +35271,12 @@ func (r DeleteTaxRateResponse) GetJSON403() *Forbidden {
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r DeleteTaxRateResponse) GetJSON404() *ErrorWithId {
+func (r DeleteTaxRateResponse) GetJSON404() *Error {
 	return r.JSON404
 }
 
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
-func (r DeleteTaxRateResponse) GetJSON422() *ErrorWithId {
+func (r DeleteTaxRateResponse) GetJSON422() *Error {
 	return r.JSON422
 }
 
@@ -33216,7 +35296,7 @@ func (r DeleteTaxRateResponse) GetJSON503() *ServiceUnavailable {
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r DeleteTaxRateResponse) GetJSONDefault() *ErrorWithId {
+func (r DeleteTaxRateResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -33249,6 +35329,16 @@ func (r DeleteTaxRateResponse) ContentType() string {
 	return ""
 }
 
+// GetTaxRateResponse200Headers the declared response headers of an HTTP 200 response for GetTaxRate
+type GetTaxRateResponse200Headers struct {
+	RequestId *string
+}
+
+// GetTaxRateResponse400Headers the declared response headers of an HTTP 400 response for GetTaxRate
+type GetTaxRateResponse400Headers struct {
+	RequestId *string
+}
+
 // GetTaxRateResponse401Headers the declared response headers of an HTTP 401 response for GetTaxRate
 type GetTaxRateResponse401Headers struct {
 	RequestId *string
@@ -33256,6 +35346,11 @@ type GetTaxRateResponse401Headers struct {
 
 // GetTaxRateResponse403Headers the declared response headers of an HTTP 403 response for GetTaxRate
 type GetTaxRateResponse403Headers struct {
+	RequestId *string
+}
+
+// GetTaxRateResponse404Headers the declared response headers of an HTTP 404 response for GetTaxRate
+type GetTaxRateResponse404Headers struct {
 	RequestId *string
 }
 
@@ -33275,19 +35370,24 @@ type GetTaxRateResponse503Headers struct {
 	RequestId *string
 }
 
+// GetTaxRateResponseDefaultHeaders the declared response headers of an HTTP default response for GetTaxRate
+type GetTaxRateResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type GetTaxRateResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *TaxRateResponse
 	// JSON400 the response for an HTTP 400 `application/json` response
-	JSON400 *ErrorWithId
+	JSON400 *Error
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *Unauthorized
 	// JSON403 the response for an HTTP 403 `application/json` response
 	JSON403 *Forbidden
 	// JSON404 the response for an HTTP 404 `application/json` response
-	JSON404 *ErrorWithId
+	JSON404 *Error
 	// JSON429 the response for an HTTP 429 `application/json` response
 	JSON429 *TooManyRequests
 	// JSON500 the response for an HTTP 500 `application/json` response
@@ -33295,17 +35395,25 @@ type GetTaxRateResponse struct {
 	// JSON503 the response for an HTTP 503 `application/json` response
 	JSON503 *ServiceUnavailable
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *ErrorWithId
+	JSONDefault *UnexpectedError
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *GetTaxRateResponse200Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *GetTaxRateResponse400Headers
 	// Headers401 the parsed response headers for an HTTP 401 response
 	Headers401 *GetTaxRateResponse401Headers
 	// Headers403 the parsed response headers for an HTTP 403 response
 	Headers403 *GetTaxRateResponse403Headers
+	// Headers404 the parsed response headers for an HTTP 404 response
+	Headers404 *GetTaxRateResponse404Headers
 	// Headers429 the parsed response headers for an HTTP 429 response
 	Headers429 *GetTaxRateResponse429Headers
 	// Headers500 the parsed response headers for an HTTP 500 response
 	Headers500 *GetTaxRateResponse500Headers
 	// Headers503 the parsed response headers for an HTTP 503 response
 	Headers503 *GetTaxRateResponse503Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *GetTaxRateResponseDefaultHeaders
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -33314,7 +35422,7 @@ func (r GetTaxRateResponse) GetJSON200() *TaxRateResponse {
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r GetTaxRateResponse) GetJSON400() *ErrorWithId {
+func (r GetTaxRateResponse) GetJSON400() *Error {
 	return r.JSON400
 }
 
@@ -33329,7 +35437,7 @@ func (r GetTaxRateResponse) GetJSON403() *Forbidden {
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r GetTaxRateResponse) GetJSON404() *ErrorWithId {
+func (r GetTaxRateResponse) GetJSON404() *Error {
 	return r.JSON404
 }
 
@@ -33349,7 +35457,7 @@ func (r GetTaxRateResponse) GetJSON503() *ServiceUnavailable {
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r GetTaxRateResponse) GetJSONDefault() *ErrorWithId {
+func (r GetTaxRateResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -33382,6 +35490,16 @@ func (r GetTaxRateResponse) ContentType() string {
 	return ""
 }
 
+// UpdateTaxRateResponse204Headers the declared response headers of an HTTP 204 response for UpdateTaxRate
+type UpdateTaxRateResponse204Headers struct {
+	RequestId *string
+}
+
+// UpdateTaxRateResponse400Headers the declared response headers of an HTTP 400 response for UpdateTaxRate
+type UpdateTaxRateResponse400Headers struct {
+	RequestId *string
+}
+
 // UpdateTaxRateResponse401Headers the declared response headers of an HTTP 401 response for UpdateTaxRate
 type UpdateTaxRateResponse401Headers struct {
 	RequestId *string
@@ -33389,6 +35507,21 @@ type UpdateTaxRateResponse401Headers struct {
 
 // UpdateTaxRateResponse403Headers the declared response headers of an HTTP 403 response for UpdateTaxRate
 type UpdateTaxRateResponse403Headers struct {
+	RequestId *string
+}
+
+// UpdateTaxRateResponse404Headers the declared response headers of an HTTP 404 response for UpdateTaxRate
+type UpdateTaxRateResponse404Headers struct {
+	RequestId *string
+}
+
+// UpdateTaxRateResponse409Headers the declared response headers of an HTTP 409 response for UpdateTaxRate
+type UpdateTaxRateResponse409Headers struct {
+	RequestId *string
+}
+
+// UpdateTaxRateResponse422Headers the declared response headers of an HTTP 422 response for UpdateTaxRate
+type UpdateTaxRateResponse422Headers struct {
 	RequestId *string
 }
 
@@ -33408,21 +35541,26 @@ type UpdateTaxRateResponse503Headers struct {
 	RequestId *string
 }
 
+// UpdateTaxRateResponseDefaultHeaders the declared response headers of an HTTP default response for UpdateTaxRate
+type UpdateTaxRateResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type UpdateTaxRateResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON400 the response for an HTTP 400 `application/json` response
-	JSON400 *ErrorWithId
+	JSON400 *Error
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *Unauthorized
 	// JSON403 the response for an HTTP 403 `application/json` response
 	JSON403 *Forbidden
 	// JSON404 the response for an HTTP 404 `application/json` response
-	JSON404 *ErrorWithId
+	JSON404 *Error
 	// JSON409 the response for an HTTP 409 `application/json` response
-	JSON409 *ErrorWithId
+	JSON409 *Error
 	// JSON422 the response for an HTTP 422 `application/json` response
-	JSON422 *ErrorWithId
+	JSON422 *Error
 	// JSON429 the response for an HTTP 429 `application/json` response
 	JSON429 *TooManyRequests
 	// JSON500 the response for an HTTP 500 `application/json` response
@@ -33430,21 +35568,33 @@ type UpdateTaxRateResponse struct {
 	// JSON503 the response for an HTTP 503 `application/json` response
 	JSON503 *ServiceUnavailable
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *ErrorWithId
+	JSONDefault *UnexpectedError
+	// Headers204 the parsed response headers for an HTTP 204 response
+	Headers204 *UpdateTaxRateResponse204Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *UpdateTaxRateResponse400Headers
 	// Headers401 the parsed response headers for an HTTP 401 response
 	Headers401 *UpdateTaxRateResponse401Headers
 	// Headers403 the parsed response headers for an HTTP 403 response
 	Headers403 *UpdateTaxRateResponse403Headers
+	// Headers404 the parsed response headers for an HTTP 404 response
+	Headers404 *UpdateTaxRateResponse404Headers
+	// Headers409 the parsed response headers for an HTTP 409 response
+	Headers409 *UpdateTaxRateResponse409Headers
+	// Headers422 the parsed response headers for an HTTP 422 response
+	Headers422 *UpdateTaxRateResponse422Headers
 	// Headers429 the parsed response headers for an HTTP 429 response
 	Headers429 *UpdateTaxRateResponse429Headers
 	// Headers500 the parsed response headers for an HTTP 500 response
 	Headers500 *UpdateTaxRateResponse500Headers
 	// Headers503 the parsed response headers for an HTTP 503 response
 	Headers503 *UpdateTaxRateResponse503Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *UpdateTaxRateResponseDefaultHeaders
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r UpdateTaxRateResponse) GetJSON400() *ErrorWithId {
+func (r UpdateTaxRateResponse) GetJSON400() *Error {
 	return r.JSON400
 }
 
@@ -33459,17 +35609,17 @@ func (r UpdateTaxRateResponse) GetJSON403() *Forbidden {
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r UpdateTaxRateResponse) GetJSON404() *ErrorWithId {
+func (r UpdateTaxRateResponse) GetJSON404() *Error {
 	return r.JSON404
 }
 
 // GetJSON409 returns the response for an HTTP 409 `application/json` response
-func (r UpdateTaxRateResponse) GetJSON409() *ErrorWithId {
+func (r UpdateTaxRateResponse) GetJSON409() *Error {
 	return r.JSON409
 }
 
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
-func (r UpdateTaxRateResponse) GetJSON422() *ErrorWithId {
+func (r UpdateTaxRateResponse) GetJSON422() *Error {
 	return r.JSON422
 }
 
@@ -33489,7 +35639,7 @@ func (r UpdateTaxRateResponse) GetJSON503() *ServiceUnavailable {
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r UpdateTaxRateResponse) GetJSONDefault() *ErrorWithId {
+func (r UpdateTaxRateResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -33522,6 +35672,16 @@ func (r UpdateTaxRateResponse) ContentType() string {
 	return ""
 }
 
+// GetTeamMembersResponse200Headers the declared response headers of an HTTP 200 response for GetTeamMembers
+type GetTeamMembersResponse200Headers struct {
+	RequestId *string
+}
+
+// GetTeamMembersResponse400Headers the declared response headers of an HTTP 400 response for GetTeamMembers
+type GetTeamMembersResponse400Headers struct {
+	RequestId *string
+}
+
 // GetTeamMembersResponse401Headers the declared response headers of an HTTP 401 response for GetTeamMembers
 type GetTeamMembersResponse401Headers struct {
 	RequestId *string
@@ -33532,23 +35692,34 @@ type GetTeamMembersResponse403Headers struct {
 	RequestId *string
 }
 
+// GetTeamMembersResponseDefaultHeaders the declared response headers of an HTTP default response for GetTeamMembers
+type GetTeamMembersResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type GetTeamMembersResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *[]TeamMember
 	// JSON400 the response for an HTTP 400 `application/json` response
-	JSON400 *ErrorWithId
+	JSON400 *Error
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *Unauthorized
 	// JSON403 the response for an HTTP 403 `application/json` response
 	JSON403 *Forbidden
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *ErrorWithId
+	JSONDefault *UnexpectedError
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *GetTeamMembersResponse200Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *GetTeamMembersResponse400Headers
 	// Headers401 the parsed response headers for an HTTP 401 response
 	Headers401 *GetTeamMembersResponse401Headers
 	// Headers403 the parsed response headers for an HTTP 403 response
 	Headers403 *GetTeamMembersResponse403Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *GetTeamMembersResponseDefaultHeaders
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -33557,7 +35728,7 @@ func (r GetTeamMembersResponse) GetJSON200() *[]TeamMember {
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r GetTeamMembersResponse) GetJSON400() *ErrorWithId {
+func (r GetTeamMembersResponse) GetJSON400() *Error {
 	return r.JSON400
 }
 
@@ -33572,7 +35743,7 @@ func (r GetTeamMembersResponse) GetJSON403() *Forbidden {
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r GetTeamMembersResponse) GetJSONDefault() *ErrorWithId {
+func (r GetTeamMembersResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -33605,6 +35776,16 @@ func (r GetTeamMembersResponse) ContentType() string {
 	return ""
 }
 
+// InviteTeamMemberResponse201Headers the declared response headers of an HTTP 201 response for InviteTeamMember
+type InviteTeamMemberResponse201Headers struct {
+	RequestId *string
+}
+
+// InviteTeamMemberResponse400Headers the declared response headers of an HTTP 400 response for InviteTeamMember
+type InviteTeamMemberResponse400Headers struct {
+	RequestId *string
+}
+
 // InviteTeamMemberResponse401Headers the declared response headers of an HTTP 401 response for InviteTeamMember
 type InviteTeamMemberResponse401Headers struct {
 	RequestId *string
@@ -33612,6 +35793,16 @@ type InviteTeamMemberResponse401Headers struct {
 
 // InviteTeamMemberResponse403Headers the declared response headers of an HTTP 403 response for InviteTeamMember
 type InviteTeamMemberResponse403Headers struct {
+	RequestId *string
+}
+
+// InviteTeamMemberResponse422Headers the declared response headers of an HTTP 422 response for InviteTeamMember
+type InviteTeamMemberResponse422Headers struct {
+	RequestId *string
+}
+
+// InviteTeamMemberResponseDefaultHeaders the declared response headers of an HTTP default response for InviteTeamMember
+type InviteTeamMemberResponseDefaultHeaders struct {
 	RequestId *string
 }
 
@@ -33636,19 +35827,27 @@ type InviteTeamMemberResponse struct {
 		UpdatedAt time.Time `json:"updated_at"`
 	}
 	// JSON400 the response for an HTTP 400 `application/json` response
-	JSON400 *ErrorWithId
+	JSON400 *Error
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *Unauthorized
 	// JSON403 the response for an HTTP 403 `application/json` response
 	JSON403 *Forbidden
 	// JSON422 the response for an HTTP 422 `application/json` response
-	JSON422 *ErrorWithId
+	JSON422 *Error
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *ErrorWithId
+	JSONDefault *UnexpectedError
+	// Headers201 the parsed response headers for an HTTP 201 response
+	Headers201 *InviteTeamMemberResponse201Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *InviteTeamMemberResponse400Headers
 	// Headers401 the parsed response headers for an HTTP 401 response
 	Headers401 *InviteTeamMemberResponse401Headers
 	// Headers403 the parsed response headers for an HTTP 403 response
 	Headers403 *InviteTeamMemberResponse403Headers
+	// Headers422 the parsed response headers for an HTTP 422 response
+	Headers422 *InviteTeamMemberResponse422Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *InviteTeamMemberResponseDefaultHeaders
 }
 
 // GetJSON201 returns the response for an HTTP 201 `application/json` response
@@ -33672,7 +35871,7 @@ func (r InviteTeamMemberResponse) GetJSON201() *struct {
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r InviteTeamMemberResponse) GetJSON400() *ErrorWithId {
+func (r InviteTeamMemberResponse) GetJSON400() *Error {
 	return r.JSON400
 }
 
@@ -33687,12 +35886,12 @@ func (r InviteTeamMemberResponse) GetJSON403() *Forbidden {
 }
 
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
-func (r InviteTeamMemberResponse) GetJSON422() *ErrorWithId {
+func (r InviteTeamMemberResponse) GetJSON422() *Error {
 	return r.JSON422
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r InviteTeamMemberResponse) GetJSONDefault() *ErrorWithId {
+func (r InviteTeamMemberResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -33725,6 +35924,11 @@ func (r InviteTeamMemberResponse) ContentType() string {
 	return ""
 }
 
+// DeleteTeamMemberResponse204Headers the declared response headers of an HTTP 204 response for DeleteTeamMember
+type DeleteTeamMemberResponse204Headers struct {
+	RequestId *string
+}
+
 // DeleteTeamMemberResponse401Headers the declared response headers of an HTTP 401 response for DeleteTeamMember
 type DeleteTeamMemberResponse401Headers struct {
 	RequestId *string
@@ -33732,6 +35936,21 @@ type DeleteTeamMemberResponse401Headers struct {
 
 // DeleteTeamMemberResponse403Headers the declared response headers of an HTTP 403 response for DeleteTeamMember
 type DeleteTeamMemberResponse403Headers struct {
+	RequestId *string
+}
+
+// DeleteTeamMemberResponse404Headers the declared response headers of an HTTP 404 response for DeleteTeamMember
+type DeleteTeamMemberResponse404Headers struct {
+	RequestId *string
+}
+
+// DeleteTeamMemberResponse422Headers the declared response headers of an HTTP 422 response for DeleteTeamMember
+type DeleteTeamMemberResponse422Headers struct {
+	RequestId *string
+}
+
+// DeleteTeamMemberResponseDefaultHeaders the declared response headers of an HTTP default response for DeleteTeamMember
+type DeleteTeamMemberResponseDefaultHeaders struct {
 	RequestId *string
 }
 
@@ -33743,15 +35962,23 @@ type DeleteTeamMemberResponse struct {
 	// JSON403 the response for an HTTP 403 `application/json` response
 	JSON403 *Forbidden
 	// JSON404 the response for an HTTP 404 `application/json` response
-	JSON404 *ErrorWithId
+	JSON404 *Error
 	// JSON422 the response for an HTTP 422 `application/json` response
-	JSON422 *ErrorWithId
+	JSON422 *Error
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *ErrorWithId
+	JSONDefault *UnexpectedError
+	// Headers204 the parsed response headers for an HTTP 204 response
+	Headers204 *DeleteTeamMemberResponse204Headers
 	// Headers401 the parsed response headers for an HTTP 401 response
 	Headers401 *DeleteTeamMemberResponse401Headers
 	// Headers403 the parsed response headers for an HTTP 403 response
 	Headers403 *DeleteTeamMemberResponse403Headers
+	// Headers404 the parsed response headers for an HTTP 404 response
+	Headers404 *DeleteTeamMemberResponse404Headers
+	// Headers422 the parsed response headers for an HTTP 422 response
+	Headers422 *DeleteTeamMemberResponse422Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *DeleteTeamMemberResponseDefaultHeaders
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
@@ -33765,17 +35992,17 @@ func (r DeleteTeamMemberResponse) GetJSON403() *Forbidden {
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r DeleteTeamMemberResponse) GetJSON404() *ErrorWithId {
+func (r DeleteTeamMemberResponse) GetJSON404() *Error {
 	return r.JSON404
 }
 
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
-func (r DeleteTeamMemberResponse) GetJSON422() *ErrorWithId {
+func (r DeleteTeamMemberResponse) GetJSON422() *Error {
 	return r.JSON422
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r DeleteTeamMemberResponse) GetJSONDefault() *ErrorWithId {
+func (r DeleteTeamMemberResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -33808,6 +36035,16 @@ func (r DeleteTeamMemberResponse) ContentType() string {
 	return ""
 }
 
+// GetTeamMemberByIdResponse200Headers the declared response headers of an HTTP 200 response for GetTeamMemberById
+type GetTeamMemberByIdResponse200Headers struct {
+	RequestId *string
+}
+
+// GetTeamMemberByIdResponse400Headers the declared response headers of an HTTP 400 response for GetTeamMemberById
+type GetTeamMemberByIdResponse400Headers struct {
+	RequestId *string
+}
+
 // GetTeamMemberByIdResponse401Headers the declared response headers of an HTTP 401 response for GetTeamMemberById
 type GetTeamMemberByIdResponse401Headers struct {
 	RequestId *string
@@ -33818,25 +36055,43 @@ type GetTeamMemberByIdResponse403Headers struct {
 	RequestId *string
 }
 
+// GetTeamMemberByIdResponse404Headers the declared response headers of an HTTP 404 response for GetTeamMemberById
+type GetTeamMemberByIdResponse404Headers struct {
+	RequestId *string
+}
+
+// GetTeamMemberByIdResponseDefaultHeaders the declared response headers of an HTTP default response for GetTeamMemberById
+type GetTeamMemberByIdResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type GetTeamMemberByIdResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *TeamMember
 	// JSON400 the response for an HTTP 400 `application/json` response
-	JSON400 *ErrorWithId
+	JSON400 *Error
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *Unauthorized
 	// JSON403 the response for an HTTP 403 `application/json` response
 	JSON403 *Forbidden
 	// JSON404 the response for an HTTP 404 `application/json` response
-	JSON404 *ErrorWithId
+	JSON404 *Error
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *ErrorWithId
+	JSONDefault *UnexpectedError
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *GetTeamMemberByIdResponse200Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *GetTeamMemberByIdResponse400Headers
 	// Headers401 the parsed response headers for an HTTP 401 response
 	Headers401 *GetTeamMemberByIdResponse401Headers
 	// Headers403 the parsed response headers for an HTTP 403 response
 	Headers403 *GetTeamMemberByIdResponse403Headers
+	// Headers404 the parsed response headers for an HTTP 404 response
+	Headers404 *GetTeamMemberByIdResponse404Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *GetTeamMemberByIdResponseDefaultHeaders
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -33845,7 +36100,7 @@ func (r GetTeamMemberByIdResponse) GetJSON200() *TeamMember {
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r GetTeamMemberByIdResponse) GetJSON400() *ErrorWithId {
+func (r GetTeamMemberByIdResponse) GetJSON400() *Error {
 	return r.JSON400
 }
 
@@ -33860,12 +36115,12 @@ func (r GetTeamMemberByIdResponse) GetJSON403() *Forbidden {
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r GetTeamMemberByIdResponse) GetJSON404() *ErrorWithId {
+func (r GetTeamMemberByIdResponse) GetJSON404() *Error {
 	return r.JSON404
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r GetTeamMemberByIdResponse) GetJSONDefault() *ErrorWithId {
+func (r GetTeamMemberByIdResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -33898,6 +36153,11 @@ func (r GetTeamMemberByIdResponse) ContentType() string {
 	return ""
 }
 
+// UnassignDepartmentResponse204Headers the declared response headers of an HTTP 204 response for UnassignDepartment
+type UnassignDepartmentResponse204Headers struct {
+	RequestId *string
+}
+
 // UnassignDepartmentResponse401Headers the declared response headers of an HTTP 401 response for UnassignDepartment
 type UnassignDepartmentResponse401Headers struct {
 	RequestId *string
@@ -33905,6 +36165,16 @@ type UnassignDepartmentResponse401Headers struct {
 
 // UnassignDepartmentResponse403Headers the declared response headers of an HTTP 403 response for UnassignDepartment
 type UnassignDepartmentResponse403Headers struct {
+	RequestId *string
+}
+
+// UnassignDepartmentResponse404Headers the declared response headers of an HTTP 404 response for UnassignDepartment
+type UnassignDepartmentResponse404Headers struct {
+	RequestId *string
+}
+
+// UnassignDepartmentResponseDefaultHeaders the declared response headers of an HTTP default response for UnassignDepartment
+type UnassignDepartmentResponseDefaultHeaders struct {
 	RequestId *string
 }
 
@@ -33916,13 +36186,19 @@ type UnassignDepartmentResponse struct {
 	// JSON403 the response for an HTTP 403 `application/json` response
 	JSON403 *Forbidden
 	// JSON404 the response for an HTTP 404 `application/json` response
-	JSON404 *ErrorWithId
+	JSON404 *Error
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *ErrorWithId
+	JSONDefault *UnexpectedError
+	// Headers204 the parsed response headers for an HTTP 204 response
+	Headers204 *UnassignDepartmentResponse204Headers
 	// Headers401 the parsed response headers for an HTTP 401 response
 	Headers401 *UnassignDepartmentResponse401Headers
 	// Headers403 the parsed response headers for an HTTP 403 response
 	Headers403 *UnassignDepartmentResponse403Headers
+	// Headers404 the parsed response headers for an HTTP 404 response
+	Headers404 *UnassignDepartmentResponse404Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *UnassignDepartmentResponseDefaultHeaders
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
@@ -33936,12 +36212,12 @@ func (r UnassignDepartmentResponse) GetJSON403() *Forbidden {
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r UnassignDepartmentResponse) GetJSON404() *ErrorWithId {
+func (r UnassignDepartmentResponse) GetJSON404() *Error {
 	return r.JSON404
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r UnassignDepartmentResponse) GetJSONDefault() *ErrorWithId {
+func (r UnassignDepartmentResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -33974,6 +36250,16 @@ func (r UnassignDepartmentResponse) ContentType() string {
 	return ""
 }
 
+// AssignDepartmentResponse204Headers the declared response headers of an HTTP 204 response for AssignDepartment
+type AssignDepartmentResponse204Headers struct {
+	RequestId *string
+}
+
+// AssignDepartmentResponse400Headers the declared response headers of an HTTP 400 response for AssignDepartment
+type AssignDepartmentResponse400Headers struct {
+	RequestId *string
+}
+
 // AssignDepartmentResponse401Headers the declared response headers of an HTTP 401 response for AssignDepartment
 type AssignDepartmentResponse401Headers struct {
 	RequestId *string
@@ -33984,27 +36270,45 @@ type AssignDepartmentResponse403Headers struct {
 	RequestId *string
 }
 
+// AssignDepartmentResponse404Headers the declared response headers of an HTTP 404 response for AssignDepartment
+type AssignDepartmentResponse404Headers struct {
+	RequestId *string
+}
+
+// AssignDepartmentResponseDefaultHeaders the declared response headers of an HTTP default response for AssignDepartment
+type AssignDepartmentResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type AssignDepartmentResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON400 the response for an HTTP 400 `application/json` response
-	JSON400 *ErrorWithId
+	JSON400 *Error
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *Unauthorized
 	// JSON403 the response for an HTTP 403 `application/json` response
 	JSON403 *Forbidden
 	// JSON404 the response for an HTTP 404 `application/json` response
-	JSON404 *ErrorWithId
+	JSON404 *Error
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *ErrorWithId
+	JSONDefault *UnexpectedError
+	// Headers204 the parsed response headers for an HTTP 204 response
+	Headers204 *AssignDepartmentResponse204Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *AssignDepartmentResponse400Headers
 	// Headers401 the parsed response headers for an HTTP 401 response
 	Headers401 *AssignDepartmentResponse401Headers
 	// Headers403 the parsed response headers for an HTTP 403 response
 	Headers403 *AssignDepartmentResponse403Headers
+	// Headers404 the parsed response headers for an HTTP 404 response
+	Headers404 *AssignDepartmentResponse404Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *AssignDepartmentResponseDefaultHeaders
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r AssignDepartmentResponse) GetJSON400() *ErrorWithId {
+func (r AssignDepartmentResponse) GetJSON400() *Error {
 	return r.JSON400
 }
 
@@ -34019,12 +36323,12 @@ func (r AssignDepartmentResponse) GetJSON403() *Forbidden {
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r AssignDepartmentResponse) GetJSON404() *ErrorWithId {
+func (r AssignDepartmentResponse) GetJSON404() *Error {
 	return r.JSON404
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r AssignDepartmentResponse) GetJSONDefault() *ErrorWithId {
+func (r AssignDepartmentResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -34057,6 +36361,11 @@ func (r AssignDepartmentResponse) ContentType() string {
 	return ""
 }
 
+// UnassignManagerResponse204Headers the declared response headers of an HTTP 204 response for UnassignManager
+type UnassignManagerResponse204Headers struct {
+	RequestId *string
+}
+
 // UnassignManagerResponse401Headers the declared response headers of an HTTP 401 response for UnassignManager
 type UnassignManagerResponse401Headers struct {
 	RequestId *string
@@ -34064,6 +36373,16 @@ type UnassignManagerResponse401Headers struct {
 
 // UnassignManagerResponse403Headers the declared response headers of an HTTP 403 response for UnassignManager
 type UnassignManagerResponse403Headers struct {
+	RequestId *string
+}
+
+// UnassignManagerResponse404Headers the declared response headers of an HTTP 404 response for UnassignManager
+type UnassignManagerResponse404Headers struct {
+	RequestId *string
+}
+
+// UnassignManagerResponseDefaultHeaders the declared response headers of an HTTP default response for UnassignManager
+type UnassignManagerResponseDefaultHeaders struct {
 	RequestId *string
 }
 
@@ -34075,13 +36394,19 @@ type UnassignManagerResponse struct {
 	// JSON403 the response for an HTTP 403 `application/json` response
 	JSON403 *Forbidden
 	// JSON404 the response for an HTTP 404 `application/json` response
-	JSON404 *ErrorWithId
+	JSON404 *Error
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *ErrorWithId
+	JSONDefault *UnexpectedError
+	// Headers204 the parsed response headers for an HTTP 204 response
+	Headers204 *UnassignManagerResponse204Headers
 	// Headers401 the parsed response headers for an HTTP 401 response
 	Headers401 *UnassignManagerResponse401Headers
 	// Headers403 the parsed response headers for an HTTP 403 response
 	Headers403 *UnassignManagerResponse403Headers
+	// Headers404 the parsed response headers for an HTTP 404 response
+	Headers404 *UnassignManagerResponse404Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *UnassignManagerResponseDefaultHeaders
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
@@ -34095,12 +36420,12 @@ func (r UnassignManagerResponse) GetJSON403() *Forbidden {
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r UnassignManagerResponse) GetJSON404() *ErrorWithId {
+func (r UnassignManagerResponse) GetJSON404() *Error {
 	return r.JSON404
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r UnassignManagerResponse) GetJSONDefault() *ErrorWithId {
+func (r UnassignManagerResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -34133,6 +36458,16 @@ func (r UnassignManagerResponse) ContentType() string {
 	return ""
 }
 
+// AssignManagerResponse204Headers the declared response headers of an HTTP 204 response for AssignManager
+type AssignManagerResponse204Headers struct {
+	RequestId *string
+}
+
+// AssignManagerResponse400Headers the declared response headers of an HTTP 400 response for AssignManager
+type AssignManagerResponse400Headers struct {
+	RequestId *string
+}
+
 // AssignManagerResponse401Headers the declared response headers of an HTTP 401 response for AssignManager
 type AssignManagerResponse401Headers struct {
 	RequestId *string
@@ -34143,27 +36478,45 @@ type AssignManagerResponse403Headers struct {
 	RequestId *string
 }
 
+// AssignManagerResponse404Headers the declared response headers of an HTTP 404 response for AssignManager
+type AssignManagerResponse404Headers struct {
+	RequestId *string
+}
+
+// AssignManagerResponseDefaultHeaders the declared response headers of an HTTP default response for AssignManager
+type AssignManagerResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type AssignManagerResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON400 the response for an HTTP 400 `application/json` response
-	JSON400 *ErrorWithId
+	JSON400 *Error
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *Unauthorized
 	// JSON403 the response for an HTTP 403 `application/json` response
 	JSON403 *Forbidden
 	// JSON404 the response for an HTTP 404 `application/json` response
-	JSON404 *ErrorWithId
+	JSON404 *Error
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *ErrorWithId
+	JSONDefault *UnexpectedError
+	// Headers204 the parsed response headers for an HTTP 204 response
+	Headers204 *AssignManagerResponse204Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *AssignManagerResponse400Headers
 	// Headers401 the parsed response headers for an HTTP 401 response
 	Headers401 *AssignManagerResponse401Headers
 	// Headers403 the parsed response headers for an HTTP 403 response
 	Headers403 *AssignManagerResponse403Headers
+	// Headers404 the parsed response headers for an HTTP 404 response
+	Headers404 *AssignManagerResponse404Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *AssignManagerResponseDefaultHeaders
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r AssignManagerResponse) GetJSON400() *ErrorWithId {
+func (r AssignManagerResponse) GetJSON400() *Error {
 	return r.JSON400
 }
 
@@ -34178,12 +36531,12 @@ func (r AssignManagerResponse) GetJSON403() *Forbidden {
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r AssignManagerResponse) GetJSON404() *ErrorWithId {
+func (r AssignManagerResponse) GetJSON404() *Error {
 	return r.JSON404
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r AssignManagerResponse) GetJSONDefault() *ErrorWithId {
+func (r AssignManagerResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -34216,6 +36569,16 @@ func (r AssignManagerResponse) ContentType() string {
 	return ""
 }
 
+// UpdateTeamMemberRoleResponse204Headers the declared response headers of an HTTP 204 response for UpdateTeamMemberRole
+type UpdateTeamMemberRoleResponse204Headers struct {
+	RequestId *string
+}
+
+// UpdateTeamMemberRoleResponse400Headers the declared response headers of an HTTP 400 response for UpdateTeamMemberRole
+type UpdateTeamMemberRoleResponse400Headers struct {
+	RequestId *string
+}
+
 // UpdateTeamMemberRoleResponse401Headers the declared response headers of an HTTP 401 response for UpdateTeamMemberRole
 type UpdateTeamMemberRoleResponse401Headers struct {
 	RequestId *string
@@ -34226,29 +36589,54 @@ type UpdateTeamMemberRoleResponse403Headers struct {
 	RequestId *string
 }
 
+// UpdateTeamMemberRoleResponse404Headers the declared response headers of an HTTP 404 response for UpdateTeamMemberRole
+type UpdateTeamMemberRoleResponse404Headers struct {
+	RequestId *string
+}
+
+// UpdateTeamMemberRoleResponse422Headers the declared response headers of an HTTP 422 response for UpdateTeamMemberRole
+type UpdateTeamMemberRoleResponse422Headers struct {
+	RequestId *string
+}
+
+// UpdateTeamMemberRoleResponseDefaultHeaders the declared response headers of an HTTP default response for UpdateTeamMemberRole
+type UpdateTeamMemberRoleResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type UpdateTeamMemberRoleResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON400 the response for an HTTP 400 `application/json` response
-	JSON400 *ErrorWithId
+	JSON400 *Error
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *Unauthorized
 	// JSON403 the response for an HTTP 403 `application/json` response
 	JSON403 *Forbidden
 	// JSON404 the response for an HTTP 404 `application/json` response
-	JSON404 *ErrorWithId
+	JSON404 *Error
 	// JSON422 the response for an HTTP 422 `application/json` response
-	JSON422 *ErrorWithId
+	JSON422 *Error
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *ErrorWithId
+	JSONDefault *UnexpectedError
+	// Headers204 the parsed response headers for an HTTP 204 response
+	Headers204 *UpdateTeamMemberRoleResponse204Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *UpdateTeamMemberRoleResponse400Headers
 	// Headers401 the parsed response headers for an HTTP 401 response
 	Headers401 *UpdateTeamMemberRoleResponse401Headers
 	// Headers403 the parsed response headers for an HTTP 403 response
 	Headers403 *UpdateTeamMemberRoleResponse403Headers
+	// Headers404 the parsed response headers for an HTTP 404 response
+	Headers404 *UpdateTeamMemberRoleResponse404Headers
+	// Headers422 the parsed response headers for an HTTP 422 response
+	Headers422 *UpdateTeamMemberRoleResponse422Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *UpdateTeamMemberRoleResponseDefaultHeaders
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r UpdateTeamMemberRoleResponse) GetJSON400() *ErrorWithId {
+func (r UpdateTeamMemberRoleResponse) GetJSON400() *Error {
 	return r.JSON400
 }
 
@@ -34263,17 +36651,17 @@ func (r UpdateTeamMemberRoleResponse) GetJSON403() *Forbidden {
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r UpdateTeamMemberRoleResponse) GetJSON404() *ErrorWithId {
+func (r UpdateTeamMemberRoleResponse) GetJSON404() *Error {
 	return r.JSON404
 }
 
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
-func (r UpdateTeamMemberRoleResponse) GetJSON422() *ErrorWithId {
+func (r UpdateTeamMemberRoleResponse) GetJSON422() *Error {
 	return r.JSON422
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r UpdateTeamMemberRoleResponse) GetJSONDefault() *ErrorWithId {
+func (r UpdateTeamMemberRoleResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -34306,6 +36694,11 @@ func (r UpdateTeamMemberRoleResponse) ContentType() string {
 	return ""
 }
 
+// SuspendTeamMemberResponse204Headers the declared response headers of an HTTP 204 response for SuspendTeamMember
+type SuspendTeamMemberResponse204Headers struct {
+	RequestId *string
+}
+
 // SuspendTeamMemberResponse401Headers the declared response headers of an HTTP 401 response for SuspendTeamMember
 type SuspendTeamMemberResponse401Headers struct {
 	RequestId *string
@@ -34313,6 +36706,21 @@ type SuspendTeamMemberResponse401Headers struct {
 
 // SuspendTeamMemberResponse403Headers the declared response headers of an HTTP 403 response for SuspendTeamMember
 type SuspendTeamMemberResponse403Headers struct {
+	RequestId *string
+}
+
+// SuspendTeamMemberResponse404Headers the declared response headers of an HTTP 404 response for SuspendTeamMember
+type SuspendTeamMemberResponse404Headers struct {
+	RequestId *string
+}
+
+// SuspendTeamMemberResponse422Headers the declared response headers of an HTTP 422 response for SuspendTeamMember
+type SuspendTeamMemberResponse422Headers struct {
+	RequestId *string
+}
+
+// SuspendTeamMemberResponseDefaultHeaders the declared response headers of an HTTP default response for SuspendTeamMember
+type SuspendTeamMemberResponseDefaultHeaders struct {
 	RequestId *string
 }
 
@@ -34324,15 +36732,23 @@ type SuspendTeamMemberResponse struct {
 	// JSON403 the response for an HTTP 403 `application/json` response
 	JSON403 *Forbidden
 	// JSON404 the response for an HTTP 404 `application/json` response
-	JSON404 *ErrorWithId
+	JSON404 *Error
 	// JSON422 the response for an HTTP 422 `application/json` response
-	JSON422 *ErrorWithId
+	JSON422 *Error
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *ErrorWithId
+	JSONDefault *UnexpectedError
+	// Headers204 the parsed response headers for an HTTP 204 response
+	Headers204 *SuspendTeamMemberResponse204Headers
 	// Headers401 the parsed response headers for an HTTP 401 response
 	Headers401 *SuspendTeamMemberResponse401Headers
 	// Headers403 the parsed response headers for an HTTP 403 response
 	Headers403 *SuspendTeamMemberResponse403Headers
+	// Headers404 the parsed response headers for an HTTP 404 response
+	Headers404 *SuspendTeamMemberResponse404Headers
+	// Headers422 the parsed response headers for an HTTP 422 response
+	Headers422 *SuspendTeamMemberResponse422Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *SuspendTeamMemberResponseDefaultHeaders
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
@@ -34346,17 +36762,17 @@ func (r SuspendTeamMemberResponse) GetJSON403() *Forbidden {
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r SuspendTeamMemberResponse) GetJSON404() *ErrorWithId {
+func (r SuspendTeamMemberResponse) GetJSON404() *Error {
 	return r.JSON404
 }
 
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
-func (r SuspendTeamMemberResponse) GetJSON422() *ErrorWithId {
+func (r SuspendTeamMemberResponse) GetJSON422() *Error {
 	return r.JSON422
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r SuspendTeamMemberResponse) GetJSONDefault() *ErrorWithId {
+func (r SuspendTeamMemberResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -34389,6 +36805,11 @@ func (r SuspendTeamMemberResponse) ContentType() string {
 	return ""
 }
 
+// UnsuspendTeamMemberResponse204Headers the declared response headers of an HTTP 204 response for UnsuspendTeamMember
+type UnsuspendTeamMemberResponse204Headers struct {
+	RequestId *string
+}
+
 // UnsuspendTeamMemberResponse401Headers the declared response headers of an HTTP 401 response for UnsuspendTeamMember
 type UnsuspendTeamMemberResponse401Headers struct {
 	RequestId *string
@@ -34396,6 +36817,21 @@ type UnsuspendTeamMemberResponse401Headers struct {
 
 // UnsuspendTeamMemberResponse403Headers the declared response headers of an HTTP 403 response for UnsuspendTeamMember
 type UnsuspendTeamMemberResponse403Headers struct {
+	RequestId *string
+}
+
+// UnsuspendTeamMemberResponse404Headers the declared response headers of an HTTP 404 response for UnsuspendTeamMember
+type UnsuspendTeamMemberResponse404Headers struct {
+	RequestId *string
+}
+
+// UnsuspendTeamMemberResponse422Headers the declared response headers of an HTTP 422 response for UnsuspendTeamMember
+type UnsuspendTeamMemberResponse422Headers struct {
+	RequestId *string
+}
+
+// UnsuspendTeamMemberResponseDefaultHeaders the declared response headers of an HTTP default response for UnsuspendTeamMember
+type UnsuspendTeamMemberResponseDefaultHeaders struct {
 	RequestId *string
 }
 
@@ -34407,15 +36843,23 @@ type UnsuspendTeamMemberResponse struct {
 	// JSON403 the response for an HTTP 403 `application/json` response
 	JSON403 *Forbidden
 	// JSON404 the response for an HTTP 404 `application/json` response
-	JSON404 *ErrorWithId
+	JSON404 *Error
 	// JSON422 the response for an HTTP 422 `application/json` response
-	JSON422 *ErrorWithId
+	JSON422 *Error
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *ErrorWithId
+	JSONDefault *UnexpectedError
+	// Headers204 the parsed response headers for an HTTP 204 response
+	Headers204 *UnsuspendTeamMemberResponse204Headers
 	// Headers401 the parsed response headers for an HTTP 401 response
 	Headers401 *UnsuspendTeamMemberResponse401Headers
 	// Headers403 the parsed response headers for an HTTP 403 response
 	Headers403 *UnsuspendTeamMemberResponse403Headers
+	// Headers404 the parsed response headers for an HTTP 404 response
+	Headers404 *UnsuspendTeamMemberResponse404Headers
+	// Headers422 the parsed response headers for an HTTP 422 response
+	Headers422 *UnsuspendTeamMemberResponse422Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *UnsuspendTeamMemberResponseDefaultHeaders
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
@@ -34429,17 +36873,17 @@ func (r UnsuspendTeamMemberResponse) GetJSON403() *Forbidden {
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r UnsuspendTeamMemberResponse) GetJSON404() *ErrorWithId {
+func (r UnsuspendTeamMemberResponse) GetJSON404() *Error {
 	return r.JSON404
 }
 
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
-func (r UnsuspendTeamMemberResponse) GetJSON422() *ErrorWithId {
+func (r UnsuspendTeamMemberResponse) GetJSON422() *Error {
 	return r.JSON422
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r UnsuspendTeamMemberResponse) GetJSONDefault() *ErrorWithId {
+func (r UnsuspendTeamMemberResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -34472,13 +36916,27 @@ func (r UnsuspendTeamMemberResponse) ContentType() string {
 	return ""
 }
 
+// GetTransactionResponse200Headers the declared response headers of an HTTP 200 response for GetTransaction
+type GetTransactionResponse200Headers struct {
+	RequestId *string
+}
+
+// GetTransactionResponseDefaultHeaders the declared response headers of an HTTP default response for GetTransaction
+type GetTransactionResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type GetTransactionResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *Transaction
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *Error
+	JSONDefault *UnexpectedError
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *GetTransactionResponse200Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *GetTransactionResponseDefaultHeaders
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -34487,7 +36945,7 @@ func (r GetTransactionResponse) GetJSON200() *Transaction {
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r GetTransactionResponse) GetJSONDefault() *Error {
+func (r GetTransactionResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -34520,13 +36978,27 @@ func (r GetTransactionResponse) ContentType() string {
 	return ""
 }
 
+// GetTransactionsResponse200Headers the declared response headers of an HTTP 200 response for GetTransactions
+type GetTransactionsResponse200Headers struct {
+	RequestId *string
+}
+
+// GetTransactionsResponseDefaultHeaders the declared response headers of an HTTP default response for GetTransactions
+type GetTransactionsResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type GetTransactionsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *Transactions
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *Error
+	JSONDefault *UnexpectedError
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *GetTransactionsResponse200Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *GetTransactionsResponseDefaultHeaders
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -34535,7 +37007,7 @@ func (r GetTransactionsResponse) GetJSON200() *Transactions {
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r GetTransactionsResponse) GetJSONDefault() *Error {
+func (r GetTransactionsResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -34568,13 +37040,27 @@ func (r GetTransactionsResponse) ContentType() string {
 	return ""
 }
 
+// CreateTransferResponse200Headers the declared response headers of an HTTP 200 response for CreateTransfer
+type CreateTransferResponse200Headers struct {
+	RequestId *string
+}
+
+// CreateTransferResponseDefaultHeaders the declared response headers of an HTTP default response for CreateTransfer
+type CreateTransferResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type CreateTransferResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *TransferResponse
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *Error
+	JSONDefault *UnexpectedError
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *CreateTransferResponse200Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *CreateTransferResponseDefaultHeaders
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -34583,7 +37069,7 @@ func (r CreateTransferResponse) GetJSON200() *TransferResponse {
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r CreateTransferResponse) GetJSONDefault() *Error {
+func (r CreateTransferResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -34616,13 +37102,27 @@ func (r CreateTransferResponse) ContentType() string {
 	return ""
 }
 
+// GetTransferReasonsResponse200Headers the declared response headers of an HTTP 200 response for GetTransferReasons
+type GetTransferReasonsResponse200Headers struct {
+	RequestId *string
+}
+
+// GetTransferReasonsResponseDefaultHeaders the declared response headers of an HTTP default response for GetTransferReasons
+type GetTransferReasonsResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type GetTransferReasonsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *TransferReasons
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *Error
+	JSONDefault *UnexpectedError
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *GetTransferReasonsResponse200Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *GetTransferReasonsResponseDefaultHeaders
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -34631,7 +37131,7 @@ func (r GetTransferReasonsResponse) GetJSON200() *TransferReasons {
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r GetTransferReasonsResponse) GetJSONDefault() *Error {
+func (r GetTransferReasonsResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -34664,15 +37164,29 @@ func (r GetTransferReasonsResponse) ContentType() string {
 	return ""
 }
 
+// DeleteWebhookV1Response204Headers the declared response headers of an HTTP 204 response for DeleteWebhookV1
+type DeleteWebhookV1Response204Headers struct {
+	RequestId *string
+}
+
+// DeleteWebhookV1ResponseDefaultHeaders the declared response headers of an HTTP default response for DeleteWebhookV1
+type DeleteWebhookV1ResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type DeleteWebhookV1Response struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *Error
+	JSONDefault *UnexpectedError
+	// Headers204 the parsed response headers for an HTTP 204 response
+	Headers204 *DeleteWebhookV1Response204Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *DeleteWebhookV1ResponseDefaultHeaders
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r DeleteWebhookV1Response) GetJSONDefault() *Error {
+func (r DeleteWebhookV1Response) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -34705,13 +37219,27 @@ func (r DeleteWebhookV1Response) ContentType() string {
 	return ""
 }
 
+// GetWebhookV1Response200Headers the declared response headers of an HTTP 200 response for GetWebhookV1
+type GetWebhookV1Response200Headers struct {
+	RequestId *string
+}
+
+// GetWebhookV1ResponseDefaultHeaders the declared response headers of an HTTP default response for GetWebhookV1
+type GetWebhookV1ResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type GetWebhookV1Response struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *WebhookV1
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *Error
+	JSONDefault *UnexpectedError
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *GetWebhookV1Response200Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *GetWebhookV1ResponseDefaultHeaders
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -34720,7 +37248,7 @@ func (r GetWebhookV1Response) GetJSON200() *WebhookV1 {
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r GetWebhookV1Response) GetJSONDefault() *Error {
+func (r GetWebhookV1Response) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -34753,15 +37281,29 @@ func (r GetWebhookV1Response) ContentType() string {
 	return ""
 }
 
+// SetUpWebhookResponse204Headers the declared response headers of an HTTP 204 response for SetUpWebhook
+type SetUpWebhookResponse204Headers struct {
+	RequestId *string
+}
+
+// SetUpWebhookResponseDefaultHeaders the declared response headers of an HTTP default response for SetUpWebhook
+type SetUpWebhookResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type SetUpWebhookResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *Error
+	JSONDefault *UnexpectedError
+	// Headers204 the parsed response headers for an HTTP 204 response
+	Headers204 *SetUpWebhookResponse204Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *SetUpWebhookResponseDefaultHeaders
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r SetUpWebhookResponse) GetJSONDefault() *Error {
+func (r SetUpWebhookResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -34794,13 +37336,27 @@ func (r SetUpWebhookResponse) ContentType() string {
 	return ""
 }
 
+// GetWebhooksResponse200Headers the declared response headers of an HTTP 200 response for GetWebhooks
+type GetWebhooksResponse200Headers struct {
+	RequestId *string
+}
+
+// GetWebhooksResponseDefaultHeaders the declared response headers of an HTTP default response for GetWebhooks
+type GetWebhooksResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type GetWebhooksResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *Webhooks
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *Error
+	JSONDefault *UnexpectedError
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *GetWebhooksResponse200Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *GetWebhooksResponseDefaultHeaders
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -34809,7 +37365,7 @@ func (r GetWebhooksResponse) GetJSON200() *Webhooks {
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r GetWebhooksResponse) GetJSONDefault() *Error {
+func (r GetWebhooksResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -34842,6 +37398,26 @@ func (r GetWebhooksResponse) ContentType() string {
 	return ""
 }
 
+// CreateWebhookResponse201Headers the declared response headers of an HTTP 201 response for CreateWebhook
+type CreateWebhookResponse201Headers struct {
+	RequestId *string
+}
+
+// CreateWebhookResponse400Headers the declared response headers of an HTTP 400 response for CreateWebhook
+type CreateWebhookResponse400Headers struct {
+	RequestId *string
+}
+
+// CreateWebhookResponse422Headers the declared response headers of an HTTP 422 response for CreateWebhook
+type CreateWebhookResponse422Headers struct {
+	RequestId *string
+}
+
+// CreateWebhookResponseDefaultHeaders the declared response headers of an HTTP default response for CreateWebhook
+type CreateWebhookResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type CreateWebhookResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -34852,7 +37428,15 @@ type CreateWebhookResponse struct {
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *Error
+	JSONDefault *UnexpectedError
+	// Headers201 the parsed response headers for an HTTP 201 response
+	Headers201 *CreateWebhookResponse201Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *CreateWebhookResponse400Headers
+	// Headers422 the parsed response headers for an HTTP 422 response
+	Headers422 *CreateWebhookResponse422Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *CreateWebhookResponseDefaultHeaders
 }
 
 // GetJSON201 returns the response for an HTTP 201 `application/json` response
@@ -34871,7 +37455,7 @@ func (r CreateWebhookResponse) GetJSON422() *Error {
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r CreateWebhookResponse) GetJSONDefault() *Error {
+func (r CreateWebhookResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -34904,13 +37488,34 @@ func (r CreateWebhookResponse) ContentType() string {
 	return ""
 }
 
+// DeleteWebhookResponse204Headers the declared response headers of an HTTP 204 response for DeleteWebhook
+type DeleteWebhookResponse204Headers struct {
+	RequestId *string
+}
+
+// DeleteWebhookResponse404Headers the declared response headers of an HTTP 404 response for DeleteWebhook
+type DeleteWebhookResponse404Headers struct {
+	RequestId *string
+}
+
+// DeleteWebhookResponseDefaultHeaders the declared response headers of an HTTP default response for DeleteWebhook
+type DeleteWebhookResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type DeleteWebhookResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *Error
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *Error
+	JSONDefault *UnexpectedError
+	// Headers204 the parsed response headers for an HTTP 204 response
+	Headers204 *DeleteWebhookResponse204Headers
+	// Headers404 the parsed response headers for an HTTP 404 response
+	Headers404 *DeleteWebhookResponse404Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *DeleteWebhookResponseDefaultHeaders
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
@@ -34919,7 +37524,7 @@ func (r DeleteWebhookResponse) GetJSON404() *Error {
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r DeleteWebhookResponse) GetJSONDefault() *Error {
+func (r DeleteWebhookResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -34952,6 +37557,26 @@ func (r DeleteWebhookResponse) ContentType() string {
 	return ""
 }
 
+// GetWebhookResponse200Headers the declared response headers of an HTTP 200 response for GetWebhook
+type GetWebhookResponse200Headers struct {
+	RequestId *string
+}
+
+// GetWebhookResponse400Headers the declared response headers of an HTTP 400 response for GetWebhook
+type GetWebhookResponse400Headers struct {
+	RequestId *string
+}
+
+// GetWebhookResponse404Headers the declared response headers of an HTTP 404 response for GetWebhook
+type GetWebhookResponse404Headers struct {
+	RequestId *string
+}
+
+// GetWebhookResponseDefaultHeaders the declared response headers of an HTTP default response for GetWebhook
+type GetWebhookResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type GetWebhookResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -34962,7 +37587,15 @@ type GetWebhookResponse struct {
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *Error
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *Error
+	JSONDefault *UnexpectedError
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *GetWebhookResponse200Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *GetWebhookResponse400Headers
+	// Headers404 the parsed response headers for an HTTP 404 response
+	Headers404 *GetWebhookResponse404Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *GetWebhookResponseDefaultHeaders
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -34981,7 +37614,7 @@ func (r GetWebhookResponse) GetJSON404() *Error {
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r GetWebhookResponse) GetJSONDefault() *Error {
+func (r GetWebhookResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -35014,6 +37647,21 @@ func (r GetWebhookResponse) ContentType() string {
 	return ""
 }
 
+// UpdateWebhookResponse200Headers the declared response headers of an HTTP 200 response for UpdateWebhook
+type UpdateWebhookResponse200Headers struct {
+	RequestId *string
+}
+
+// UpdateWebhookResponse400Headers the declared response headers of an HTTP 400 response for UpdateWebhook
+type UpdateWebhookResponse400Headers struct {
+	RequestId *string
+}
+
+// UpdateWebhookResponseDefaultHeaders the declared response headers of an HTTP default response for UpdateWebhook
+type UpdateWebhookResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type UpdateWebhookResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -35022,7 +37670,13 @@ type UpdateWebhookResponse struct {
 	// JSON400 the response for an HTTP 400 `application/json` response
 	JSON400 *Error
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *Error
+	JSONDefault *UnexpectedError
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *UpdateWebhookResponse200Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *UpdateWebhookResponse400Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *UpdateWebhookResponseDefaultHeaders
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -35036,7 +37690,7 @@ func (r UpdateWebhookResponse) GetJSON400() *Error {
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r UpdateWebhookResponse) GetJSONDefault() *Error {
+func (r UpdateWebhookResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -35069,6 +37723,26 @@ func (r UpdateWebhookResponse) ContentType() string {
 	return ""
 }
 
+// GetFailedWebhookEventsResponse200Headers the declared response headers of an HTTP 200 response for GetFailedWebhookEvents
+type GetFailedWebhookEventsResponse200Headers struct {
+	RequestId *string
+}
+
+// GetFailedWebhookEventsResponse400Headers the declared response headers of an HTTP 400 response for GetFailedWebhookEvents
+type GetFailedWebhookEventsResponse400Headers struct {
+	RequestId *string
+}
+
+// GetFailedWebhookEventsResponse404Headers the declared response headers of an HTTP 404 response for GetFailedWebhookEvents
+type GetFailedWebhookEventsResponse404Headers struct {
+	RequestId *string
+}
+
+// GetFailedWebhookEventsResponseDefaultHeaders the declared response headers of an HTTP default response for GetFailedWebhookEvents
+type GetFailedWebhookEventsResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type GetFailedWebhookEventsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -35079,7 +37753,15 @@ type GetFailedWebhookEventsResponse struct {
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *Error
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *Error
+	JSONDefault *UnexpectedError
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *GetFailedWebhookEventsResponse200Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *GetFailedWebhookEventsResponse400Headers
+	// Headers404 the parsed response headers for an HTTP 404 response
+	Headers404 *GetFailedWebhookEventsResponse404Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *GetFailedWebhookEventsResponseDefaultHeaders
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -35098,7 +37780,7 @@ func (r GetFailedWebhookEventsResponse) GetJSON404() *Error {
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r GetFailedWebhookEventsResponse) GetJSONDefault() *Error {
+func (r GetFailedWebhookEventsResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -35131,6 +37813,31 @@ func (r GetFailedWebhookEventsResponse) ContentType() string {
 	return ""
 }
 
+// RotateWebhookSigningSecretResponse200Headers the declared response headers of an HTTP 200 response for RotateWebhookSigningSecret
+type RotateWebhookSigningSecretResponse200Headers struct {
+	RequestId *string
+}
+
+// RotateWebhookSigningSecretResponse400Headers the declared response headers of an HTTP 400 response for RotateWebhookSigningSecret
+type RotateWebhookSigningSecretResponse400Headers struct {
+	RequestId *string
+}
+
+// RotateWebhookSigningSecretResponse404Headers the declared response headers of an HTTP 404 response for RotateWebhookSigningSecret
+type RotateWebhookSigningSecretResponse404Headers struct {
+	RequestId *string
+}
+
+// RotateWebhookSigningSecretResponse422Headers the declared response headers of an HTTP 422 response for RotateWebhookSigningSecret
+type RotateWebhookSigningSecretResponse422Headers struct {
+	RequestId *string
+}
+
+// RotateWebhookSigningSecretResponseDefaultHeaders the declared response headers of an HTTP default response for RotateWebhookSigningSecret
+type RotateWebhookSigningSecretResponseDefaultHeaders struct {
+	RequestId *string
+}
+
 type RotateWebhookSigningSecretResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -35143,7 +37850,17 @@ type RotateWebhookSigningSecretResponse struct {
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error
 	// JSONDefault the response for an HTTP default `application/json` response
-	JSONDefault *Error
+	JSONDefault *UnexpectedError
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *RotateWebhookSigningSecretResponse200Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *RotateWebhookSigningSecretResponse400Headers
+	// Headers404 the parsed response headers for an HTTP 404 response
+	Headers404 *RotateWebhookSigningSecretResponse404Headers
+	// Headers422 the parsed response headers for an HTTP 422 response
+	Headers422 *RotateWebhookSigningSecretResponse422Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *RotateWebhookSigningSecretResponseDefaultHeaders
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -35167,7 +37884,7 @@ func (r RotateWebhookSigningSecretResponse) GetJSON422() *Error {
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
-func (r RotateWebhookSigningSecretResponse) GetJSONDefault() *Error {
+func (r RotateWebhookSigningSecretResponse) GetJSONDefault() *UnexpectedError {
 	return r.JSONDefault
 }
 
@@ -40175,26 +42892,14 @@ func ParseValidateAccountNameResponse2(rsp *http.Response) (*ValidateAccountName
 		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest struct {
-			// Code The error code.
-			Code int `json:"code"`
-
-			// Message The description of the error.
-			Message string `json:"message"`
-		}
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest struct {
-			// Message The description of the error.
-			Message string `json:"message"`
-
-			// Status The HTTP error code.
-			Status *string `json:"status,omitempty"`
-		}
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -40215,12 +42920,75 @@ func ParseValidateAccountNameResponse2(rsp *http.Response) (*ValidateAccountName
 		response.JSON429 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest Error
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSONDefault = &dest
 
+	}
+
+	switch {
+	case rsp.StatusCode == 200:
+		var headers ValidateAccountNameResponse2200Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers200 = &headers
+	case rsp.StatusCode == 400:
+		var headers ValidateAccountNameResponse2400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
+	case rsp.StatusCode == 401:
+		var headers ValidateAccountNameResponse2401Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers401 = &headers
+	case rsp.StatusCode == 404:
+		var headers ValidateAccountNameResponse2404Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers404 = &headers
+	case rsp.StatusCode == 429:
+		var headers ValidateAccountNameResponse2429Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers429 = &headers
+	case true:
+		var headers ValidateAccountNameResponse2DefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -40245,17 +43013,12 @@ func ParseGetAccountingCategoriesResponse(rsp *http.Response) (*GetAccountingCat
 			// AccountingCategories The list of accounting categories.
 			AccountingCategories []AccountingCategoryResponse `json:"accounting_categories"`
 
-			// NextPageToken Cursor for the next page.
-			// Used for pagination when the total number of results exceeds the maximum number per page.
-			//
-			// To get the next page of results, make a new request and set `page_token` to the `next_page_token` value returned in the previous response.
-			// Omit this parameter to fetch the first page.
-			// :::note
-			// If there are no more results to fetch, `next_page_token` is not returned in the response.
-			// :::
+			// NextPageToken An opaque cursor for the next page.
+			// Omitted when no further pages exist.
+			// Keep paginating as long as the response contains `next_page_token`, even when a page is empty.
 			//
 			// Example: MjAyNi0wMS0wMVQwOToxMzoxNS40MDZaN2RhNTFjZGY0LTZiYjctNDRkNi04OWU1LTc2OWEzZGYxZDc5ZA
-			NextPageToken *PageToken `json:"next_page_token,omitempty"`
+			NextPageToken *NextPageToken `json:"next_page_token,omitempty"`
 		}
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
@@ -40263,7 +43026,7 @@ func ParseGetAccountingCategoriesResponse(rsp *http.Response) (*GetAccountingCat
 		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -40305,7 +43068,7 @@ func ParseGetAccountingCategoriesResponse(rsp *http.Response) (*GetAccountingCat
 		response.JSON503 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest ErrorWithId
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -40314,6 +43077,26 @@ func ParseGetAccountingCategoriesResponse(rsp *http.Response) (*GetAccountingCat
 	}
 
 	switch {
+	case rsp.StatusCode == 200:
+		var headers GetAccountingCategoriesResponse200Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers200 = &headers
+	case rsp.StatusCode == 400:
+		var headers GetAccountingCategoriesResponse400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
 	case rsp.StatusCode == 401:
 		var headers GetAccountingCategoriesResponse401Headers
 		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
@@ -40371,6 +43154,16 @@ func ParseGetAccountingCategoriesResponse(rsp *http.Response) (*GetAccountingCat
 			headers.RequestId = &value
 		}
 		response.Headers503 = &headers
+	case true:
+		var headers GetAccountingCategoriesResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -40398,7 +43191,7 @@ func ParseCreateAccountingCategoryResponse(rsp *http.Response) (*CreateAccountin
 		response.JSON201 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -40419,14 +43212,14 @@ func ParseCreateAccountingCategoryResponse(rsp *http.Response) (*CreateAccountin
 		response.JSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON409 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -40454,7 +43247,7 @@ func ParseCreateAccountingCategoryResponse(rsp *http.Response) (*CreateAccountin
 		response.JSON503 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest ErrorWithId
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -40463,6 +43256,26 @@ func ParseCreateAccountingCategoryResponse(rsp *http.Response) (*CreateAccountin
 	}
 
 	switch {
+	case rsp.StatusCode == 201:
+		var headers CreateAccountingCategoryResponse201Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers201 = &headers
+	case rsp.StatusCode == 400:
+		var headers CreateAccountingCategoryResponse400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
 	case rsp.StatusCode == 401:
 		var headers CreateAccountingCategoryResponse401Headers
 		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
@@ -40483,6 +43296,26 @@ func ParseCreateAccountingCategoryResponse(rsp *http.Response) (*CreateAccountin
 			headers.RequestId = &value
 		}
 		response.Headers403 = &headers
+	case rsp.StatusCode == 409:
+		var headers CreateAccountingCategoryResponse409Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers409 = &headers
+	case rsp.StatusCode == 422:
+		var headers CreateAccountingCategoryResponse422Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers422 = &headers
 	case rsp.StatusCode == 429:
 		var headers CreateAccountingCategoryResponse429Headers
 		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
@@ -40520,6 +43353,16 @@ func ParseCreateAccountingCategoryResponse(rsp *http.Response) (*CreateAccountin
 			headers.RequestId = &value
 		}
 		response.Headers503 = &headers
+	case true:
+		var headers CreateAccountingCategoryResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -40543,7 +43386,7 @@ func ParseDeleteAccountingCategoryResponse(rsp *http.Response) (*DeleteAccountin
 		break // No content-type
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -40564,14 +43407,14 @@ func ParseDeleteAccountingCategoryResponse(rsp *http.Response) (*DeleteAccountin
 		response.JSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -40599,7 +43442,7 @@ func ParseDeleteAccountingCategoryResponse(rsp *http.Response) (*DeleteAccountin
 		response.JSON503 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest ErrorWithId
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -40608,6 +43451,26 @@ func ParseDeleteAccountingCategoryResponse(rsp *http.Response) (*DeleteAccountin
 	}
 
 	switch {
+	case rsp.StatusCode == 204:
+		var headers DeleteAccountingCategoryResponse204Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers204 = &headers
+	case rsp.StatusCode == 400:
+		var headers DeleteAccountingCategoryResponse400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
 	case rsp.StatusCode == 401:
 		var headers DeleteAccountingCategoryResponse401Headers
 		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
@@ -40628,6 +43491,26 @@ func ParseDeleteAccountingCategoryResponse(rsp *http.Response) (*DeleteAccountin
 			headers.RequestId = &value
 		}
 		response.Headers403 = &headers
+	case rsp.StatusCode == 404:
+		var headers DeleteAccountingCategoryResponse404Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers404 = &headers
+	case rsp.StatusCode == 422:
+		var headers DeleteAccountingCategoryResponse422Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers422 = &headers
 	case rsp.StatusCode == 429:
 		var headers DeleteAccountingCategoryResponse429Headers
 		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
@@ -40665,6 +43548,16 @@ func ParseDeleteAccountingCategoryResponse(rsp *http.Response) (*DeleteAccountin
 			headers.RequestId = &value
 		}
 		response.Headers503 = &headers
+	case true:
+		var headers DeleteAccountingCategoryResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -40692,7 +43585,7 @@ func ParseGetAccountingCategoryResponse(rsp *http.Response) (*GetAccountingCateg
 		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -40713,7 +43606,7 @@ func ParseGetAccountingCategoryResponse(rsp *http.Response) (*GetAccountingCateg
 		response.JSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -40741,7 +43634,7 @@ func ParseGetAccountingCategoryResponse(rsp *http.Response) (*GetAccountingCateg
 		response.JSON503 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest ErrorWithId
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -40750,6 +43643,26 @@ func ParseGetAccountingCategoryResponse(rsp *http.Response) (*GetAccountingCateg
 	}
 
 	switch {
+	case rsp.StatusCode == 200:
+		var headers GetAccountingCategoryResponse200Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers200 = &headers
+	case rsp.StatusCode == 400:
+		var headers GetAccountingCategoryResponse400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
 	case rsp.StatusCode == 401:
 		var headers GetAccountingCategoryResponse401Headers
 		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
@@ -40770,6 +43683,16 @@ func ParseGetAccountingCategoryResponse(rsp *http.Response) (*GetAccountingCateg
 			headers.RequestId = &value
 		}
 		response.Headers403 = &headers
+	case rsp.StatusCode == 404:
+		var headers GetAccountingCategoryResponse404Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers404 = &headers
 	case rsp.StatusCode == 429:
 		var headers GetAccountingCategoryResponse429Headers
 		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
@@ -40807,6 +43730,16 @@ func ParseGetAccountingCategoryResponse(rsp *http.Response) (*GetAccountingCateg
 			headers.RequestId = &value
 		}
 		response.Headers503 = &headers
+	case true:
+		var headers GetAccountingCategoryResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -40830,7 +43763,7 @@ func ParseUpdateAccountingCategoryResponse(rsp *http.Response) (*UpdateAccountin
 		break // No content-type
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -40851,21 +43784,21 @@ func ParseUpdateAccountingCategoryResponse(rsp *http.Response) (*UpdateAccountin
 		response.JSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON409 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -40893,7 +43826,7 @@ func ParseUpdateAccountingCategoryResponse(rsp *http.Response) (*UpdateAccountin
 		response.JSON503 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest ErrorWithId
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -40902,6 +43835,26 @@ func ParseUpdateAccountingCategoryResponse(rsp *http.Response) (*UpdateAccountin
 	}
 
 	switch {
+	case rsp.StatusCode == 204:
+		var headers UpdateAccountingCategoryResponse204Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers204 = &headers
+	case rsp.StatusCode == 400:
+		var headers UpdateAccountingCategoryResponse400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
 	case rsp.StatusCode == 401:
 		var headers UpdateAccountingCategoryResponse401Headers
 		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
@@ -40922,6 +43875,36 @@ func ParseUpdateAccountingCategoryResponse(rsp *http.Response) (*UpdateAccountin
 			headers.RequestId = &value
 		}
 		response.Headers403 = &headers
+	case rsp.StatusCode == 404:
+		var headers UpdateAccountingCategoryResponse404Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers404 = &headers
+	case rsp.StatusCode == 409:
+		var headers UpdateAccountingCategoryResponse409Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers409 = &headers
+	case rsp.StatusCode == 422:
+		var headers UpdateAccountingCategoryResponse422Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers422 = &headers
 	case rsp.StatusCode == 429:
 		var headers UpdateAccountingCategoryResponse429Headers
 		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
@@ -40959,6 +43942,16 @@ func ParseUpdateAccountingCategoryResponse(rsp *http.Response) (*UpdateAccountin
 			headers.RequestId = &value
 		}
 		response.Headers503 = &headers
+	case true:
+		var headers UpdateAccountingCategoryResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -40986,12 +43979,35 @@ func ParseGetAccountsResponse(rsp *http.Response) (*GetAccountsResponse, error) 
 		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest Error
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSONDefault = &dest
 
+	}
+
+	switch {
+	case rsp.StatusCode == 200:
+		var headers GetAccountsResponse200Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers200 = &headers
+	case true:
+		var headers GetAccountsResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -41019,12 +44035,35 @@ func ParseGetAccountResponse(rsp *http.Response) (*GetAccountResponse, error) {
 		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest Error
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSONDefault = &dest
 
+	}
+
+	switch {
+	case rsp.StatusCode == 200:
+		var headers GetAccountResponse200Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers200 = &headers
+	case true:
+		var headers GetAccountResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -41052,12 +44091,35 @@ func ParseGetAccountDetailsResponse(rsp *http.Response) (*GetAccountDetailsRespo
 		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest Error
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSONDefault = &dest
 
+	}
+
+	switch {
+	case rsp.StatusCode == 200:
+		var headers GetAccountDetailsResponse200Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers200 = &headers
+	case true:
+		var headers GetAccountDetailsResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -41085,14 +44147,14 @@ func ParseSearchCashflowResponse(rsp *http.Response) (*SearchCashflowResponse, e
 		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest AnalyticsBadRequest
+		var dest BadRequestAnalytics
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest Unauthorized
+		var dest UnauthorizedV2
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -41106,21 +44168,21 @@ func ParseSearchCashflowResponse(rsp *http.Response) (*SearchCashflowResponse, e
 		response.JSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
-		var dest AnalyticsNotEnabled
+		var dest UnprocessableEntityAnalyticsNotEnabled
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON422 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
-		var dest AnalyticsRateLimited
+		var dest TooManyRequestsV2
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON429 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest ErrorWithId
+		var dest UnexpectedErrorV2
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -41196,6 +44258,16 @@ func ParseSearchCashflowResponse(rsp *http.Response) (*SearchCashflowResponse, e
 			headers.RetryAfter = &value
 		}
 		response.Headers429 = &headers
+	case true:
+		var headers SearchCashflowResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -41223,14 +44295,14 @@ func ParseSearchIncomeBreakdownResponse(rsp *http.Response) (*SearchIncomeBreakd
 		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest AnalyticsBadRequest
+		var dest BadRequestAnalytics
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest Unauthorized
+		var dest UnauthorizedV2
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -41244,21 +44316,21 @@ func ParseSearchIncomeBreakdownResponse(rsp *http.Response) (*SearchIncomeBreakd
 		response.JSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
-		var dest AnalyticsNotEnabled
+		var dest UnprocessableEntityAnalyticsNotEnabled
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON422 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
-		var dest AnalyticsRateLimited
+		var dest TooManyRequestsV2
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON429 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest ErrorWithId
+		var dest UnexpectedErrorV2
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -41334,6 +44406,16 @@ func ParseSearchIncomeBreakdownResponse(rsp *http.Response) (*SearchIncomeBreakd
 			headers.RetryAfter = &value
 		}
 		response.Headers429 = &headers
+	case true:
+		var headers SearchIncomeBreakdownResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -41361,14 +44443,14 @@ func ParseSearchIncomeResponse(rsp *http.Response) (*SearchIncomeResponse, error
 		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest AnalyticsBadRequest
+		var dest BadRequestAnalytics
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest Unauthorized
+		var dest UnauthorizedV2
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -41382,21 +44464,21 @@ func ParseSearchIncomeResponse(rsp *http.Response) (*SearchIncomeResponse, error
 		response.JSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
-		var dest AnalyticsNotEnabled
+		var dest UnprocessableEntityAnalyticsNotEnabled
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON422 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
-		var dest AnalyticsRateLimited
+		var dest TooManyRequestsV2
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON429 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest ErrorWithId
+		var dest UnexpectedErrorV2
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -41472,6 +44554,16 @@ func ParseSearchIncomeResponse(rsp *http.Response) (*SearchIncomeResponse, error
 			headers.RetryAfter = &value
 		}
 		response.Headers429 = &headers
+	case true:
+		var headers SearchIncomeResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -41499,14 +44591,14 @@ func ParseSearchSpendingBreakdownResponse(rsp *http.Response) (*SearchSpendingBr
 		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest AnalyticsBadRequest
+		var dest BadRequestAnalytics
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest Unauthorized
+		var dest UnauthorizedV2
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -41520,21 +44612,21 @@ func ParseSearchSpendingBreakdownResponse(rsp *http.Response) (*SearchSpendingBr
 		response.JSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
-		var dest AnalyticsNotEnabled
+		var dest UnprocessableEntityAnalyticsNotEnabled
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON422 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
-		var dest AnalyticsRateLimited
+		var dest TooManyRequestsV2
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON429 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest ErrorWithId
+		var dest UnexpectedErrorV2
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -41610,6 +44702,16 @@ func ParseSearchSpendingBreakdownResponse(rsp *http.Response) (*SearchSpendingBr
 			headers.RetryAfter = &value
 		}
 		response.Headers429 = &headers
+	case true:
+		var headers SearchSpendingBreakdownResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -41637,14 +44739,14 @@ func ParseSearchSpendingResponse(rsp *http.Response) (*SearchSpendingResponse, e
 		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest AnalyticsBadRequest
+		var dest BadRequestAnalytics
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest Unauthorized
+		var dest UnauthorizedV2
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -41658,21 +44760,21 @@ func ParseSearchSpendingResponse(rsp *http.Response) (*SearchSpendingResponse, e
 		response.JSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
-		var dest AnalyticsNotEnabled
+		var dest UnprocessableEntityAnalyticsNotEnabled
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON422 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
-		var dest AnalyticsRateLimited
+		var dest TooManyRequestsV2
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON429 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest ErrorWithId
+		var dest UnexpectedErrorV2
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -41748,6 +44850,16 @@ func ParseSearchSpendingResponse(rsp *http.Response) (*SearchSpendingResponse, e
 			headers.RetryAfter = &value
 		}
 		response.Headers429 = &headers
+	case true:
+		var headers SearchSpendingResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -41775,14 +44887,14 @@ func ParseSearchTotalWealthBreakdownResponse(rsp *http.Response) (*SearchTotalWe
 		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest AnalyticsBadRequest
+		var dest BadRequestAnalytics
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest Unauthorized
+		var dest UnauthorizedV2
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -41796,21 +44908,21 @@ func ParseSearchTotalWealthBreakdownResponse(rsp *http.Response) (*SearchTotalWe
 		response.JSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
-		var dest AnalyticsNotEnabled
+		var dest UnprocessableEntityAnalyticsNotEnabled
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON422 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
-		var dest AnalyticsRateLimited
+		var dest TooManyRequestsV2
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON429 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest ErrorWithId
+		var dest UnexpectedErrorV2
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -41886,6 +44998,16 @@ func ParseSearchTotalWealthBreakdownResponse(rsp *http.Response) (*SearchTotalWe
 			headers.RetryAfter = &value
 		}
 		response.Headers429 = &headers
+	case true:
+		var headers SearchTotalWealthBreakdownResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -41913,14 +45035,14 @@ func ParseSearchTotalWealthResponse(rsp *http.Response) (*SearchTotalWealthRespo
 		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest AnalyticsBadRequest
+		var dest BadRequestAnalytics
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest Unauthorized
+		var dest UnauthorizedV2
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -41934,21 +45056,21 @@ func ParseSearchTotalWealthResponse(rsp *http.Response) (*SearchTotalWealthRespo
 		response.JSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
-		var dest AnalyticsNotEnabled
+		var dest UnprocessableEntityAnalyticsNotEnabled
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON422 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
-		var dest AnalyticsRateLimited
+		var dest TooManyRequestsV2
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON429 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest ErrorWithId
+		var dest UnexpectedErrorV2
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -42024,6 +45146,16 @@ func ParseSearchTotalWealthResponse(rsp *http.Response) (*SearchTotalWealthRespo
 			headers.RetryAfter = &value
 		}
 		response.Headers429 = &headers
+	case true:
+		var headers SearchTotalWealthResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -42058,19 +45190,62 @@ func ParseGetCardInvitationsResponse(rsp *http.Response) (*GetCardInvitationsRes
 		response.JSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest ErrorUnauthorized
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest Error
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSONDefault = &dest
 
+	}
+
+	switch {
+	case rsp.StatusCode == 200:
+		var headers GetCardInvitationsResponse200Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers200 = &headers
+	case rsp.StatusCode == 400:
+		var headers GetCardInvitationsResponse400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
+	case rsp.StatusCode == 401:
+		var headers GetCardInvitationsResponse401Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers401 = &headers
+	case true:
+		var headers GetCardInvitationsResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -42105,7 +45280,7 @@ func ParseCreateCardInvitationResponse(rsp *http.Response) (*CreateCardInvitatio
 		response.JSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest ErrorUnauthorized
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -42119,7 +45294,7 @@ func ParseCreateCardInvitationResponse(rsp *http.Response) (*CreateCardInvitatio
 		response.JSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
-		var dest ErrorUnprocessableEntity
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -42133,12 +45308,85 @@ func ParseCreateCardInvitationResponse(rsp *http.Response) (*CreateCardInvitatio
 		response.JSON429 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest Error
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSONDefault = &dest
 
+	}
+
+	switch {
+	case rsp.StatusCode == 200:
+		var headers CreateCardInvitationResponse200Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers200 = &headers
+	case rsp.StatusCode == 400:
+		var headers CreateCardInvitationResponse400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
+	case rsp.StatusCode == 401:
+		var headers CreateCardInvitationResponse401Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers401 = &headers
+	case rsp.StatusCode == 404:
+		var headers CreateCardInvitationResponse404Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers404 = &headers
+	case rsp.StatusCode == 422:
+		var headers CreateCardInvitationResponse422Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers422 = &headers
+	case rsp.StatusCode == 429:
+		var headers CreateCardInvitationResponse429Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers429 = &headers
+	case true:
+		var headers CreateCardInvitationResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -42173,7 +45421,7 @@ func ParseGetCardInvitationResponse(rsp *http.Response) (*GetCardInvitationRespo
 		response.JSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest ErrorUnauthorized
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -42187,12 +45435,65 @@ func ParseGetCardInvitationResponse(rsp *http.Response) (*GetCardInvitationRespo
 		response.JSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest Error
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSONDefault = &dest
 
+	}
+
+	switch {
+	case rsp.StatusCode == 200:
+		var headers GetCardInvitationResponse200Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers200 = &headers
+	case rsp.StatusCode == 400:
+		var headers GetCardInvitationResponse400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
+	case rsp.StatusCode == 401:
+		var headers GetCardInvitationResponse401Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers401 = &headers
+	case rsp.StatusCode == 404:
+		var headers GetCardInvitationResponse404Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers404 = &headers
+	case true:
+		var headers GetCardInvitationResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -42227,7 +45528,7 @@ func ParseUpdateCardInvitationResponse(rsp *http.Response) (*UpdateCardInvitatio
 		response.JSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest ErrorUnauthorized
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -42241,19 +45542,82 @@ func ParseUpdateCardInvitationResponse(rsp *http.Response) (*UpdateCardInvitatio
 		response.JSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
-		var dest ErrorUnprocessableEntity
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON422 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest Error
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSONDefault = &dest
 
+	}
+
+	switch {
+	case rsp.StatusCode == 200:
+		var headers UpdateCardInvitationResponse200Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers200 = &headers
+	case rsp.StatusCode == 400:
+		var headers UpdateCardInvitationResponse400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
+	case rsp.StatusCode == 401:
+		var headers UpdateCardInvitationResponse401Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers401 = &headers
+	case rsp.StatusCode == 404:
+		var headers UpdateCardInvitationResponse404Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers404 = &headers
+	case rsp.StatusCode == 422:
+		var headers UpdateCardInvitationResponse422Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers422 = &headers
+	case true:
+		var headers UpdateCardInvitationResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -42284,7 +45648,7 @@ func ParseCancelCardInvitationResponse(rsp *http.Response) (*CancelCardInvitatio
 		response.JSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest ErrorUnauthorized
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -42298,19 +45662,82 @@ func ParseCancelCardInvitationResponse(rsp *http.Response) (*CancelCardInvitatio
 		response.JSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
-		var dest ErrorUnprocessableEntity
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON422 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest Error
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSONDefault = &dest
 
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		var headers CancelCardInvitationResponse204Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers204 = &headers
+	case rsp.StatusCode == 400:
+		var headers CancelCardInvitationResponse400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
+	case rsp.StatusCode == 401:
+		var headers CancelCardInvitationResponse401Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers401 = &headers
+	case rsp.StatusCode == 404:
+		var headers CancelCardInvitationResponse404Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers404 = &headers
+	case rsp.StatusCode == 422:
+		var headers CancelCardInvitationResponse422Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers422 = &headers
+	case true:
+		var headers CancelCardInvitationResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -42338,19 +45765,52 @@ func ParseGetCardsResponse(rsp *http.Response) (*GetCardsResponse, error) {
 		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest Error
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSONDefault = &dest
 
+	}
+
+	switch {
+	case rsp.StatusCode == 200:
+		var headers GetCardsResponse200Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers200 = &headers
+	case rsp.StatusCode == 400:
+		var headers GetCardsResponse400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
+	case true:
+		var headers GetCardsResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -42406,12 +45866,75 @@ func ParseCreateCardResponse(rsp *http.Response) (*CreateCardResponse, error) {
 		response.JSON429 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest Error
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSONDefault = &dest
 
+	}
+
+	switch {
+	case rsp.StatusCode == 200:
+		var headers CreateCardResponse200Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers200 = &headers
+	case rsp.StatusCode == 400:
+		var headers CreateCardResponse400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
+	case rsp.StatusCode == 404:
+		var headers CreateCardResponse404Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers404 = &headers
+	case rsp.StatusCode == 422:
+		var headers CreateCardResponse422Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers422 = &headers
+	case rsp.StatusCode == 429:
+		var headers CreateCardResponse429Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers429 = &headers
+	case true:
+		var headers CreateCardResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -42449,12 +45972,55 @@ func ParseDeleteCardResponse(rsp *http.Response) (*DeleteCardResponse, error) {
 		response.JSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest Error
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSONDefault = &dest
 
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		var headers DeleteCardResponse204Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers204 = &headers
+	case rsp.StatusCode == 400:
+		var headers DeleteCardResponse400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
+	case rsp.StatusCode == 404:
+		var headers DeleteCardResponse404Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers404 = &headers
+	case true:
+		var headers DeleteCardResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -42496,12 +46062,55 @@ func ParseGetCardResponse(rsp *http.Response) (*GetCardResponse, error) {
 		response.JSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest Error
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSONDefault = &dest
 
+	}
+
+	switch {
+	case rsp.StatusCode == 200:
+		var headers GetCardResponse200Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers200 = &headers
+	case rsp.StatusCode == 400:
+		var headers GetCardResponse400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
+	case rsp.StatusCode == 404:
+		var headers GetCardResponse404Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers404 = &headers
+	case true:
+		var headers GetCardResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -42550,12 +46159,65 @@ func ParseUpdateCardResponse(rsp *http.Response) (*UpdateCardResponse, error) {
 		response.JSON422 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest Error
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSONDefault = &dest
 
+	}
+
+	switch {
+	case rsp.StatusCode == 200:
+		var headers UpdateCardResponse200Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers200 = &headers
+	case rsp.StatusCode == 400:
+		var headers UpdateCardResponse400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
+	case rsp.StatusCode == 404:
+		var headers UpdateCardResponse404Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers404 = &headers
+	case rsp.StatusCode == 422:
+		var headers UpdateCardResponse422Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers422 = &headers
+	case true:
+		var headers UpdateCardResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -42604,12 +46266,65 @@ func ParseUpdateCardContactsResponse(rsp *http.Response) (*UpdateCardContactsRes
 		response.JSON422 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest Error
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSONDefault = &dest
 
+	}
+
+	switch {
+	case rsp.StatusCode == 200:
+		var headers UpdateCardContactsResponse200Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers200 = &headers
+	case rsp.StatusCode == 400:
+		var headers UpdateCardContactsResponse400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
+	case rsp.StatusCode == 404:
+		var headers UpdateCardContactsResponse404Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers404 = &headers
+	case rsp.StatusCode == 422:
+		var headers UpdateCardContactsResponse422Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers422 = &headers
+	case true:
+		var headers UpdateCardContactsResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -42654,12 +46369,65 @@ func ParseFreezeCardResponse(rsp *http.Response) (*FreezeCardResponse, error) {
 		response.JSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest Error
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSONDefault = &dest
 
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		var headers FreezeCardResponse204Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers204 = &headers
+	case rsp.StatusCode == 400:
+		var headers FreezeCardResponse400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
+	case rsp.StatusCode == 403:
+		var headers FreezeCardResponse403Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers403 = &headers
+	case rsp.StatusCode == 404:
+		var headers FreezeCardResponse404Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers404 = &headers
+	case true:
+		var headers FreezeCardResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -42704,12 +46472,65 @@ func ParseLockCardResponse(rsp *http.Response) (*LockCardResponse, error) {
 		response.JSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest Error
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSONDefault = &dest
 
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		var headers LockCardResponse204Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers204 = &headers
+	case rsp.StatusCode == 400:
+		var headers LockCardResponse400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
+	case rsp.StatusCode == 403:
+		var headers LockCardResponse403Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers403 = &headers
+	case rsp.StatusCode == 404:
+		var headers LockCardResponse404Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers404 = &headers
+	case true:
+		var headers LockCardResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -42758,12 +46579,65 @@ func ParseUpdateCardReferencesResponse(rsp *http.Response) (*UpdateCardReference
 		response.JSON422 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest Error
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSONDefault = &dest
 
+	}
+
+	switch {
+	case rsp.StatusCode == 200:
+		var headers UpdateCardReferencesResponse200Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers200 = &headers
+	case rsp.StatusCode == 400:
+		var headers UpdateCardReferencesResponse400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
+	case rsp.StatusCode == 404:
+		var headers UpdateCardReferencesResponse404Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers404 = &headers
+	case rsp.StatusCode == 422:
+		var headers UpdateCardReferencesResponse422Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers422 = &headers
+	case true:
+		var headers UpdateCardReferencesResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -42821,12 +46695,65 @@ func ParseGetSensitiveCardDetailsResponse(rsp *http.Response) (*GetSensitiveCard
 		response.JSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest Error
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSONDefault = &dest
 
+	}
+
+	switch {
+	case rsp.StatusCode == 200:
+		var headers GetSensitiveCardDetailsResponse200Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers200 = &headers
+	case rsp.StatusCode == 400:
+		var headers GetSensitiveCardDetailsResponse400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
+	case rsp.StatusCode == 403:
+		var headers GetSensitiveCardDetailsResponse403Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers403 = &headers
+	case rsp.StatusCode == 404:
+		var headers GetSensitiveCardDetailsResponse404Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers404 = &headers
+	case true:
+		var headers GetSensitiveCardDetailsResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -42871,12 +46798,65 @@ func ParseUnfreezeCardResponse(rsp *http.Response) (*UnfreezeCardResponse, error
 		response.JSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest Error
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSONDefault = &dest
 
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		var headers UnfreezeCardResponse204Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers204 = &headers
+	case rsp.StatusCode == 400:
+		var headers UnfreezeCardResponse400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
+	case rsp.StatusCode == 403:
+		var headers UnfreezeCardResponse403Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers403 = &headers
+	case rsp.StatusCode == 404:
+		var headers UnfreezeCardResponse404Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers404 = &headers
+	case true:
+		var headers UnfreezeCardResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -42921,12 +46901,65 @@ func ParseUnlockCardResponse(rsp *http.Response) (*UnlockCardResponse, error) {
 		response.JSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest Error
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSONDefault = &dest
 
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		var headers UnlockCardResponse204Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers204 = &headers
+	case rsp.StatusCode == 400:
+		var headers UnlockCardResponse400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
+	case rsp.StatusCode == 403:
+		var headers UnlockCardResponse403Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers403 = &headers
+	case rsp.StatusCode == 404:
+		var headers UnlockCardResponse404Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers404 = &headers
+	case true:
+		var headers UnlockCardResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -42968,12 +47001,55 @@ func ParseGetCounterpartiesResponse(rsp *http.Response) (*GetCounterpartiesRespo
 		response.JSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest Error
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSONDefault = &dest
 
+	}
+
+	switch {
+	case rsp.StatusCode == 200:
+		var headers GetCounterpartiesResponse200Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers200 = &headers
+	case rsp.StatusCode == 400:
+		var headers GetCounterpartiesResponse400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
+	case rsp.StatusCode == 401:
+		var headers GetCounterpartiesResponse401Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers401 = &headers
+	case true:
+		var headers GetCounterpartiesResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -43001,12 +47077,35 @@ func ParseGetCounterpartyCountriesResponse(rsp *http.Response) (*GetCounterparty
 		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest ErrorWithId
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSONDefault = &dest
 
+	}
+
+	switch {
+	case rsp.StatusCode == 200:
+		var headers GetCounterpartyCountriesResponse200Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers200 = &headers
+	case true:
+		var headers GetCounterpartyCountriesResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -43034,33 +47133,86 @@ func ParseGetCounterpartyRequirementsResponse(rsp *http.Response) (*GetCounterpa
 		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON422 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest ErrorWithId
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSONDefault = &dest
 
+	}
+
+	switch {
+	case rsp.StatusCode == 200:
+		var headers GetCounterpartyRequirementsResponse200Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers200 = &headers
+	case rsp.StatusCode == 400:
+		var headers GetCounterpartyRequirementsResponse400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
+	case rsp.StatusCode == 404:
+		var headers GetCounterpartyRequirementsResponse404Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers404 = &headers
+	case rsp.StatusCode == 422:
+		var headers GetCounterpartyRequirementsResponse422Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers422 = &headers
+	case true:
+		var headers GetCounterpartyRequirementsResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -43084,12 +47236,35 @@ func ParseUpdateCounterpartyPaymentMethodResponse(rsp *http.Response) (*UpdateCo
 		break // No content-type
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest ErrorWithId
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSONDefault = &dest
 
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		var headers UpdateCounterpartyPaymentMethodResponse204Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers204 = &headers
+	case true:
+		var headers UpdateCounterpartyPaymentMethodResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -43138,12 +47313,65 @@ func ParseAddCounterpartyResponse(rsp *http.Response) (*AddCounterpartyResponse,
 		response.JSON422 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest Error
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSONDefault = &dest
 
+	}
+
+	switch {
+	case rsp.StatusCode == 200:
+		var headers AddCounterpartyResponse200Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers200 = &headers
+	case rsp.StatusCode == 400:
+		var headers AddCounterpartyResponse400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
+	case rsp.StatusCode == 404:
+		var headers AddCounterpartyResponse404Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers404 = &headers
+	case rsp.StatusCode == 422:
+		var headers AddCounterpartyResponse422Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers422 = &headers
+	case true:
+		var headers AddCounterpartyResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -43167,12 +47395,35 @@ func ParseDeleteCounterpartyResponse(rsp *http.Response) (*DeleteCounterpartyRes
 		break // No content-type
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest Error
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSONDefault = &dest
 
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		var headers DeleteCounterpartyResponse204Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers204 = &headers
+	case true:
+		var headers DeleteCounterpartyResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -43200,12 +47451,35 @@ func ParseGetCounterpartyResponse(rsp *http.Response) (*GetCounterpartyResponse,
 		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest Error
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSONDefault = &dest
 
+	}
+
+	switch {
+	case rsp.StatusCode == 200:
+		var headers GetCounterpartyResponse200Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers200 = &headers
+	case true:
+		var headers GetCounterpartyResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -43229,10 +47503,12 @@ func ParseGetDepartmentsResponse(rsp *http.Response) (*GetDepartmentsResponse, e
 		var dest struct {
 			Departments []Department `json:"departments"`
 
-			// NextPageToken Token to fetch the next page.
+			// NextPageToken An opaque cursor for the next page.
+			// Omitted when no further pages exist.
+			// Keep paginating as long as the response contains `next_page_token`, even when a page is empty.
 			//
-			// Omitted when there are no more results.
-			NextPageToken *string `json:"next_page_token,omitempty"`
+			// Example: MjAyNi0wMS0wMVQwOToxMzoxNS40MDZaN2RhNTFjZGY0LTZiYjctNDRkNi04OWU1LTc2OWEzZGYxZDc5ZA
+			NextPageToken *NextPageToken `json:"next_page_token,omitempty"`
 		}
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
@@ -43240,7 +47516,7 @@ func ParseGetDepartmentsResponse(rsp *http.Response) (*GetDepartmentsResponse, e
 		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -43261,7 +47537,7 @@ func ParseGetDepartmentsResponse(rsp *http.Response) (*GetDepartmentsResponse, e
 		response.JSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest ErrorWithId
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -43270,6 +47546,26 @@ func ParseGetDepartmentsResponse(rsp *http.Response) (*GetDepartmentsResponse, e
 	}
 
 	switch {
+	case rsp.StatusCode == 200:
+		var headers GetDepartmentsResponse200Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers200 = &headers
+	case rsp.StatusCode == 400:
+		var headers GetDepartmentsResponse400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
 	case rsp.StatusCode == 401:
 		var headers GetDepartmentsResponse401Headers
 		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
@@ -43290,6 +47586,16 @@ func ParseGetDepartmentsResponse(rsp *http.Response) (*GetDepartmentsResponse, e
 			headers.RequestId = &value
 		}
 		response.Headers403 = &headers
+	case true:
+		var headers GetDepartmentsResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -43320,7 +47626,7 @@ func ParseCreateDepartmentResponse(rsp *http.Response) (*CreateDepartmentRespons
 		response.JSON201 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -43341,14 +47647,14 @@ func ParseCreateDepartmentResponse(rsp *http.Response) (*CreateDepartmentRespons
 		response.JSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON409 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest ErrorWithId
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -43357,6 +47663,26 @@ func ParseCreateDepartmentResponse(rsp *http.Response) (*CreateDepartmentRespons
 	}
 
 	switch {
+	case rsp.StatusCode == 201:
+		var headers CreateDepartmentResponse201Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers201 = &headers
+	case rsp.StatusCode == 400:
+		var headers CreateDepartmentResponse400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
 	case rsp.StatusCode == 401:
 		var headers CreateDepartmentResponse401Headers
 		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
@@ -43377,6 +47703,26 @@ func ParseCreateDepartmentResponse(rsp *http.Response) (*CreateDepartmentRespons
 			headers.RequestId = &value
 		}
 		response.Headers403 = &headers
+	case rsp.StatusCode == 409:
+		var headers CreateDepartmentResponse409Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers409 = &headers
+	case true:
+		var headers CreateDepartmentResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -43414,14 +47760,14 @@ func ParseDeleteDepartmentResponse(rsp *http.Response) (*DeleteDepartmentRespons
 		response.JSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest ErrorWithId
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -43430,6 +47776,16 @@ func ParseDeleteDepartmentResponse(rsp *http.Response) (*DeleteDepartmentRespons
 	}
 
 	switch {
+	case rsp.StatusCode == 204:
+		var headers DeleteDepartmentResponse204Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers204 = &headers
 	case rsp.StatusCode == 401:
 		var headers DeleteDepartmentResponse401Headers
 		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
@@ -43450,6 +47806,26 @@ func ParseDeleteDepartmentResponse(rsp *http.Response) (*DeleteDepartmentRespons
 			headers.RequestId = &value
 		}
 		response.Headers403 = &headers
+	case rsp.StatusCode == 404:
+		var headers DeleteDepartmentResponse404Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers404 = &headers
+	case true:
+		var headers DeleteDepartmentResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -43491,14 +47867,14 @@ func ParseGetDepartmentResponse(rsp *http.Response) (*GetDepartmentResponse, err
 		response.JSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest ErrorWithId
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -43507,6 +47883,16 @@ func ParseGetDepartmentResponse(rsp *http.Response) (*GetDepartmentResponse, err
 	}
 
 	switch {
+	case rsp.StatusCode == 200:
+		var headers GetDepartmentResponse200Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers200 = &headers
 	case rsp.StatusCode == 401:
 		var headers GetDepartmentResponse401Headers
 		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
@@ -43527,6 +47913,26 @@ func ParseGetDepartmentResponse(rsp *http.Response) (*GetDepartmentResponse, err
 			headers.RequestId = &value
 		}
 		response.Headers403 = &headers
+	case rsp.StatusCode == 404:
+		var headers GetDepartmentResponse404Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers404 = &headers
+	case true:
+		var headers GetDepartmentResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -43550,7 +47956,7 @@ func ParseUpdateDepartmentResponse(rsp *http.Response) (*UpdateDepartmentRespons
 		break // No content-type
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -43571,21 +47977,21 @@ func ParseUpdateDepartmentResponse(rsp *http.Response) (*UpdateDepartmentRespons
 		response.JSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON409 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest ErrorWithId
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -43594,6 +48000,26 @@ func ParseUpdateDepartmentResponse(rsp *http.Response) (*UpdateDepartmentRespons
 	}
 
 	switch {
+	case rsp.StatusCode == 204:
+		var headers UpdateDepartmentResponse204Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers204 = &headers
+	case rsp.StatusCode == 400:
+		var headers UpdateDepartmentResponse400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
 	case rsp.StatusCode == 401:
 		var headers UpdateDepartmentResponse401Headers
 		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
@@ -43614,6 +48040,36 @@ func ParseUpdateDepartmentResponse(rsp *http.Response) (*UpdateDepartmentRespons
 			headers.RequestId = &value
 		}
 		response.Headers403 = &headers
+	case rsp.StatusCode == 404:
+		var headers UpdateDepartmentResponse404Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers404 = &headers
+	case rsp.StatusCode == 409:
+		var headers UpdateDepartmentResponse409Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers409 = &headers
+	case true:
+		var headers UpdateDepartmentResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -43648,12 +48104,45 @@ func ParseExchangeMoneyResponse(rsp *http.Response) (*ExchangeMoneyResponse, err
 		response.JSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest Error
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSONDefault = &dest
 
+	}
+
+	switch {
+	case rsp.StatusCode == 200:
+		var headers ExchangeMoneyResponse200Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers200 = &headers
+	case rsp.StatusCode == 400:
+		var headers ExchangeMoneyResponse400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
+	case true:
+		var headers ExchangeMoneyResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -43681,12 +48170,35 @@ func ParseGetExchangeReasonsResponse(rsp *http.Response) (*GetExchangeReasonsRes
 		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest Error
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSONDefault = &dest
 
+	}
+
+	switch {
+	case rsp.StatusCode == 200:
+		var headers GetExchangeReasonsResponse200Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers200 = &headers
+	case true:
+		var headers GetExchangeReasonsResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -43735,12 +48247,65 @@ func ParseGetExpensesResponse(rsp *http.Response) (*GetExpensesResponse, error) 
 		response.JSON422 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest Error
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSONDefault = &dest
 
+	}
+
+	switch {
+	case rsp.StatusCode == 200:
+		var headers GetExpensesResponse200Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers200 = &headers
+	case rsp.StatusCode == 400:
+		var headers GetExpensesResponse400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
+	case rsp.StatusCode == 403:
+		var headers GetExpensesResponse403Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers403 = &headers
+	case rsp.StatusCode == 422:
+		var headers GetExpensesResponse422Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers422 = &headers
+	case true:
+		var headers GetExpensesResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -43796,12 +48361,75 @@ func ParseGetExpenseResponse(rsp *http.Response) (*GetExpenseResponse, error) {
 		response.JSON422 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest Error
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSONDefault = &dest
 
+	}
+
+	switch {
+	case rsp.StatusCode == 200:
+		var headers GetExpenseResponse200Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers200 = &headers
+	case rsp.StatusCode == 400:
+		var headers GetExpenseResponse400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
+	case rsp.StatusCode == 403:
+		var headers GetExpenseResponse403Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers403 = &headers
+	case rsp.StatusCode == 404:
+		var headers GetExpenseResponse404Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers404 = &headers
+	case rsp.StatusCode == 422:
+		var headers GetExpenseResponse422Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers422 = &headers
+	case true:
+		var headers GetExpenseResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -43850,12 +48478,75 @@ func ParseGetExpenseReceiptResponse(rsp *http.Response) (*GetExpenseReceiptRespo
 		response.JSON422 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest Error
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSONDefault = &dest
 
+	}
+
+	switch {
+	case rsp.StatusCode == 200:
+		var headers GetExpenseReceiptResponse200Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers200 = &headers
+	case rsp.StatusCode == 400:
+		var headers GetExpenseReceiptResponse400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
+	case rsp.StatusCode == 403:
+		var headers GetExpenseReceiptResponse403Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers403 = &headers
+	case rsp.StatusCode == 404:
+		var headers GetExpenseReceiptResponse404Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers404 = &headers
+	case rsp.StatusCode == 422:
+		var headers GetExpenseReceiptResponse422Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers422 = &headers
+	case true:
+		var headers GetExpenseReceiptResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -43880,17 +48571,12 @@ func ParseGetLabelGroupsResponse(rsp *http.Response) (*GetLabelGroupsResponse, e
 			// LabelGroups List of label groups.
 			LabelGroups []LabelGroupResponse `json:"label_groups"`
 
-			// NextPageToken Cursor for the next page.
-			// Used for pagination when the total number of results exceeds the maximum number per page.
-			//
-			// To get the next page of results, make a new request and set `page_token` to the `next_page_token` value returned in the previous response.
-			// Omit this parameter to fetch the first page.
-			// :::note
-			// If there are no more results to fetch, `next_page_token` is not returned in the response.
-			// :::
+			// NextPageToken An opaque cursor for the next page.
+			// Omitted when no further pages exist.
+			// Keep paginating as long as the response contains `next_page_token`, even when a page is empty.
 			//
 			// Example: MjAyNi0wMS0wMVQwOToxMzoxNS40MDZaN2RhNTFjZGY0LTZiYjctNDRkNi04OWU1LTc2OWEzZGYxZDc5ZA
-			NextPageToken *PageToken `json:"next_page_token,omitempty"`
+			NextPageToken *NextPageToken `json:"next_page_token,omitempty"`
 		}
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
@@ -43898,7 +48584,7 @@ func ParseGetLabelGroupsResponse(rsp *http.Response) (*GetLabelGroupsResponse, e
 		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -43940,7 +48626,7 @@ func ParseGetLabelGroupsResponse(rsp *http.Response) (*GetLabelGroupsResponse, e
 		response.JSON503 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest ErrorWithId
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -43949,6 +48635,26 @@ func ParseGetLabelGroupsResponse(rsp *http.Response) (*GetLabelGroupsResponse, e
 	}
 
 	switch {
+	case rsp.StatusCode == 200:
+		var headers GetLabelGroupsResponse200Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers200 = &headers
+	case rsp.StatusCode == 400:
+		var headers GetLabelGroupsResponse400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
 	case rsp.StatusCode == 401:
 		var headers GetLabelGroupsResponse401Headers
 		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
@@ -44006,6 +48712,16 @@ func ParseGetLabelGroupsResponse(rsp *http.Response) (*GetLabelGroupsResponse, e
 			headers.RequestId = &value
 		}
 		response.Headers503 = &headers
+	case true:
+		var headers GetLabelGroupsResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -44033,7 +48749,7 @@ func ParseCreateLabelGroupResponse(rsp *http.Response) (*CreateLabelGroupRespons
 		response.JSON201 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -44054,14 +48770,14 @@ func ParseCreateLabelGroupResponse(rsp *http.Response) (*CreateLabelGroupRespons
 		response.JSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON409 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -44089,7 +48805,7 @@ func ParseCreateLabelGroupResponse(rsp *http.Response) (*CreateLabelGroupRespons
 		response.JSON503 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest ErrorWithId
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -44098,6 +48814,26 @@ func ParseCreateLabelGroupResponse(rsp *http.Response) (*CreateLabelGroupRespons
 	}
 
 	switch {
+	case rsp.StatusCode == 201:
+		var headers CreateLabelGroupResponse201Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers201 = &headers
+	case rsp.StatusCode == 400:
+		var headers CreateLabelGroupResponse400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
 	case rsp.StatusCode == 401:
 		var headers CreateLabelGroupResponse401Headers
 		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
@@ -44118,6 +48854,26 @@ func ParseCreateLabelGroupResponse(rsp *http.Response) (*CreateLabelGroupRespons
 			headers.RequestId = &value
 		}
 		response.Headers403 = &headers
+	case rsp.StatusCode == 409:
+		var headers CreateLabelGroupResponse409Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers409 = &headers
+	case rsp.StatusCode == 422:
+		var headers CreateLabelGroupResponse422Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers422 = &headers
 	case rsp.StatusCode == 429:
 		var headers CreateLabelGroupResponse429Headers
 		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
@@ -44155,6 +48911,16 @@ func ParseCreateLabelGroupResponse(rsp *http.Response) (*CreateLabelGroupRespons
 			headers.RequestId = &value
 		}
 		response.Headers503 = &headers
+	case true:
+		var headers CreateLabelGroupResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -44178,7 +48944,7 @@ func ParseDeleteLabelGroupResponse(rsp *http.Response) (*DeleteLabelGroupRespons
 		break // No content-type
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -44199,14 +48965,14 @@ func ParseDeleteLabelGroupResponse(rsp *http.Response) (*DeleteLabelGroupRespons
 		response.JSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -44234,7 +49000,7 @@ func ParseDeleteLabelGroupResponse(rsp *http.Response) (*DeleteLabelGroupRespons
 		response.JSON503 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest ErrorWithId
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -44243,6 +49009,26 @@ func ParseDeleteLabelGroupResponse(rsp *http.Response) (*DeleteLabelGroupRespons
 	}
 
 	switch {
+	case rsp.StatusCode == 204:
+		var headers DeleteLabelGroupResponse204Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers204 = &headers
+	case rsp.StatusCode == 400:
+		var headers DeleteLabelGroupResponse400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
 	case rsp.StatusCode == 401:
 		var headers DeleteLabelGroupResponse401Headers
 		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
@@ -44263,6 +49049,26 @@ func ParseDeleteLabelGroupResponse(rsp *http.Response) (*DeleteLabelGroupRespons
 			headers.RequestId = &value
 		}
 		response.Headers403 = &headers
+	case rsp.StatusCode == 404:
+		var headers DeleteLabelGroupResponse404Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers404 = &headers
+	case rsp.StatusCode == 422:
+		var headers DeleteLabelGroupResponse422Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers422 = &headers
 	case rsp.StatusCode == 429:
 		var headers DeleteLabelGroupResponse429Headers
 		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
@@ -44300,6 +49106,16 @@ func ParseDeleteLabelGroupResponse(rsp *http.Response) (*DeleteLabelGroupRespons
 			headers.RequestId = &value
 		}
 		response.Headers503 = &headers
+	case true:
+		var headers DeleteLabelGroupResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -44327,7 +49143,7 @@ func ParseGetLabelGroupResponse(rsp *http.Response) (*GetLabelGroupResponse, err
 		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -44348,7 +49164,7 @@ func ParseGetLabelGroupResponse(rsp *http.Response) (*GetLabelGroupResponse, err
 		response.JSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -44376,7 +49192,7 @@ func ParseGetLabelGroupResponse(rsp *http.Response) (*GetLabelGroupResponse, err
 		response.JSON503 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest ErrorWithId
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -44385,6 +49201,26 @@ func ParseGetLabelGroupResponse(rsp *http.Response) (*GetLabelGroupResponse, err
 	}
 
 	switch {
+	case rsp.StatusCode == 200:
+		var headers GetLabelGroupResponse200Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers200 = &headers
+	case rsp.StatusCode == 400:
+		var headers GetLabelGroupResponse400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
 	case rsp.StatusCode == 401:
 		var headers GetLabelGroupResponse401Headers
 		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
@@ -44405,6 +49241,16 @@ func ParseGetLabelGroupResponse(rsp *http.Response) (*GetLabelGroupResponse, err
 			headers.RequestId = &value
 		}
 		response.Headers403 = &headers
+	case rsp.StatusCode == 404:
+		var headers GetLabelGroupResponse404Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers404 = &headers
 	case rsp.StatusCode == 429:
 		var headers GetLabelGroupResponse429Headers
 		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
@@ -44442,6 +49288,16 @@ func ParseGetLabelGroupResponse(rsp *http.Response) (*GetLabelGroupResponse, err
 			headers.RequestId = &value
 		}
 		response.Headers503 = &headers
+	case true:
+		var headers GetLabelGroupResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -44465,7 +49321,7 @@ func ParseUpdateLabelGroupResponse(rsp *http.Response) (*UpdateLabelGroupRespons
 		break // No content-type
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -44486,21 +49342,21 @@ func ParseUpdateLabelGroupResponse(rsp *http.Response) (*UpdateLabelGroupRespons
 		response.JSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON409 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -44528,7 +49384,7 @@ func ParseUpdateLabelGroupResponse(rsp *http.Response) (*UpdateLabelGroupRespons
 		response.JSON503 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest ErrorWithId
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -44537,6 +49393,26 @@ func ParseUpdateLabelGroupResponse(rsp *http.Response) (*UpdateLabelGroupRespons
 	}
 
 	switch {
+	case rsp.StatusCode == 204:
+		var headers UpdateLabelGroupResponse204Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers204 = &headers
+	case rsp.StatusCode == 400:
+		var headers UpdateLabelGroupResponse400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
 	case rsp.StatusCode == 401:
 		var headers UpdateLabelGroupResponse401Headers
 		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
@@ -44557,6 +49433,36 @@ func ParseUpdateLabelGroupResponse(rsp *http.Response) (*UpdateLabelGroupRespons
 			headers.RequestId = &value
 		}
 		response.Headers403 = &headers
+	case rsp.StatusCode == 404:
+		var headers UpdateLabelGroupResponse404Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers404 = &headers
+	case rsp.StatusCode == 409:
+		var headers UpdateLabelGroupResponse409Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers409 = &headers
+	case rsp.StatusCode == 422:
+		var headers UpdateLabelGroupResponse422Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers422 = &headers
 	case rsp.StatusCode == 429:
 		var headers UpdateLabelGroupResponse429Headers
 		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
@@ -44594,6 +49500,16 @@ func ParseUpdateLabelGroupResponse(rsp *http.Response) (*UpdateLabelGroupRespons
 			headers.RequestId = &value
 		}
 		response.Headers503 = &headers
+	case true:
+		var headers UpdateLabelGroupResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -44618,17 +49534,12 @@ func ParseGetLabelsResponse(rsp *http.Response) (*GetLabelsResponse, error) {
 			// Labels List of labels in the specified group
 			Labels []LabelResponse `json:"labels"`
 
-			// NextPageToken Cursor for the next page.
-			// Used for pagination when the total number of results exceeds the maximum number per page.
-			//
-			// To get the next page of results, make a new request and set `page_token` to the `next_page_token` value returned in the previous response.
-			// Omit this parameter to fetch the first page.
-			// :::note
-			// If there are no more results to fetch, `next_page_token` is not returned in the response.
-			// :::
+			// NextPageToken An opaque cursor for the next page.
+			// Omitted when no further pages exist.
+			// Keep paginating as long as the response contains `next_page_token`, even when a page is empty.
 			//
 			// Example: MjAyNi0wMS0wMVQwOToxMzoxNS40MDZaN2RhNTFjZGY0LTZiYjctNDRkNi04OWU1LTc2OWEzZGYxZDc5ZA
-			NextPageToken *PageToken `json:"next_page_token,omitempty"`
+			NextPageToken *NextPageToken `json:"next_page_token,omitempty"`
 		}
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
@@ -44636,7 +49547,7 @@ func ParseGetLabelsResponse(rsp *http.Response) (*GetLabelsResponse, error) {
 		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -44678,7 +49589,7 @@ func ParseGetLabelsResponse(rsp *http.Response) (*GetLabelsResponse, error) {
 		response.JSON503 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest ErrorWithId
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -44687,6 +49598,26 @@ func ParseGetLabelsResponse(rsp *http.Response) (*GetLabelsResponse, error) {
 	}
 
 	switch {
+	case rsp.StatusCode == 200:
+		var headers GetLabelsResponse200Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers200 = &headers
+	case rsp.StatusCode == 400:
+		var headers GetLabelsResponse400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
 	case rsp.StatusCode == 401:
 		var headers GetLabelsResponse401Headers
 		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
@@ -44744,6 +49675,16 @@ func ParseGetLabelsResponse(rsp *http.Response) (*GetLabelsResponse, error) {
 			headers.RequestId = &value
 		}
 		response.Headers503 = &headers
+	case true:
+		var headers GetLabelsResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -44771,7 +49712,7 @@ func ParseCreateLabelResponse(rsp *http.Response) (*CreateLabelResponse, error) 
 		response.JSON201 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -44792,14 +49733,14 @@ func ParseCreateLabelResponse(rsp *http.Response) (*CreateLabelResponse, error) 
 		response.JSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON409 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -44827,7 +49768,7 @@ func ParseCreateLabelResponse(rsp *http.Response) (*CreateLabelResponse, error) 
 		response.JSON503 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest ErrorWithId
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -44836,6 +49777,26 @@ func ParseCreateLabelResponse(rsp *http.Response) (*CreateLabelResponse, error) 
 	}
 
 	switch {
+	case rsp.StatusCode == 201:
+		var headers CreateLabelResponse201Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers201 = &headers
+	case rsp.StatusCode == 400:
+		var headers CreateLabelResponse400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
 	case rsp.StatusCode == 401:
 		var headers CreateLabelResponse401Headers
 		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
@@ -44856,6 +49817,26 @@ func ParseCreateLabelResponse(rsp *http.Response) (*CreateLabelResponse, error) 
 			headers.RequestId = &value
 		}
 		response.Headers403 = &headers
+	case rsp.StatusCode == 409:
+		var headers CreateLabelResponse409Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers409 = &headers
+	case rsp.StatusCode == 422:
+		var headers CreateLabelResponse422Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers422 = &headers
 	case rsp.StatusCode == 429:
 		var headers CreateLabelResponse429Headers
 		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
@@ -44893,6 +49874,16 @@ func ParseCreateLabelResponse(rsp *http.Response) (*CreateLabelResponse, error) 
 			headers.RequestId = &value
 		}
 		response.Headers503 = &headers
+	case true:
+		var headers CreateLabelResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -44916,7 +49907,7 @@ func ParseDeleteLabelResponse(rsp *http.Response) (*DeleteLabelResponse, error) 
 		break // No content-type
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -44937,14 +49928,14 @@ func ParseDeleteLabelResponse(rsp *http.Response) (*DeleteLabelResponse, error) 
 		response.JSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -44972,7 +49963,7 @@ func ParseDeleteLabelResponse(rsp *http.Response) (*DeleteLabelResponse, error) 
 		response.JSON503 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest ErrorWithId
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -44981,6 +49972,26 @@ func ParseDeleteLabelResponse(rsp *http.Response) (*DeleteLabelResponse, error) 
 	}
 
 	switch {
+	case rsp.StatusCode == 204:
+		var headers DeleteLabelResponse204Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers204 = &headers
+	case rsp.StatusCode == 400:
+		var headers DeleteLabelResponse400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
 	case rsp.StatusCode == 401:
 		var headers DeleteLabelResponse401Headers
 		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
@@ -45001,6 +50012,26 @@ func ParseDeleteLabelResponse(rsp *http.Response) (*DeleteLabelResponse, error) 
 			headers.RequestId = &value
 		}
 		response.Headers403 = &headers
+	case rsp.StatusCode == 404:
+		var headers DeleteLabelResponse404Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers404 = &headers
+	case rsp.StatusCode == 422:
+		var headers DeleteLabelResponse422Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers422 = &headers
 	case rsp.StatusCode == 429:
 		var headers DeleteLabelResponse429Headers
 		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
@@ -45038,6 +50069,16 @@ func ParseDeleteLabelResponse(rsp *http.Response) (*DeleteLabelResponse, error) 
 			headers.RequestId = &value
 		}
 		response.Headers503 = &headers
+	case true:
+		var headers DeleteLabelResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -45061,7 +50102,7 @@ func ParseUpdateLabelResponse(rsp *http.Response) (*UpdateLabelResponse, error) 
 		break // No content-type
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -45082,21 +50123,21 @@ func ParseUpdateLabelResponse(rsp *http.Response) (*UpdateLabelResponse, error) 
 		response.JSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON409 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -45124,7 +50165,7 @@ func ParseUpdateLabelResponse(rsp *http.Response) (*UpdateLabelResponse, error) 
 		response.JSON503 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest ErrorWithId
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -45133,6 +50174,26 @@ func ParseUpdateLabelResponse(rsp *http.Response) (*UpdateLabelResponse, error) 
 	}
 
 	switch {
+	case rsp.StatusCode == 204:
+		var headers UpdateLabelResponse204Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers204 = &headers
+	case rsp.StatusCode == 400:
+		var headers UpdateLabelResponse400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
 	case rsp.StatusCode == 401:
 		var headers UpdateLabelResponse401Headers
 		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
@@ -45153,6 +50214,36 @@ func ParseUpdateLabelResponse(rsp *http.Response) (*UpdateLabelResponse, error) 
 			headers.RequestId = &value
 		}
 		response.Headers403 = &headers
+	case rsp.StatusCode == 404:
+		var headers UpdateLabelResponse404Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers404 = &headers
+	case rsp.StatusCode == 409:
+		var headers UpdateLabelResponse409Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers409 = &headers
+	case rsp.StatusCode == 422:
+		var headers UpdateLabelResponse422Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers422 = &headers
 	case rsp.StatusCode == 429:
 		var headers UpdateLabelResponse429Headers
 		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
@@ -45190,6 +50281,16 @@ func ParseUpdateLabelResponse(rsp *http.Response) (*UpdateLabelResponse, error) 
 			headers.RequestId = &value
 		}
 		response.Headers503 = &headers
+	case true:
+		var headers UpdateLabelResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -45224,12 +50325,45 @@ func ParseCreatePaymentResponse(rsp *http.Response) (*CreatePaymentResponse, err
 		response.JSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest Error
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSONDefault = &dest
 
+	}
+
+	switch {
+	case rsp.StatusCode == 200:
+		var headers CreatePaymentResponse200Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers200 = &headers
+	case rsp.StatusCode == 400:
+		var headers CreatePaymentResponse400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
+	case true:
+		var headers CreatePaymentResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -45271,12 +50405,55 @@ func ParseGetPaymentRequirementsResponse(rsp *http.Response) (*GetPaymentRequire
 		response.JSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest Error
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSONDefault = &dest
 
+	}
+
+	switch {
+	case rsp.StatusCode == 200:
+		var headers GetPaymentRequirementsResponse200Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers200 = &headers
+	case rsp.StatusCode == 400:
+		var headers GetPaymentRequirementsResponse400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
+	case rsp.StatusCode == 404:
+		var headers GetPaymentRequirementsResponse404Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers404 = &headers
+	case true:
+		var headers GetPaymentRequirementsResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -45304,19 +50481,52 @@ func ParseGetIndicativeQuoteResponse(rsp *http.Response) (*GetIndicativeQuoteRes
 		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest ErrorWithId
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSONDefault = &dest
 
+	}
+
+	switch {
+	case rsp.StatusCode == 200:
+		var headers GetIndicativeQuoteResponse200Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers200 = &headers
+	case rsp.StatusCode == 400:
+		var headers GetIndicativeQuoteResponse400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
+	case true:
+		var headers GetIndicativeQuoteResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -45344,12 +50554,35 @@ func ParseGetPaymentDraftsResponse(rsp *http.Response) (*GetPaymentDraftsRespons
 		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest ErrorWithId
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSONDefault = &dest
 
+	}
+
+	switch {
+	case rsp.StatusCode == 200:
+		var headers GetPaymentDraftsResponse200Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers200 = &headers
+	case true:
+		var headers GetPaymentDraftsResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -45380,19 +50613,62 @@ func ParseCreatePaymentDraftResponse2(rsp *http.Response) (*CreatePaymentDraftRe
 		break // No content-type
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest ErrorWithId
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSONDefault = &dest
 
+	}
+
+	switch {
+	case rsp.StatusCode == 201:
+		var headers CreatePaymentDraftResponse2201Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers201 = &headers
+	case rsp.StatusCode == 204:
+		var headers CreatePaymentDraftResponse2204Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers204 = &headers
+	case rsp.StatusCode == 400:
+		var headers CreatePaymentDraftResponse2400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
+	case true:
+		var headers CreatePaymentDraftResponse2DefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -45416,12 +50692,35 @@ func ParseDeletePaymentDraftResponse(rsp *http.Response) (*DeletePaymentDraftRes
 		break // No content-type
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest ErrorWithId
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSONDefault = &dest
 
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		var headers DeletePaymentDraftResponse204Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers204 = &headers
+	case true:
+		var headers DeletePaymentDraftResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -45449,12 +50748,35 @@ func ParseGetPaymentDraftResponse(rsp *http.Response) (*GetPaymentDraftResponse,
 		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest ErrorWithId
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSONDefault = &dest
 
+	}
+
+	switch {
+	case rsp.StatusCode == 200:
+		var headers GetPaymentDraftResponse200Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers200 = &headers
+	case true:
+		var headers GetPaymentDraftResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -45478,33 +50800,86 @@ func ParseUpdatePaymentDraftResponse(rsp *http.Response) (*UpdatePaymentDraftRes
 		break // No content-type
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON422 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest ErrorWithId
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSONDefault = &dest
 
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		var headers UpdatePaymentDraftResponse204Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers204 = &headers
+	case rsp.StatusCode == 400:
+		var headers UpdatePaymentDraftResponse400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
+	case rsp.StatusCode == 404:
+		var headers UpdatePaymentDraftResponse404Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers404 = &headers
+	case rsp.StatusCode == 422:
+		var headers UpdatePaymentDraftResponse422Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers422 = &headers
+	case true:
+		var headers UpdatePaymentDraftResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -45532,33 +50907,86 @@ func ParseAddPaymentDraftPaymentResponse(rsp *http.Response) (*AddPaymentDraftPa
 		response.JSON201 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON422 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest ErrorWithId
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSONDefault = &dest
 
+	}
+
+	switch {
+	case rsp.StatusCode == 201:
+		var headers AddPaymentDraftPaymentResponse201Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers201 = &headers
+	case rsp.StatusCode == 400:
+		var headers AddPaymentDraftPaymentResponse400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
+	case rsp.StatusCode == 404:
+		var headers AddPaymentDraftPaymentResponse404Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers404 = &headers
+	case rsp.StatusCode == 422:
+		var headers AddPaymentDraftPaymentResponse422Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers422 = &headers
+	case true:
+		var headers AddPaymentDraftPaymentResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -45582,26 +51010,69 @@ func ParseDeletePaymentDraftPaymentResponse(rsp *http.Response) (*DeletePaymentD
 		break // No content-type
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON422 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest ErrorWithId
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSONDefault = &dest
 
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		var headers DeletePaymentDraftPaymentResponse204Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers204 = &headers
+	case rsp.StatusCode == 404:
+		var headers DeletePaymentDraftPaymentResponse404Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers404 = &headers
+	case rsp.StatusCode == 422:
+		var headers DeletePaymentDraftPaymentResponse422Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers422 = &headers
+	case true:
+		var headers DeletePaymentDraftPaymentResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -45625,33 +51096,86 @@ func ParseUpdatePaymentDraftPaymentResponse(rsp *http.Response) (*UpdatePaymentD
 		break // No content-type
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON422 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest ErrorWithId
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSONDefault = &dest
 
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		var headers UpdatePaymentDraftPaymentResponse204Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers204 = &headers
+	case rsp.StatusCode == 400:
+		var headers UpdatePaymentDraftPaymentResponse400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
+	case rsp.StatusCode == 404:
+		var headers UpdatePaymentDraftPaymentResponse404Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers404 = &headers
+	case rsp.StatusCode == 422:
+		var headers UpdatePaymentDraftPaymentResponse422Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers422 = &headers
+	case true:
+		var headers UpdatePaymentDraftPaymentResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -45686,12 +51210,45 @@ func ParseGetPayoutLinksResponse(rsp *http.Response) (*GetPayoutLinksResponse, e
 		response.JSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest Error
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSONDefault = &dest
 
+	}
+
+	switch {
+	case rsp.StatusCode == 200:
+		var headers GetPayoutLinksResponse200Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers200 = &headers
+	case rsp.StatusCode == 403:
+		var headers GetPayoutLinksResponse403Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers403 = &headers
+	case true:
+		var headers GetPayoutLinksResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -45733,12 +51290,55 @@ func ParseCreatePayoutLinkResponse(rsp *http.Response) (*CreatePayoutLinkRespons
 		response.JSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest Error
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSONDefault = &dest
 
+	}
+
+	switch {
+	case rsp.StatusCode == 201:
+		var headers CreatePayoutLinkResponse201Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers201 = &headers
+	case rsp.StatusCode == 400:
+		var headers CreatePayoutLinkResponse400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
+	case rsp.StatusCode == 403:
+		var headers CreatePayoutLinkResponse403Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers403 = &headers
+	case true:
+		var headers CreatePayoutLinkResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -45780,12 +51380,55 @@ func ParseGetPayoutLinkResponse(rsp *http.Response) (*GetPayoutLinkResponse, err
 		response.JSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest Error
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSONDefault = &dest
 
+	}
+
+	switch {
+	case rsp.StatusCode == 200:
+		var headers GetPayoutLinkResponse200Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers200 = &headers
+	case rsp.StatusCode == 403:
+		var headers GetPayoutLinkResponse403Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers403 = &headers
+	case rsp.StatusCode == 404:
+		var headers GetPayoutLinkResponse404Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers404 = &headers
+	case true:
+		var headers GetPayoutLinkResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -45816,12 +51459,45 @@ func ParseCancelPayoutLinkResponse(rsp *http.Response) (*CancelPayoutLinkRespons
 		response.JSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest Error
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSONDefault = &dest
 
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		var headers CancelPayoutLinkResponse204Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers204 = &headers
+	case rsp.StatusCode == 403:
+		var headers CancelPayoutLinkResponse403Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers403 = &headers
+	case true:
+		var headers CancelPayoutLinkResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -45856,12 +51532,45 @@ func ParseGetRateResponse(rsp *http.Response) (*GetRateResponse, error) {
 		response.JSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest Error
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSONDefault = &dest
 
+	}
+
+	switch {
+	case rsp.StatusCode == 200:
+		var headers GetRateResponse200Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers200 = &headers
+	case rsp.StatusCode == 404:
+		var headers GetRateResponse404Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers404 = &headers
+	case true:
+		var headers GetRateResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -45889,7 +51598,7 @@ func ParseGetRolesResponse(rsp *http.Response) (*GetRolesResponse, error) {
 		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -45910,7 +51619,7 @@ func ParseGetRolesResponse(rsp *http.Response) (*GetRolesResponse, error) {
 		response.JSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest ErrorWithId
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -45919,6 +51628,26 @@ func ParseGetRolesResponse(rsp *http.Response) (*GetRolesResponse, error) {
 	}
 
 	switch {
+	case rsp.StatusCode == 200:
+		var headers GetRolesResponse200Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers200 = &headers
+	case rsp.StatusCode == 400:
+		var headers GetRolesResponse400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
 	case rsp.StatusCode == 401:
 		var headers GetRolesResponse401Headers
 		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
@@ -45939,6 +51668,16 @@ func ParseGetRolesResponse(rsp *http.Response) (*GetRolesResponse, error) {
 			headers.RequestId = &value
 		}
 		response.Headers403 = &headers
+	case true:
+		var headers GetRolesResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -45978,12 +51717,35 @@ func ParseSimulateTopUpResponse(rsp *http.Response) (*SimulateTopUpResponse, err
 		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest Error
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSONDefault = &dest
 
+	}
+
+	switch {
+	case rsp.StatusCode == 200:
+		var headers SimulateTopUpResponse200Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers200 = &headers
+	case true:
+		var headers SimulateTopUpResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -46027,12 +51789,35 @@ func ParseSimulateTransferStateUpdateResponse(rsp *http.Response) (*SimulateTran
 		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest Error
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSONDefault = &dest
 
+	}
+
+	switch {
+	case rsp.StatusCode == 200:
+		var headers SimulateTransferStateUpdateResponse200Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers200 = &headers
+	case true:
+		var headers SimulateTransferStateUpdateResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -46054,17 +51839,12 @@ func ParseGetTaxRatesResponse(rsp *http.Response) (*GetTaxRatesResponse, error) 
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest struct {
-			// NextPageToken Cursor for the next page.
-			// Used for pagination when the total number of results exceeds the maximum number per page.
-			//
-			// To get the next page of results, make a new request and set `page_token` to the `next_page_token` value returned in the previous response.
-			// Omit this parameter to fetch the first page.
-			// :::note
-			// If there are no more results to fetch, `next_page_token` is not returned in the response.
-			// :::
+			// NextPageToken An opaque cursor for the next page.
+			// Omitted when no further pages exist.
+			// Keep paginating as long as the response contains `next_page_token`, even when a page is empty.
 			//
 			// Example: MjAyNi0wMS0wMVQwOToxMzoxNS40MDZaN2RhNTFjZGY0LTZiYjctNDRkNi04OWU1LTc2OWEzZGYxZDc5ZA
-			NextPageToken *PageToken        `json:"next_page_token,omitempty"`
+			NextPageToken *NextPageToken    `json:"next_page_token,omitempty"`
 			TaxRates      []TaxRateResponse `json:"tax_rates"`
 		}
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
@@ -46073,7 +51853,7 @@ func ParseGetTaxRatesResponse(rsp *http.Response) (*GetTaxRatesResponse, error) 
 		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -46115,7 +51895,7 @@ func ParseGetTaxRatesResponse(rsp *http.Response) (*GetTaxRatesResponse, error) 
 		response.JSON503 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest ErrorWithId
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -46124,6 +51904,26 @@ func ParseGetTaxRatesResponse(rsp *http.Response) (*GetTaxRatesResponse, error) 
 	}
 
 	switch {
+	case rsp.StatusCode == 200:
+		var headers GetTaxRatesResponse200Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers200 = &headers
+	case rsp.StatusCode == 400:
+		var headers GetTaxRatesResponse400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
 	case rsp.StatusCode == 401:
 		var headers GetTaxRatesResponse401Headers
 		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
@@ -46181,6 +51981,16 @@ func ParseGetTaxRatesResponse(rsp *http.Response) (*GetTaxRatesResponse, error) 
 			headers.RequestId = &value
 		}
 		response.Headers503 = &headers
+	case true:
+		var headers GetTaxRatesResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -46208,7 +52018,7 @@ func ParseCreateTaxRateResponse(rsp *http.Response) (*CreateTaxRateResponse, err
 		response.JSON201 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -46229,14 +52039,14 @@ func ParseCreateTaxRateResponse(rsp *http.Response) (*CreateTaxRateResponse, err
 		response.JSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON409 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -46264,7 +52074,7 @@ func ParseCreateTaxRateResponse(rsp *http.Response) (*CreateTaxRateResponse, err
 		response.JSON503 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest ErrorWithId
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -46273,6 +52083,26 @@ func ParseCreateTaxRateResponse(rsp *http.Response) (*CreateTaxRateResponse, err
 	}
 
 	switch {
+	case rsp.StatusCode == 201:
+		var headers CreateTaxRateResponse201Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers201 = &headers
+	case rsp.StatusCode == 400:
+		var headers CreateTaxRateResponse400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
 	case rsp.StatusCode == 401:
 		var headers CreateTaxRateResponse401Headers
 		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
@@ -46293,6 +52123,26 @@ func ParseCreateTaxRateResponse(rsp *http.Response) (*CreateTaxRateResponse, err
 			headers.RequestId = &value
 		}
 		response.Headers403 = &headers
+	case rsp.StatusCode == 409:
+		var headers CreateTaxRateResponse409Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers409 = &headers
+	case rsp.StatusCode == 422:
+		var headers CreateTaxRateResponse422Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers422 = &headers
 	case rsp.StatusCode == 429:
 		var headers CreateTaxRateResponse429Headers
 		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
@@ -46330,6 +52180,16 @@ func ParseCreateTaxRateResponse(rsp *http.Response) (*CreateTaxRateResponse, err
 			headers.RequestId = &value
 		}
 		response.Headers503 = &headers
+	case true:
+		var headers CreateTaxRateResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -46353,7 +52213,7 @@ func ParseDeleteTaxRateResponse(rsp *http.Response) (*DeleteTaxRateResponse, err
 		break // No content-type
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -46374,14 +52234,14 @@ func ParseDeleteTaxRateResponse(rsp *http.Response) (*DeleteTaxRateResponse, err
 		response.JSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -46409,7 +52269,7 @@ func ParseDeleteTaxRateResponse(rsp *http.Response) (*DeleteTaxRateResponse, err
 		response.JSON503 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest ErrorWithId
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -46418,6 +52278,26 @@ func ParseDeleteTaxRateResponse(rsp *http.Response) (*DeleteTaxRateResponse, err
 	}
 
 	switch {
+	case rsp.StatusCode == 204:
+		var headers DeleteTaxRateResponse204Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers204 = &headers
+	case rsp.StatusCode == 400:
+		var headers DeleteTaxRateResponse400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
 	case rsp.StatusCode == 401:
 		var headers DeleteTaxRateResponse401Headers
 		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
@@ -46438,6 +52318,26 @@ func ParseDeleteTaxRateResponse(rsp *http.Response) (*DeleteTaxRateResponse, err
 			headers.RequestId = &value
 		}
 		response.Headers403 = &headers
+	case rsp.StatusCode == 404:
+		var headers DeleteTaxRateResponse404Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers404 = &headers
+	case rsp.StatusCode == 422:
+		var headers DeleteTaxRateResponse422Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers422 = &headers
 	case rsp.StatusCode == 429:
 		var headers DeleteTaxRateResponse429Headers
 		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
@@ -46475,6 +52375,16 @@ func ParseDeleteTaxRateResponse(rsp *http.Response) (*DeleteTaxRateResponse, err
 			headers.RequestId = &value
 		}
 		response.Headers503 = &headers
+	case true:
+		var headers DeleteTaxRateResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -46502,7 +52412,7 @@ func ParseGetTaxRateResponse(rsp *http.Response) (*GetTaxRateResponse, error) {
 		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -46523,7 +52433,7 @@ func ParseGetTaxRateResponse(rsp *http.Response) (*GetTaxRateResponse, error) {
 		response.JSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -46551,7 +52461,7 @@ func ParseGetTaxRateResponse(rsp *http.Response) (*GetTaxRateResponse, error) {
 		response.JSON503 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest ErrorWithId
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -46560,6 +52470,26 @@ func ParseGetTaxRateResponse(rsp *http.Response) (*GetTaxRateResponse, error) {
 	}
 
 	switch {
+	case rsp.StatusCode == 200:
+		var headers GetTaxRateResponse200Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers200 = &headers
+	case rsp.StatusCode == 400:
+		var headers GetTaxRateResponse400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
 	case rsp.StatusCode == 401:
 		var headers GetTaxRateResponse401Headers
 		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
@@ -46580,6 +52510,16 @@ func ParseGetTaxRateResponse(rsp *http.Response) (*GetTaxRateResponse, error) {
 			headers.RequestId = &value
 		}
 		response.Headers403 = &headers
+	case rsp.StatusCode == 404:
+		var headers GetTaxRateResponse404Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers404 = &headers
 	case rsp.StatusCode == 429:
 		var headers GetTaxRateResponse429Headers
 		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
@@ -46617,6 +52557,16 @@ func ParseGetTaxRateResponse(rsp *http.Response) (*GetTaxRateResponse, error) {
 			headers.RequestId = &value
 		}
 		response.Headers503 = &headers
+	case true:
+		var headers GetTaxRateResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -46640,7 +52590,7 @@ func ParseUpdateTaxRateResponse(rsp *http.Response) (*UpdateTaxRateResponse, err
 		break // No content-type
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -46661,21 +52611,21 @@ func ParseUpdateTaxRateResponse(rsp *http.Response) (*UpdateTaxRateResponse, err
 		response.JSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON409 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -46703,7 +52653,7 @@ func ParseUpdateTaxRateResponse(rsp *http.Response) (*UpdateTaxRateResponse, err
 		response.JSON503 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest ErrorWithId
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -46712,6 +52662,26 @@ func ParseUpdateTaxRateResponse(rsp *http.Response) (*UpdateTaxRateResponse, err
 	}
 
 	switch {
+	case rsp.StatusCode == 204:
+		var headers UpdateTaxRateResponse204Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers204 = &headers
+	case rsp.StatusCode == 400:
+		var headers UpdateTaxRateResponse400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
 	case rsp.StatusCode == 401:
 		var headers UpdateTaxRateResponse401Headers
 		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
@@ -46732,6 +52702,36 @@ func ParseUpdateTaxRateResponse(rsp *http.Response) (*UpdateTaxRateResponse, err
 			headers.RequestId = &value
 		}
 		response.Headers403 = &headers
+	case rsp.StatusCode == 404:
+		var headers UpdateTaxRateResponse404Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers404 = &headers
+	case rsp.StatusCode == 409:
+		var headers UpdateTaxRateResponse409Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers409 = &headers
+	case rsp.StatusCode == 422:
+		var headers UpdateTaxRateResponse422Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers422 = &headers
 	case rsp.StatusCode == 429:
 		var headers UpdateTaxRateResponse429Headers
 		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
@@ -46769,6 +52769,16 @@ func ParseUpdateTaxRateResponse(rsp *http.Response) (*UpdateTaxRateResponse, err
 			headers.RequestId = &value
 		}
 		response.Headers503 = &headers
+	case true:
+		var headers UpdateTaxRateResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -46796,7 +52806,7 @@ func ParseGetTeamMembersResponse(rsp *http.Response) (*GetTeamMembersResponse, e
 		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -46817,7 +52827,7 @@ func ParseGetTeamMembersResponse(rsp *http.Response) (*GetTeamMembersResponse, e
 		response.JSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest ErrorWithId
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -46826,6 +52836,26 @@ func ParseGetTeamMembersResponse(rsp *http.Response) (*GetTeamMembersResponse, e
 	}
 
 	switch {
+	case rsp.StatusCode == 200:
+		var headers GetTeamMembersResponse200Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers200 = &headers
+	case rsp.StatusCode == 400:
+		var headers GetTeamMembersResponse400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
 	case rsp.StatusCode == 401:
 		var headers GetTeamMembersResponse401Headers
 		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
@@ -46846,6 +52876,16 @@ func ParseGetTeamMembersResponse(rsp *http.Response) (*GetTeamMembersResponse, e
 			headers.RequestId = &value
 		}
 		response.Headers403 = &headers
+	case true:
+		var headers GetTeamMembersResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -46888,7 +52928,7 @@ func ParseInviteTeamMemberResponse(rsp *http.Response) (*InviteTeamMemberRespons
 		response.JSON201 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -46909,14 +52949,14 @@ func ParseInviteTeamMemberResponse(rsp *http.Response) (*InviteTeamMemberRespons
 		response.JSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON422 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest ErrorWithId
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -46925,6 +52965,26 @@ func ParseInviteTeamMemberResponse(rsp *http.Response) (*InviteTeamMemberRespons
 	}
 
 	switch {
+	case rsp.StatusCode == 201:
+		var headers InviteTeamMemberResponse201Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers201 = &headers
+	case rsp.StatusCode == 400:
+		var headers InviteTeamMemberResponse400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
 	case rsp.StatusCode == 401:
 		var headers InviteTeamMemberResponse401Headers
 		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
@@ -46945,6 +53005,26 @@ func ParseInviteTeamMemberResponse(rsp *http.Response) (*InviteTeamMemberRespons
 			headers.RequestId = &value
 		}
 		response.Headers403 = &headers
+	case rsp.StatusCode == 422:
+		var headers InviteTeamMemberResponse422Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers422 = &headers
+	case true:
+		var headers InviteTeamMemberResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -46982,21 +53062,21 @@ func ParseDeleteTeamMemberResponse(rsp *http.Response) (*DeleteTeamMemberRespons
 		response.JSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON422 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest ErrorWithId
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -47005,6 +53085,16 @@ func ParseDeleteTeamMemberResponse(rsp *http.Response) (*DeleteTeamMemberRespons
 	}
 
 	switch {
+	case rsp.StatusCode == 204:
+		var headers DeleteTeamMemberResponse204Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers204 = &headers
 	case rsp.StatusCode == 401:
 		var headers DeleteTeamMemberResponse401Headers
 		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
@@ -47025,6 +53115,36 @@ func ParseDeleteTeamMemberResponse(rsp *http.Response) (*DeleteTeamMemberRespons
 			headers.RequestId = &value
 		}
 		response.Headers403 = &headers
+	case rsp.StatusCode == 404:
+		var headers DeleteTeamMemberResponse404Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers404 = &headers
+	case rsp.StatusCode == 422:
+		var headers DeleteTeamMemberResponse422Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers422 = &headers
+	case true:
+		var headers DeleteTeamMemberResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -47052,7 +53172,7 @@ func ParseGetTeamMemberByIdResponse(rsp *http.Response) (*GetTeamMemberByIdRespo
 		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -47073,14 +53193,14 @@ func ParseGetTeamMemberByIdResponse(rsp *http.Response) (*GetTeamMemberByIdRespo
 		response.JSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest ErrorWithId
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -47089,6 +53209,26 @@ func ParseGetTeamMemberByIdResponse(rsp *http.Response) (*GetTeamMemberByIdRespo
 	}
 
 	switch {
+	case rsp.StatusCode == 200:
+		var headers GetTeamMemberByIdResponse200Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers200 = &headers
+	case rsp.StatusCode == 400:
+		var headers GetTeamMemberByIdResponse400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
 	case rsp.StatusCode == 401:
 		var headers GetTeamMemberByIdResponse401Headers
 		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
@@ -47109,6 +53249,26 @@ func ParseGetTeamMemberByIdResponse(rsp *http.Response) (*GetTeamMemberByIdRespo
 			headers.RequestId = &value
 		}
 		response.Headers403 = &headers
+	case rsp.StatusCode == 404:
+		var headers GetTeamMemberByIdResponse404Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers404 = &headers
+	case true:
+		var headers GetTeamMemberByIdResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -47146,14 +53306,14 @@ func ParseUnassignDepartmentResponse(rsp *http.Response) (*UnassignDepartmentRes
 		response.JSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest ErrorWithId
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -47162,6 +53322,16 @@ func ParseUnassignDepartmentResponse(rsp *http.Response) (*UnassignDepartmentRes
 	}
 
 	switch {
+	case rsp.StatusCode == 204:
+		var headers UnassignDepartmentResponse204Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers204 = &headers
 	case rsp.StatusCode == 401:
 		var headers UnassignDepartmentResponse401Headers
 		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
@@ -47182,6 +53352,26 @@ func ParseUnassignDepartmentResponse(rsp *http.Response) (*UnassignDepartmentRes
 			headers.RequestId = &value
 		}
 		response.Headers403 = &headers
+	case rsp.StatusCode == 404:
+		var headers UnassignDepartmentResponse404Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers404 = &headers
+	case true:
+		var headers UnassignDepartmentResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -47205,7 +53395,7 @@ func ParseAssignDepartmentResponse(rsp *http.Response) (*AssignDepartmentRespons
 		break // No content-type
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -47226,14 +53416,14 @@ func ParseAssignDepartmentResponse(rsp *http.Response) (*AssignDepartmentRespons
 		response.JSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest ErrorWithId
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -47242,6 +53432,26 @@ func ParseAssignDepartmentResponse(rsp *http.Response) (*AssignDepartmentRespons
 	}
 
 	switch {
+	case rsp.StatusCode == 204:
+		var headers AssignDepartmentResponse204Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers204 = &headers
+	case rsp.StatusCode == 400:
+		var headers AssignDepartmentResponse400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
 	case rsp.StatusCode == 401:
 		var headers AssignDepartmentResponse401Headers
 		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
@@ -47262,6 +53472,26 @@ func ParseAssignDepartmentResponse(rsp *http.Response) (*AssignDepartmentRespons
 			headers.RequestId = &value
 		}
 		response.Headers403 = &headers
+	case rsp.StatusCode == 404:
+		var headers AssignDepartmentResponse404Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers404 = &headers
+	case true:
+		var headers AssignDepartmentResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -47299,14 +53529,14 @@ func ParseUnassignManagerResponse(rsp *http.Response) (*UnassignManagerResponse,
 		response.JSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest ErrorWithId
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -47315,6 +53545,16 @@ func ParseUnassignManagerResponse(rsp *http.Response) (*UnassignManagerResponse,
 	}
 
 	switch {
+	case rsp.StatusCode == 204:
+		var headers UnassignManagerResponse204Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers204 = &headers
 	case rsp.StatusCode == 401:
 		var headers UnassignManagerResponse401Headers
 		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
@@ -47335,6 +53575,26 @@ func ParseUnassignManagerResponse(rsp *http.Response) (*UnassignManagerResponse,
 			headers.RequestId = &value
 		}
 		response.Headers403 = &headers
+	case rsp.StatusCode == 404:
+		var headers UnassignManagerResponse404Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers404 = &headers
+	case true:
+		var headers UnassignManagerResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -47358,7 +53618,7 @@ func ParseAssignManagerResponse(rsp *http.Response) (*AssignManagerResponse, err
 		break // No content-type
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -47379,14 +53639,14 @@ func ParseAssignManagerResponse(rsp *http.Response) (*AssignManagerResponse, err
 		response.JSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest ErrorWithId
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -47395,6 +53655,26 @@ func ParseAssignManagerResponse(rsp *http.Response) (*AssignManagerResponse, err
 	}
 
 	switch {
+	case rsp.StatusCode == 204:
+		var headers AssignManagerResponse204Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers204 = &headers
+	case rsp.StatusCode == 400:
+		var headers AssignManagerResponse400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
 	case rsp.StatusCode == 401:
 		var headers AssignManagerResponse401Headers
 		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
@@ -47415,6 +53695,26 @@ func ParseAssignManagerResponse(rsp *http.Response) (*AssignManagerResponse, err
 			headers.RequestId = &value
 		}
 		response.Headers403 = &headers
+	case rsp.StatusCode == 404:
+		var headers AssignManagerResponse404Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers404 = &headers
+	case true:
+		var headers AssignManagerResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -47438,7 +53738,7 @@ func ParseUpdateTeamMemberRoleResponse(rsp *http.Response) (*UpdateTeamMemberRol
 		break // No content-type
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -47459,21 +53759,21 @@ func ParseUpdateTeamMemberRoleResponse(rsp *http.Response) (*UpdateTeamMemberRol
 		response.JSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON422 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest ErrorWithId
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -47482,6 +53782,26 @@ func ParseUpdateTeamMemberRoleResponse(rsp *http.Response) (*UpdateTeamMemberRol
 	}
 
 	switch {
+	case rsp.StatusCode == 204:
+		var headers UpdateTeamMemberRoleResponse204Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers204 = &headers
+	case rsp.StatusCode == 400:
+		var headers UpdateTeamMemberRoleResponse400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
 	case rsp.StatusCode == 401:
 		var headers UpdateTeamMemberRoleResponse401Headers
 		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
@@ -47502,6 +53822,36 @@ func ParseUpdateTeamMemberRoleResponse(rsp *http.Response) (*UpdateTeamMemberRol
 			headers.RequestId = &value
 		}
 		response.Headers403 = &headers
+	case rsp.StatusCode == 404:
+		var headers UpdateTeamMemberRoleResponse404Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers404 = &headers
+	case rsp.StatusCode == 422:
+		var headers UpdateTeamMemberRoleResponse422Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers422 = &headers
+	case true:
+		var headers UpdateTeamMemberRoleResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -47539,21 +53889,21 @@ func ParseSuspendTeamMemberResponse(rsp *http.Response) (*SuspendTeamMemberRespo
 		response.JSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON422 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest ErrorWithId
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -47562,6 +53912,16 @@ func ParseSuspendTeamMemberResponse(rsp *http.Response) (*SuspendTeamMemberRespo
 	}
 
 	switch {
+	case rsp.StatusCode == 204:
+		var headers SuspendTeamMemberResponse204Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers204 = &headers
 	case rsp.StatusCode == 401:
 		var headers SuspendTeamMemberResponse401Headers
 		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
@@ -47582,6 +53942,36 @@ func ParseSuspendTeamMemberResponse(rsp *http.Response) (*SuspendTeamMemberRespo
 			headers.RequestId = &value
 		}
 		response.Headers403 = &headers
+	case rsp.StatusCode == 404:
+		var headers SuspendTeamMemberResponse404Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers404 = &headers
+	case rsp.StatusCode == 422:
+		var headers SuspendTeamMemberResponse422Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers422 = &headers
+	case true:
+		var headers SuspendTeamMemberResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -47619,21 +54009,21 @@ func ParseUnsuspendTeamMemberResponse(rsp *http.Response) (*UnsuspendTeamMemberR
 		response.JSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
-		var dest ErrorWithId
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON422 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest ErrorWithId
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -47642,6 +54032,16 @@ func ParseUnsuspendTeamMemberResponse(rsp *http.Response) (*UnsuspendTeamMemberR
 	}
 
 	switch {
+	case rsp.StatusCode == 204:
+		var headers UnsuspendTeamMemberResponse204Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers204 = &headers
 	case rsp.StatusCode == 401:
 		var headers UnsuspendTeamMemberResponse401Headers
 		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
@@ -47662,6 +54062,36 @@ func ParseUnsuspendTeamMemberResponse(rsp *http.Response) (*UnsuspendTeamMemberR
 			headers.RequestId = &value
 		}
 		response.Headers403 = &headers
+	case rsp.StatusCode == 404:
+		var headers UnsuspendTeamMemberResponse404Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers404 = &headers
+	case rsp.StatusCode == 422:
+		var headers UnsuspendTeamMemberResponse422Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers422 = &headers
+	case true:
+		var headers UnsuspendTeamMemberResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -47689,12 +54119,35 @@ func ParseGetTransactionResponse(rsp *http.Response) (*GetTransactionResponse, e
 		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest Error
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSONDefault = &dest
 
+	}
+
+	switch {
+	case rsp.StatusCode == 200:
+		var headers GetTransactionResponse200Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers200 = &headers
+	case true:
+		var headers GetTransactionResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -47722,12 +54175,35 @@ func ParseGetTransactionsResponse(rsp *http.Response) (*GetTransactionsResponse,
 		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest Error
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSONDefault = &dest
 
+	}
+
+	switch {
+	case rsp.StatusCode == 200:
+		var headers GetTransactionsResponse200Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers200 = &headers
+	case true:
+		var headers GetTransactionsResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -47755,12 +54231,35 @@ func ParseCreateTransferResponse(rsp *http.Response) (*CreateTransferResponse, e
 		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest Error
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSONDefault = &dest
 
+	}
+
+	switch {
+	case rsp.StatusCode == 200:
+		var headers CreateTransferResponse200Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers200 = &headers
+	case true:
+		var headers CreateTransferResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -47788,12 +54287,35 @@ func ParseGetTransferReasonsResponse(rsp *http.Response) (*GetTransferReasonsRes
 		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest Error
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSONDefault = &dest
 
+	}
+
+	switch {
+	case rsp.StatusCode == 200:
+		var headers GetTransferReasonsResponse200Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers200 = &headers
+	case true:
+		var headers GetTransferReasonsResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -47817,12 +54339,35 @@ func ParseDeleteWebhookV1Response(rsp *http.Response) (*DeleteWebhookV1Response,
 		break // No content-type
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest Error
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSONDefault = &dest
 
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		var headers DeleteWebhookV1Response204Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers204 = &headers
+	case true:
+		var headers DeleteWebhookV1ResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -47850,12 +54395,35 @@ func ParseGetWebhookV1Response(rsp *http.Response) (*GetWebhookV1Response, error
 		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest Error
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSONDefault = &dest
 
+	}
+
+	switch {
+	case rsp.StatusCode == 200:
+		var headers GetWebhookV1Response200Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers200 = &headers
+	case true:
+		var headers GetWebhookV1ResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -47879,12 +54447,35 @@ func ParseSetUpWebhookResponse(rsp *http.Response) (*SetUpWebhookResponse, error
 		break // No content-type
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest Error
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSONDefault = &dest
 
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		var headers SetUpWebhookResponse204Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers204 = &headers
+	case true:
+		var headers SetUpWebhookResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -47912,12 +54503,35 @@ func ParseGetWebhooksResponse(rsp *http.Response) (*GetWebhooksResponse, error) 
 		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest Error
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSONDefault = &dest
 
+	}
+
+	switch {
+	case rsp.StatusCode == 200:
+		var headers GetWebhooksResponse200Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers200 = &headers
+	case true:
+		var headers GetWebhooksResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -47959,12 +54573,55 @@ func ParseCreateWebhookResponse(rsp *http.Response) (*CreateWebhookResponse, err
 		response.JSON422 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest Error
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSONDefault = &dest
 
+	}
+
+	switch {
+	case rsp.StatusCode == 201:
+		var headers CreateWebhookResponse201Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers201 = &headers
+	case rsp.StatusCode == 400:
+		var headers CreateWebhookResponse400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
+	case rsp.StatusCode == 422:
+		var headers CreateWebhookResponse422Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers422 = &headers
+	case true:
+		var headers CreateWebhookResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -47995,12 +54652,45 @@ func ParseDeleteWebhookResponse(rsp *http.Response) (*DeleteWebhookResponse, err
 		response.JSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest Error
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSONDefault = &dest
 
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		var headers DeleteWebhookResponse204Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers204 = &headers
+	case rsp.StatusCode == 404:
+		var headers DeleteWebhookResponse404Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers404 = &headers
+	case true:
+		var headers DeleteWebhookResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -48042,12 +54732,55 @@ func ParseGetWebhookResponse(rsp *http.Response) (*GetWebhookResponse, error) {
 		response.JSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest Error
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSONDefault = &dest
 
+	}
+
+	switch {
+	case rsp.StatusCode == 200:
+		var headers GetWebhookResponse200Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers200 = &headers
+	case rsp.StatusCode == 400:
+		var headers GetWebhookResponse400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
+	case rsp.StatusCode == 404:
+		var headers GetWebhookResponse404Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers404 = &headers
+	case true:
+		var headers GetWebhookResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -48082,12 +54815,45 @@ func ParseUpdateWebhookResponse(rsp *http.Response) (*UpdateWebhookResponse, err
 		response.JSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest Error
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSONDefault = &dest
 
+	}
+
+	switch {
+	case rsp.StatusCode == 200:
+		var headers UpdateWebhookResponse200Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers200 = &headers
+	case rsp.StatusCode == 400:
+		var headers UpdateWebhookResponse400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
+	case true:
+		var headers UpdateWebhookResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -48129,12 +54895,55 @@ func ParseGetFailedWebhookEventsResponse(rsp *http.Response) (*GetFailedWebhookE
 		response.JSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest Error
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSONDefault = &dest
 
+	}
+
+	switch {
+	case rsp.StatusCode == 200:
+		var headers GetFailedWebhookEventsResponse200Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers200 = &headers
+	case rsp.StatusCode == 400:
+		var headers GetFailedWebhookEventsResponse400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
+	case rsp.StatusCode == 404:
+		var headers GetFailedWebhookEventsResponse404Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers404 = &headers
+	case true:
+		var headers GetFailedWebhookEventsResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil
@@ -48183,12 +54992,65 @@ func ParseRotateWebhookSigningSecretResponse(rsp *http.Response) (*RotateWebhook
 		response.JSON422 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest Error
+		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSONDefault = &dest
 
+	}
+
+	switch {
+	case rsp.StatusCode == 200:
+		var headers RotateWebhookSigningSecretResponse200Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers200 = &headers
+	case rsp.StatusCode == 400:
+		var headers RotateWebhookSigningSecretResponse400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
+	case rsp.StatusCode == 404:
+		var headers RotateWebhookSigningSecretResponse404Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers404 = &headers
+	case rsp.StatusCode == 422:
+		var headers RotateWebhookSigningSecretResponse422Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers422 = &headers
+	case true:
+		var headers RotateWebhookSigningSecretResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
 	}
 
 	return response, nil

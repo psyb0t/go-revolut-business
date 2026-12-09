@@ -1294,6 +1294,51 @@ func (e SpendingPeriodSchemaEndDateAction) Valid() bool {
 	}
 }
 
+// Defines values for SupplierRecipientType.
+const (
+	SupplierRecipientTypeBiller   SupplierRecipientType = "biller"
+	SupplierRecipientTypeCard     SupplierRecipientType = "card"
+	SupplierRecipientTypeExternal SupplierRecipientType = "external"
+	SupplierRecipientTypeInternal SupplierRecipientType = "internal"
+	SupplierRecipientTypePix      SupplierRecipientType = "pix"
+)
+
+// Valid indicates whether the value is a known member of the SupplierRecipientType enum.
+func (e SupplierRecipientType) Valid() bool {
+	switch e {
+	case SupplierRecipientTypeBiller:
+		return true
+	case SupplierRecipientTypeCard:
+		return true
+	case SupplierRecipientTypeExternal:
+		return true
+	case SupplierRecipientTypeInternal:
+		return true
+	case SupplierRecipientTypePix:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SupplierState.
+const (
+	SupplierStateActive  SupplierState = "active"
+	SupplierStatePending SupplierState = "pending"
+)
+
+// Valid indicates whether the value is a known member of the SupplierState enum.
+func (e SupplierState) Valid() bool {
+	switch e {
+	case SupplierStateActive:
+		return true
+	case SupplierStatePending:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for TeamMemberState.
 const (
 	TeamMemberStateActive    TeamMemberState = "active"
@@ -1792,6 +1837,33 @@ func (e SimulateTransferStateUpdate200JSONResponseBodyState) Valid() bool {
 	}
 }
 
+// Defines values for GetSuppliersParamsRecipientType.
+const (
+	GetSuppliersParamsRecipientTypeBiller   GetSuppliersParamsRecipientType = "biller"
+	GetSuppliersParamsRecipientTypeCard     GetSuppliersParamsRecipientType = "card"
+	GetSuppliersParamsRecipientTypeExternal GetSuppliersParamsRecipientType = "external"
+	GetSuppliersParamsRecipientTypeInternal GetSuppliersParamsRecipientType = "internal"
+	GetSuppliersParamsRecipientTypePix      GetSuppliersParamsRecipientType = "pix"
+)
+
+// Valid indicates whether the value is a known member of the GetSuppliersParamsRecipientType enum.
+func (e GetSuppliersParamsRecipientType) Valid() bool {
+	switch e {
+	case GetSuppliersParamsRecipientTypeBiller:
+		return true
+	case GetSuppliersParamsRecipientTypeCard:
+		return true
+	case GetSuppliersParamsRecipientTypeExternal:
+		return true
+	case GetSuppliersParamsRecipientTypeInternal:
+		return true
+	case GetSuppliersParamsRecipientTypePix:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for GetTransactionParamsIdType.
 const (
 	GetTransactionParamsIdTypeRequestId GetTransactionParamsIdType = "request_id"
@@ -1994,6 +2066,8 @@ type AmountWithCurrency struct {
 	Amount *float64 `json:"amount,omitempty"`
 
 	// Currency [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case.
+	//
+	// Example: GBP
 	Currency *Currency `json:"currency,omitempty"`
 }
 
@@ -2246,10 +2320,10 @@ type AnalyticsIncomeBreakdownSearchRequest struct {
 	// Example: 2025-01-01
 	From AnalyticsReportingPeriodStart `json:"from"`
 
-	// Limit The maximum number of rows to return per page.
+	// Limit The page size, that is, the maximum number of items to return per page.
 	//
 	// Example: 20
-	Limit *AnalyticsLimit `json:"limit,omitempty"`
+	Limit *Limit `json:"limit,omitempty"`
 
 	// PageToken An opaque cursor taken from `next_page_token` in a previous response.
 	// Omit it to retrieve the first page.
@@ -2332,11 +2406,6 @@ type AnalyticsIncomeSearchResponse struct {
 	// Expressed in the business's base currency.
 	Total AnalyticsMoney `json:"total"`
 }
-
-// AnalyticsLimit The maximum number of rows to return per page.
-//
-// Example: 20
-type AnalyticsLimit = int
 
 // AnalyticsMerchantCategories Restricts the analytics to transactions with merchants in the given categories.
 //
@@ -2537,10 +2606,10 @@ type AnalyticsSpendingBreakdownSearchRequest struct {
 	// Example: 2025-01-01
 	From AnalyticsReportingPeriodStart `json:"from"`
 
-	// Limit The maximum number of rows to return per page.
+	// Limit The page size, that is, the maximum number of items to return per page.
 	//
 	// Example: 20
-	Limit *AnalyticsLimit `json:"limit,omitempty"`
+	Limit *Limit `json:"limit,omitempty"`
 
 	// PageToken An opaque cursor taken from `next_page_token` in a previous response.
 	// Omit it to retrieve the first page.
@@ -4039,6 +4108,8 @@ type CounterpartyCard struct {
 	Country CountryCodeCard `json:"country"`
 
 	// Currency [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case.
+	//
+	// Example: GBP
 	Currency Currency `json:"currency"`
 
 	// Id The ID of the counterparty's card.
@@ -4071,7 +4142,7 @@ type CounterpartyCountry struct {
 	Country BankCountryCode `json:"country"`
 
 	// Currencies The currencies available for counterparty creation in this country.
-	Currencies []Currency `json:"currencies"`
+	Currencies []CurrencyItem `json:"currencies"`
 }
 
 // CounterpartyError The error response for counterparty creation.
@@ -4219,6 +4290,8 @@ type CreateCounterpartyRequest struct {
 	CompanyName *string `json:"company_name,omitempty"`
 
 	// Currency [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case.
+	//
+	// Example: GBP
 	Currency *Currency `json:"currency,omitempty"`
 
 	// Iban The IBAN number of the counterparty's account. This field is displayed for IBAN countries.
@@ -4378,6 +4451,8 @@ type CreatePayoutLinkRequest struct {
 	CounterpartyName PayoutLinkCounterpartyName `json:"counterparty_name"`
 
 	// Currency [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case.
+	//
+	// Example: GBP
 	Currency Currency `json:"currency"`
 
 	// ExpiryPeriod The period after which the payout link expires if not claimed before, provided in [ISO 8601 format](https://en.wikipedia.org/wiki/ISO_8601).
@@ -4420,6 +4495,55 @@ type CreatePayoutLinkRequest struct {
 	TransferReasonCode *TransferReasonCode `json:"transfer_reason_code,omitempty"`
 }
 
+// CreateSupplierRequest The details of the supplier to create.
+type CreateSupplierRequest struct {
+	// Currency [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case.
+	//
+	// Example: GBP
+	Currency *Currency `json:"currency,omitempty"`
+
+	// Email The manually added contact email override for the supplier.
+	// Takes precedence over the contact email provided by the connected accounting integration.
+	// When set, the value appears in both `email` and `manual_override_email` in the response.
+	// Omit the field or send `null` for no override on creation.
+	Email *openapi_types.Email `json:"email,omitempty"`
+
+	// Name The name of the supplier. Must be unique among your active suppliers.
+	//
+	// Example: Office Supplies Ltd
+	Name string `json:"name"`
+
+	// Reassign Set to `true` to move recipient mappings that conflict with the supplier's currency from another supplier to this one, instead of returning a conflict.
+	// The other supplier keeps its mappings in non-conflicting currencies.
+	Reassign *bool `json:"reassign,omitempty"`
+
+	// Recipients The recipient mappings to assign to the supplier.
+	// A mapping associates the supplier with a payment recipient from your [counterparties](https://developer.revolut.com/docs/api/business#tag-counterparties).
+	// You can replace the whole mapping set later with the [replace recipient mappings operation](https://developer.revolut.com/docs/api/business#replace-supplier-recipients).
+	Recipients []struct {
+		// CounterpartyId The ID of the counterparty that the recipient belongs to.
+		// The counterparty must belong to your business.
+		CounterpartyId openapi_types.UUID `json:"counterparty_id"`
+
+		// RecipientId The ID of the recipient (account or card) within the counterparty.
+		RecipientId openapi_types.UUID `json:"recipient_id"`
+
+		// RecipientType The type of the recipient.
+		//
+		// The API supports:
+		// | Value | Description |
+		// | --- | --- |
+		// | **`external`** | A recipient bank account belonging to the specified counterparty. |
+		// | **`internal`** | A Revolut recipient identified by the profile associated with the counterparty. |
+		// | **`card`** | A recipient card belonging to the specified counterparty. |
+		//
+		// :::note
+		// The biller and pix types are reserved for future support and are rejected with a validation error.
+		// :::
+		RecipientType SupplierRecipientType `json:"recipient_type"`
+	} `json:"recipients"`
+}
+
 // CreateTaxRateRequest defines model for CreateTaxRateRequest.
 type CreateTaxRateRequest struct {
 	// Name The name of the tax.
@@ -4440,7 +4564,14 @@ type CreateWebhookRequest struct {
 }
 
 // Currency [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case.
+//
+// Example: GBP
 type Currency = string
+
+// CurrencyItem **Array item:** An [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case.
+//
+// Example: GBP
+type CurrencyItem = string
 
 // Department defines model for Department.
 type Department struct {
@@ -4514,6 +4645,8 @@ type ExchangePartFrom struct {
 	Amount *float64 `json:"amount,omitempty"`
 
 	// Currency [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case.
+	//
+	// Example: GBP
 	Currency Currency `json:"currency"`
 }
 
@@ -4527,6 +4660,8 @@ type ExchangePartTo struct {
 	Amount *float64 `json:"amount,omitempty"`
 
 	// Currency [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case.
+	//
+	// Example: GBP
 	Currency Currency `json:"currency"`
 }
 
@@ -4691,6 +4826,8 @@ type Expense struct {
 		Amount Amount `json:"amount"`
 
 		// Currency [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case.
+		//
+		// Example: GBP
 		Currency Currency `json:"currency"`
 	} `json:"spent_amount"`
 
@@ -4737,6 +4874,8 @@ type ExpenseSplit struct {
 		Amount *Amount `json:"amount,omitempty"`
 
 		// Currency [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case.
+		//
+		// Example: GBP
 		Currency *Currency `json:"currency,omitempty"`
 	} `json:"amount"`
 
@@ -4798,6 +4937,8 @@ type Fee struct {
 	Amount *float64 `json:"amount,omitempty"`
 
 	// Currency [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case.
+	//
+	// Example: GBP
 	Currency *Currency `json:"currency,omitempty"`
 }
 
@@ -4843,6 +4984,8 @@ type IndicativeQuoteFee struct {
 	Breakdown *IndicativeQuoteFeeBreakdown `json:"breakdown,omitempty"`
 
 	// Currency [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case.
+	//
+	// Example: GBP
 	Currency Currency `json:"currency"`
 }
 
@@ -4881,6 +5024,8 @@ type IndicativeQuoteRequest struct {
 	ChargeBearer *ChargeBearer `json:"charge_bearer,omitempty"`
 
 	// Currency [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case.
+	//
+	// Example: GBP
 	Currency Currency `json:"currency"`
 
 	// ExchangeReasonCode The reason code for the exchange.
@@ -5047,6 +5192,8 @@ type Money struct {
 	Amount float64 `json:"amount"`
 
 	// Currency [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case.
+	//
+	// Example: GBP
 	Currency Currency `json:"currency"`
 }
 
@@ -5101,6 +5248,8 @@ type PaymentInfo struct {
 	Amount    AmountWithCurrency `json:"amount"`
 
 	// Currency [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case.
+	//
+	// Example: GBP
 	Currency *Currency `json:"currency,omitempty"`
 
 	// CurrentChargeOptions The explanation of conversion process.
@@ -5211,6 +5360,8 @@ type PaymentRequest struct {
 	ChargeBearer *PaymentRequestChargeBearer `json:"charge_bearer,omitempty"`
 
 	// Currency [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case.
+	//
+	// Example: GBP
 	Currency Currency `json:"currency"`
 
 	// Receiver The details of the transfer recipient.
@@ -5367,6 +5518,8 @@ type PayoutLink struct {
 	CreatedAt time.Time `json:"created_at"`
 
 	// Currency [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case.
+	//
+	// Example: GBP
 	Currency Currency `json:"currency"`
 
 	// ExpiryDate The date and time after which the payout link expires in [ISO 8601 format](https://en.wikipedia.org/wiki/ISO_8601).
@@ -5520,6 +5673,8 @@ type PayoutLinkInitialProps struct {
 	CreatedAt time.Time `json:"created_at"`
 
 	// Currency [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case.
+	//
+	// Example: GBP
 	Currency Currency `json:"currency"`
 
 	// ExpiryDate The date and time after which the payout link expires in [ISO 8601 format](https://en.wikipedia.org/wiki/ISO_8601).
@@ -5631,6 +5786,19 @@ type PayoutMethod string
 // Indicates whether the recipient is an individual or a company.
 type ProfileType string
 
+// ReplaceSupplierRecipientsRequest The new recipient mapping set for the supplier.
+type ReplaceSupplierRecipientsRequest struct {
+	// Reassign Set to `true` to move recipient mappings that conflict with the supplier's currency from another supplier to this one, instead of returning a conflict.
+	// The other supplier keeps its mappings in non-conflicting currencies.
+	// When omitted or `null`, this defaults to `false`.
+	Reassign *bool `json:"reassign,omitempty"`
+
+	// Recipients The **complete new** recipient mapping set, up to 100 entries before deduplication.
+	// Duplicate recipients are deduplicated.
+	// Send an empty array to remove all mappings from the supplier.
+	Recipients []SupplierRecipientReference `json:"recipients"`
+}
+
 // ResourceCreatedResponse Successfully created resource.
 type ResourceCreatedResponse struct {
 	// Id The ID of the created resource.
@@ -5652,12 +5820,50 @@ type Role struct {
 	UpdatedAt time.Time `json:"updated_at"`
 }
 
+// SearchSuppliersRequest The search criteria for finding suppliers by name.
+type SearchSuppliersRequest struct {
+	// Filter The filters to apply to the search.
+	Filter struct {
+		// CreatedAt The creation date range to filter by.
+		CreatedAt *struct {
+			// From The start of the creation date range to filter by (inclusive), in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format.
+			//
+			// Example: 2026-01-01T00:00:00Z
+			From *time.Time `json:"from,omitempty"`
+
+			// To The end of the creation date range to filter by (inclusive), in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format.
+			//
+			// Example: 2026-01-31T23:59:59Z
+			To *time.Time `json:"to,omitempty"`
+		} `json:"created_at,omitempty"`
+
+		// Currency Restricts the search to suppliers with the given currencies.
+		// The filter matches the currency assigned to the supplier, so suppliers that support multiple currencies are **not** matched.
+		//
+		// Example: ["GBP","EUR"]
+		Currency *[]CurrencyItem `json:"currency,omitempty"`
+
+		// Name The partial supplier name to search for. The match is case-insensitive.
+		//
+		// Example: office
+		Name string `json:"name"`
+	} `json:"filter"`
+
+	// Limit The page size, that is, the maximum number of items to return per page.
+	//
+	// Example: 20
+	Limit     *Limit     `json:"limit,omitempty"`
+	PageToken *PageToken `json:"page_token,omitempty"`
+}
+
 // SimpleFee A specific fee component.
 type SimpleFee struct {
 	// Amount Fee amount in major units.
 	Amount float64 `json:"amount"`
 
 	// Currency [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case.
+	//
+	// Example: GBP
 	Currency Currency `json:"currency"`
 }
 
@@ -5775,6 +5981,253 @@ type SpendingPeriodSchema0 = interface{}
 
 // SpendingPeriodSchema1 defines model for SpendingPeriodSchema.1.
 type SpendingPeriodSchema1 = interface{}
+
+// SupplierConfigurationResponse The supplier creation configuration for your business.
+type SupplierConfigurationResponse struct {
+	// AvailableCurrencies The currencies that your business can use for suppliers.
+	AvailableCurrencies []CurrencyItem `json:"available_currencies"`
+
+	// CurrencyRequired Indicates whether suppliers that you create must have a currency set.
+	// This is required for some accounting integrations, such as NetSuite, QuickBooks Online, Zoho Books, and Visma eAccounting.
+	CurrencyRequired bool `json:"currency_required"`
+}
+
+// SupplierIntegration Details of the accounting integration that manages the supplier.
+type SupplierIntegration struct {
+	// Name The display name of the integration.
+	//
+	// Example: NetSuite
+	Name string `json:"name"`
+
+	// Qualifier The identifier of the integration type that manages the supplier.
+	// For example, `NETSUITE`, `QUICKBOOKS_ONLINE`, `XERO2`, or `FREEAGENT`.
+	//
+	// Example: NETSUITE
+	Qualifier string `json:"qualifier"`
+}
+
+// SupplierListItem **Array item:** A simplified representation of the supplier.
+// For more details, [retrieve the specific supplier](https://developer.revolut.com/docs/api/business#get-supplier) by ID.
+type SupplierListItem struct {
+	// CreatedAt The date and time the supplier was created in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format.
+	//
+	// Example: 2026-03-11T17:03:25.570942Z
+	CreatedAt time.Time `json:"created_at"`
+
+	// Currency The supplier's currency in [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) format.
+	// Absent when the supplier supports multiple currencies.
+	Currency *Currency `json:"currency,omitempty"`
+
+	// ExportFailureReason The reason for the latest failed export of the supplier to the connected accounting integration.
+	// Omitted when unavailable or when the supplier has already been exported.
+	//
+	// The API can return:
+	// | Value | Description |
+	// | --- | --- |
+	// | **`unsupported_multicurrency`** | The export failed because the supplier has no currency set, but the connected accounting integration requires a single currency. See [Get the supplier creation configuration](https://developer.revolut.com/docs/api/business#get-supplier-configuration). |
+	// | **`unknown`** | The export kept failing for a reason that isn't specifically classified, even after the maximum number of export attempts. |
+	ExportFailureReason *string `json:"export_failure_reason,omitempty"`
+
+	// Id The unique ID of the supplier.
+	Id openapi_types.UUID `json:"id"`
+
+	// Name The name of the supplier.
+	Name string `json:"name"`
+
+	// Recipients The recipients mapped to the supplier.
+	// A mapping associates the supplier with a payment recipient from your [counterparties](https://developer.revolut.com/docs/api/business#tag-counterparties).
+	Recipients []SupplierRecipient `json:"recipients"`
+
+	// State The state of the supplier.
+	//
+	// The API can return:
+	// | Value | Description |
+	// | --- | --- |
+	// | **`active`** | The supplier is active. Suppliers created through the API are active immediately. |
+	// | **`pending`** | The supplier is awaiting asynchronous creation in the connected accounting system. When the creation completes, the supplier becomes `active`. |
+	State SupplierState `json:"state"`
+
+	// UpdatedAt The date and time the supplier was last updated in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format.
+	//
+	// Example: 2026-03-11T17:03:25.570942Z
+	UpdatedAt time.Time `json:"updated_at"`
+}
+
+// SupplierListResponse A page of suppliers.
+type SupplierListResponse struct {
+	// NextPageToken An opaque cursor of up to 4096 characters, taken from `next_page_token` in a previous response.
+	// Used for pagination when the total number of results exceeds the maximum number per page.
+	//
+	// To get the next page of results, make a new request and set `page_token` to the `next_page_token` value returned in the previous response.
+	// Omit this parameter to fetch the first page.
+	// Keep paginating as long as the response contains `next_page_token`, even when a page is empty.
+	// :::note
+	// If there are no more results to fetch, `next_page_token` is not returned in the response.
+	// :::
+	//
+	// Example: MjAyNi0wMS0wMVQwOToxMzoxNS40MDZaN2RhNTFjZGY0LTZiYjctNDRkNi04OWU1LTc2OWEzZGYxZDc5ZA
+	NextPageToken *PageToken `json:"next_page_token,omitempty"`
+
+	// Suppliers The list of suppliers in the current page.
+	Suppliers []SupplierListItem `json:"suppliers"`
+}
+
+// SupplierMember The team member who created the supplier.
+type SupplierMember struct {
+	// FirstName The first name of the team member.
+	//
+	// Example: Laura
+	FirstName string `json:"first_name"`
+
+	// Id The ID of the team member.
+	//
+	// Example: 5f2a9c8e-3b41-4d67-9e12-a7b8c3d4e5f6
+	Id openapi_types.UUID `json:"id"`
+
+	// LastName The last name of the team member.
+	//
+	// Example: Novak
+	LastName string `json:"last_name"`
+}
+
+// SupplierRecipient **Array item:** A recipient mapped to a supplier.
+type SupplierRecipient struct {
+	// CounterpartyId The ID of your [counterparty](https://developer.revolut.com/docs/api/business#get-counterparty) that the recipient belongs to.
+	CounterpartyId openapi_types.UUID `json:"counterparty_id"`
+
+	// Name The name of the recipient.
+	Name string `json:"name"`
+
+	// RecipientId The ID of the recipient (account or card) within the counterparty.
+	RecipientId openapi_types.UUID `json:"recipient_id"`
+
+	// RecipientType The type of the recipient.
+	//
+	// The API supports:
+	// | Value | Description |
+	// | --- | --- |
+	// | **`external`** | A recipient bank account belonging to the specified counterparty. |
+	// | **`internal`** | A Revolut recipient identified by the profile associated with the counterparty. |
+	// | **`card`** | A recipient card belonging to the specified counterparty. |
+	//
+	// :::note
+	// The biller and pix types are reserved for future support and are rejected with a validation error.
+	// :::
+	RecipientType SupplierRecipientType `json:"recipient_type"`
+}
+
+// SupplierRecipientReference **Array item:** A reference to a recipient to map to a supplier.
+type SupplierRecipientReference struct {
+	// CounterpartyId The ID of your [counterparty](https://developer.revolut.com/docs/api/business#get-counterparty) that the recipient belongs to.
+	//
+	// Example: 6a37383e-cfd3-4a2f-aa81-e3a6e6939efa
+	CounterpartyId openapi_types.UUID `json:"counterparty_id"`
+
+	// RecipientId The ID of the recipient (account or card) within the counterparty.
+	//
+	// Example: 2a3520af-e6f7-416c-821e-0e83ffac1dfa
+	RecipientId openapi_types.UUID `json:"recipient_id"`
+
+	// RecipientType The type of the recipient.
+	//
+	// The API supports:
+	// | Value | Description |
+	// | --- | --- |
+	// | **`external`** | A recipient bank account belonging to the specified counterparty. |
+	// | **`internal`** | A Revolut recipient identified by the profile associated with the counterparty. |
+	// | **`card`** | A recipient card belonging to the specified counterparty. |
+	//
+	// :::note
+	// The biller and pix types are reserved for future support and are rejected with a validation error.
+	// :::
+	RecipientType SupplierRecipientType `json:"recipient_type"`
+}
+
+// SupplierRecipientType The type of the recipient.
+//
+// The API supports:
+// | Value | Description |
+// | --- | --- |
+// | **`external`** | A recipient bank account belonging to the specified counterparty. |
+// | **`internal`** | A Revolut recipient identified by the profile associated with the counterparty. |
+// | **`card`** | A recipient card belonging to the specified counterparty. |
+//
+// :::note
+// The biller and pix types are reserved for future support and are rejected with a validation error.
+// :::
+type SupplierRecipientType string
+
+// SupplierResponse The details of a supplier.
+type SupplierResponse struct {
+	// CreatedAt The date and time the supplier was created in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format.
+	//
+	// Example: 2026-03-11T17:03:25.570942Z
+	CreatedAt time.Time `json:"created_at"`
+
+	// Creator The details of the team member who created the supplier.
+	// Omitted when:
+	//   - The supplier was created through the API, because such a creation is business-scoped and no individual creator is recorded.
+	//   - The stored creator's identity is no longer available, for example when the team member has left the company.
+	Creator *SupplierMember `json:"creator,omitempty"`
+
+	// Currency The supplier's currency in [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) format.
+	// Absent when the supplier supports multiple currencies.
+	Currency *Currency `json:"currency,omitempty"`
+
+	// Email The effective contact email of the supplier.
+	// The manually added override (`manual_override_email`) takes precedence over the email from the accounting integration.
+	// Omitted when neither value exists.
+	Email *openapi_types.Email `json:"email,omitempty"`
+
+	// ExternalId The identifier of the supplier in the connected accounting integration.
+	// Omitted when unavailable.
+	ExternalId *string `json:"external_id,omitempty"`
+
+	// Id The unique ID of the supplier.
+	Id openapi_types.UUID `json:"id"`
+
+	// Integration Details of the accounting integration that manages the supplier.
+	Integration *SupplierIntegration `json:"integration,omitempty"`
+
+	// ManualOverrideEmail The manually added contact email override set for the supplier.
+	//
+	// Example: officesupplies@example.com
+	ManualOverrideEmail *openapi_types.Email `json:"manual_override_email,omitempty"`
+
+	// MultiCurrencySupported Indicates whether the supplier can be mapped to recipients in more than one currency.
+	// The value is `true` when the supplier has no currency set and `false` when a currency is set.
+	MultiCurrencySupported bool `json:"multi_currency_supported"`
+
+	// Name The name of the supplier.
+	Name string `json:"name"`
+
+	// Recipients The recipients mapped to the supplier.
+	// A mapping associates the supplier with a payment recipient from your [counterparties](https://developer.revolut.com/docs/api/business#tag-counterparties).
+	Recipients []SupplierRecipient `json:"recipients"`
+
+	// State The state of the supplier.
+	//
+	// The API can return:
+	// | Value | Description |
+	// | --- | --- |
+	// | **`active`** | The supplier is active. Suppliers created through the API are active immediately. |
+	// | **`pending`** | The supplier is awaiting asynchronous creation in the connected accounting system. When the creation completes, the supplier becomes `active`. |
+	State SupplierState `json:"state"`
+
+	// UpdatedAt The date and time the supplier was last updated in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format.
+	//
+	// Example: 2026-03-11T17:03:25.570942Z
+	UpdatedAt time.Time `json:"updated_at"`
+}
+
+// SupplierState The state of the supplier.
+//
+// The API can return:
+// | Value | Description |
+// | --- | --- |
+// | **`active`** | The supplier is active. Suppliers created through the API are active immediately. |
+// | **`pending`** | The supplier is awaiting asynchronous creation in the connected accounting system. When the creation completes, the supplier becomes `active`. |
+type SupplierState string
 
 // TaxRate The [tax rate](https://developer.revolut.com/docs/api/business#delete-tax-rate) applied to the expense split.
 type TaxRate struct {
@@ -5969,10 +6422,14 @@ type TransactionLeg struct {
 	BillAmount *float64 `json:"bill_amount,omitempty"`
 
 	// BillCurrency [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case.
+	//
+	// Example: GBP
 	BillCurrency *Currency                `json:"bill_currency,omitempty"`
 	Counterparty *TransactionCounterparty `json:"counterparty,omitempty"`
 
 	// Currency [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case.
+	//
+	// Example: GBP
 	Currency Currency `json:"currency"`
 
 	// Description The transaction leg purpose.
@@ -6038,6 +6495,8 @@ type TransactionPaymentRequest struct {
 	ChargeBearer *ChargeBearer `json:"charge_bearer,omitempty"`
 
 	// Currency [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case.
+	//
+	// Example: GBP
 	Currency Currency `json:"currency"`
 
 	// ExchangeReasonCode The reason code for the exchange.
@@ -6137,6 +6596,8 @@ type TransferReason struct {
 	Country CountryCode `json:"country"`
 
 	// Currency [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case.
+	//
+	// Example: GBP
 	Currency Currency `json:"currency"`
 
 	// Description The description of the given transfer reason.
@@ -6163,6 +6624,8 @@ type TransferRequest struct {
 	Amount float64 `json:"amount"`
 
 	// Currency [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case.
+	//
+	// Example: GBP
 	Currency Currency `json:"currency"`
 
 	// Reference The reference for the funds transfer.
@@ -6280,6 +6743,8 @@ type UpdateDraftPaymentRequest struct {
 	ChargeBearer *UpdateDraftPaymentRequestChargeBearer `json:"charge_bearer,omitempty"`
 
 	// Currency [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case.
+	//
+	// Example: GBP
 	Currency *Currency `json:"currency,omitempty"`
 
 	// Receiver The details of the transfer recipient.
@@ -6334,6 +6799,20 @@ type UpdatePaymentDraftRequest struct {
 
 	// Title The title of the payment draft. To clear the title, provide `null`.
 	Title *string `json:"title,omitempty"`
+}
+
+// UpdateSupplierRequest The supplier fields to update.
+type UpdateSupplierRequest struct {
+	// Email The manually added contact email override for the supplier.
+	// When set, the value appears in both `email` and `manual_override_email` in the response.
+	// Send an explicit `null` value to clear the override; `email` then falls back to the stored supplier email, if available.
+	// Omitting the field preserves the current override.
+	Email *openapi_types.Email `json:"email,omitempty"`
+
+	// Name The new name of the supplier. Must be unique among your active suppliers.
+	//
+	// Example: Office Supplies International Ltd
+	Name *string `json:"name,omitempty"`
 }
 
 // UpdateTaxRateRequest The new setting for the tax rate.
@@ -6455,6 +6934,12 @@ type Forbidden = Error
 
 // ForbiddenAnalytics An error response.
 type ForbiddenAnalytics = ErrorV2
+
+// ForbiddenSuppliersRead defines model for ForbiddenSuppliersRead.
+type ForbiddenSuppliersRead = Error
+
+// ForbiddenSuppliersWrite defines model for ForbiddenSuppliersWrite.
+type ForbiddenSuppliersWrite = Error
 
 // InternalServerError defines model for InternalServerError.
 type InternalServerError = Error
@@ -7067,6 +7552,8 @@ type SimulateTopUpJSONBody struct {
 	Amount float64 `json:"amount"`
 
 	// Currency [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case.
+	//
+	// Example: GBP
 	Currency Currency `json:"currency"`
 
 	// Reference A short description for your top up.
@@ -7087,6 +7574,64 @@ type SimulateTransferStateUpdateParamsAction string
 
 // SimulateTransferStateUpdate200JSONResponseBodyState defines parameters for SimulateTransferStateUpdate.
 type SimulateTransferStateUpdate200JSONResponseBodyState string
+
+// GetSuppliersParams defines parameters for GetSuppliers.
+type GetSuppliersParams struct {
+	// Limit The page size, that is, the maximum number of suppliers to return per page.
+	//
+	// To get the next page of results, use `page_token`.
+	Limit     *Limit              `form:"limit,omitempty" json:"limit,omitempty"`
+	PageToken *PageTokenParameter `form:"page_token,omitempty" json:"page_token,omitempty"`
+
+	// From Retrieves only suppliers created at or after this timestamp (`created_at` >= `from`).
+	// Provided in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format.
+	From *time.Time `form:"from,omitempty" json:"from,omitempty"`
+
+	// To Retrieves only suppliers created at or before this timestamp (`created_at` <= `to`).
+	// Provided in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format.
+	To *time.Time `form:"to,omitempty" json:"to,omitempty"`
+
+	// Currency Retrieves suppliers filtered by the specified currencies.
+	// The filter matches the currency assigned to the supplier, so suppliers that support multiple currencies are **not** matched.
+	// To specify multiple values, follow this pattern: `currency={VALUE1}&currency={VALUE2}`.
+	Currency *[]CurrencyItem `form:"currency,omitempty" json:"currency,omitempty"`
+
+	// CounterpartyId The ID of the counterparty whose recipients you want to look up.
+	// Must be provided together with `recipient_id` and `recipient_type`.
+	CounterpartyId *openapi_types.UUID `form:"counterparty_id,omitempty" json:"counterparty_id,omitempty"`
+
+	// RecipientId The ID of the recipient to look up.
+	// Must be provided together with `counterparty_id` and `recipient_type`.
+	RecipientId *openapi_types.UUID `form:"recipient_id,omitempty" json:"recipient_id,omitempty"`
+
+	// RecipientType The type of the recipient to look up.
+	// Must be provided together with `counterparty_id` and `recipient_id`.
+	//
+	// The API supports:
+	// | Value | Description |
+	// | --- | --- |
+	// | **`external`** | A recipient bank account belonging to the specified counterparty. |
+	// | **`internal`** | A Revolut recipient identified by the profile associated with the counterparty. |
+	// | **`card`** | A recipient card belonging to the specified counterparty. |
+	//
+	// :::note
+	// The `biller` and `pix` types are reserved for future support and are rejected with a validation error.
+	// :::
+	RecipientType *GetSuppliersParamsRecipientType `form:"recipient_type,omitempty" json:"recipient_type,omitempty"`
+}
+
+// GetSuppliersParamsRecipientType defines parameters for GetSuppliers.
+type GetSuppliersParamsRecipientType string
+
+// CreateSupplierParams defines parameters for CreateSupplier.
+type CreateSupplierParams struct {
+	// IdempotencyKey A unique key for this supplier creation, provided as a UUID and scoped to your business.
+	// Each key can create only one supplier.
+	// Reusing a previously used key returns a `409` error, regardless of the request payload.
+	// A used key remains consumed, including after the created supplier is archived.
+	// Failed requests do not consume the key.
+	IdempotencyKey openapi_types.UUID `json:"Idempotency-Key"`
+}
 
 // GetTaxRatesParams defines parameters for GetTaxRates.
 type GetTaxRatesParams struct {
@@ -7320,6 +7865,21 @@ type CreatePayoutLinkJSONRequestBody = CreatePayoutLinkRequest
 
 // SimulateTopUpJSONRequestBody defines body for SimulateTopUp for application/json ContentType.
 type SimulateTopUpJSONRequestBody SimulateTopUpJSONBody
+
+// CreateSupplierJSONRequestBody defines body for CreateSupplier for application/json ContentType.
+type CreateSupplierJSONRequestBody = CreateSupplierRequest
+
+// SearchSuppliersJSONRequestBody defines body for SearchSuppliers for application/json ContentType.
+type SearchSuppliersJSONRequestBody = SearchSuppliersRequest
+
+// UpdateSupplierJSONRequestBody defines body for UpdateSupplier for application/json ContentType.
+type UpdateSupplierJSONRequestBody = UpdateSupplierRequest
+
+// UpdateSupplierApplicationMergePatchPlusJSONRequestBody defines body for UpdateSupplier for application/merge-patch+json ContentType.
+type UpdateSupplierApplicationMergePatchPlusJSONRequestBody = UpdateSupplierRequest
+
+// ReplaceSupplierRecipientsJSONRequestBody defines body for ReplaceSupplierRecipients for application/json ContentType.
+type ReplaceSupplierRecipientsJSONRequestBody = ReplaceSupplierRecipientsRequest
 
 // CreateTaxRateJSONRequestBody defines body for CreateTaxRate for application/json ContentType.
 type CreateTaxRateJSONRequestBody = CreateTaxRateRequest
@@ -11048,6 +11608,366 @@ type ClientInterface interface {
 	//
 	// Corresponds with POST /sandbox/transactions/{id}/{action} (the `SimulateTransferStateUpdate` operationId).
 	SimulateTransferStateUpdate(ctx context.Context, id openapi_types.UUID, action SimulateTransferStateUpdateParamsAction, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetSuppliers Retrieve a list of suppliers
+	//
+	// Retrieve a list of suppliers for your business.
+	//
+	// The list includes suppliers in `active` and `pending` state.
+	// Results are sorted by the `created_at` date in reverse chronological order.
+	// Suppliers created at the same time are sorted by supplier ID in descending order.
+	// The list is **paginated**. The default page size is 100, and you can request up to 500 suppliers per page.
+	// - If the number of results exceeds the page size, the response also returns a cursor for the next page under `next_page_token`.
+	//   To get the next page of results, make a new request using that `next_page_token` value in `page_token`.
+	// - If the number of results is smaller than the page size, `next_page_token` is not returned.
+	//
+	// You can narrow down the results by creation date with the `from` and `to` parameters. Both bounds are inclusive.
+	//
+	// Each supplier in the response is a simplified representation.
+	// To get the full details of a supplier, including the `creator`, [retrieve the supplier by ID](https://developer.revolut.com/docs/api/business#get-supplier).
+	//
+	// :::note
+	// To look up suppliers by recipient, provide all three recipient lookup parameters together: `counterparty_id`, `recipient_id`, and `recipient_type`.
+	// This lookup returns every supplier that is mapped to the recipient, including suppliers linked to the same recipient in different currencies.
+	// Each supplier appears once in the results, and normal pagination applies.
+	// :::
+	//
+	// ### Required API key permissions
+	// To call this endpoint, your API key must have the following permissions (scopes):
+	//
+	// | Product | Resource | Permission | Mapped scope |
+	// |---------|----------|-------------|--------------|
+	// | **Accounting** | Suppliers | Read | `suppliers:read` |
+	//
+	// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+	//
+	// Corresponds with GET /suppliers (the `GetSuppliers` operationId).
+	GetSuppliers(ctx context.Context, params *GetSuppliersParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateSupplierWithBody Create a supplier
+	//
+	// Create a supplier for your business.
+	//
+	// Suppliers are the accounting suppliers that your [bills](https://help.revolut.com/business/help/integrating-with-external-apps/introduction-to-billpay/) are matched against, including those synchronised from connected accounting integrations (BillPay).
+	//
+	// You must provide an `Idempotency-Key` header with each creation request.
+	// The key is stored and honoured for at least 24 hours; the retention period can be longer.
+	// - Each key can be used to create only one supplier. Reusing a previously used key returns a `409` error, regardless of the request payload.
+	// - Failed requests do not consume the key, so you can safely retry a failed request with the same key.
+	//
+	// ### Required API key permissions
+	// To call this endpoint, your API key must have the following permissions (scopes):
+	//
+	// | Product | Resource | Permission | Mapped scope |
+	// |---------|----------|-------------|--------------|
+	// | **Accounting** | Suppliers | Write | `suppliers:write` |
+	//
+	// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /suppliers (the `CreateSupplier` operationId).
+	CreateSupplierWithBody(ctx context.Context, params *CreateSupplierParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateSupplier Create a supplier
+	//
+	// Create a supplier for your business.
+	//
+	// Suppliers are the accounting suppliers that your [bills](https://help.revolut.com/business/help/integrating-with-external-apps/introduction-to-billpay/) are matched against, including those synchronised from connected accounting integrations (BillPay).
+	//
+	// You must provide an `Idempotency-Key` header with each creation request.
+	// The key is stored and honoured for at least 24 hours; the retention period can be longer.
+	// - Each key can be used to create only one supplier. Reusing a previously used key returns a `409` error, regardless of the request payload.
+	// - Failed requests do not consume the key, so you can safely retry a failed request with the same key.
+	//
+	// ### Required API key permissions
+	// To call this endpoint, your API key must have the following permissions (scopes):
+	//
+	// | Product | Resource | Permission | Mapped scope |
+	// |---------|----------|-------------|--------------|
+	// | **Accounting** | Suppliers | Write | `suppliers:write` |
+	//
+	// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /suppliers (the `CreateSupplier` operationId).
+	CreateSupplier(ctx context.Context, params *CreateSupplierParams, body CreateSupplierJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetSupplierConfiguration Get the supplier creation configuration
+	//
+	// Get the supplier creation configuration for your business.
+	//
+	// The response tells you whether suppliers that you create must have a currency set (`currency_required`), and which currencies your business can use (`available_currencies`).
+	// A currency is required for some accounting integrations, such as NetSuite, QuickBooks Online, Zoho Books, and Visma eAccounting.
+	//
+	// ### Required API key permissions
+	// To call this endpoint, your API key must have the following permissions (scopes):
+	//
+	// | Product | Resource | Permission | Mapped scope |
+	// |---------|----------|-------------|--------------|
+	// | **Accounting** | Suppliers | Read | `suppliers:read` |
+	//
+	// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+	//
+	// Corresponds with GET /suppliers/configuration (the `GetSupplierConfiguration` operationId).
+	GetSupplierConfiguration(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SearchSuppliersWithBody Search suppliers by name
+	//
+	// Search suppliers by name with a case-insensitive partial match.
+	//
+	// All matching suppliers are returned, including suppliers that are linked to the same recipient in different currencies.
+	//
+	// Each supplier in the response is a simplified representation.
+	// To get the full details of a supplier, including the `creator`, [retrieve the supplier by ID](https://developer.revolut.com/docs/api/business#get-supplier).
+	//
+	// :::info
+	// The supplier search is read-only.
+	// The search request is safe to retry and does not require an `Idempotency-Key`.
+	// :::
+	//
+	// ### Required API key permissions
+	// To call this endpoint, your API key must have the following permissions (scopes):
+	//
+	// | Product | Resource | Permission | Mapped scope |
+	// |---------|----------|-------------|--------------|
+	// | **Accounting** | Suppliers | Read | `suppliers:read` |
+	//
+	// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /suppliers/search (the `SearchSuppliers` operationId).
+	SearchSuppliersWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SearchSuppliers Search suppliers by name
+	//
+	// Search suppliers by name with a case-insensitive partial match.
+	//
+	// All matching suppliers are returned, including suppliers that are linked to the same recipient in different currencies.
+	//
+	// Each supplier in the response is a simplified representation.
+	// To get the full details of a supplier, including the `creator`, [retrieve the supplier by ID](https://developer.revolut.com/docs/api/business#get-supplier).
+	//
+	// :::info
+	// The supplier search is read-only.
+	// The search request is safe to retry and does not require an `Idempotency-Key`.
+	// :::
+	//
+	// ### Required API key permissions
+	// To call this endpoint, your API key must have the following permissions (scopes):
+	//
+	// | Product | Resource | Permission | Mapped scope |
+	// |---------|----------|-------------|--------------|
+	// | **Accounting** | Suppliers | Read | `suppliers:read` |
+	//
+	// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /suppliers/search (the `SearchSuppliers` operationId).
+	SearchSuppliers(ctx context.Context, body SearchSuppliersJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ArchiveSupplier Archive a supplier
+	//
+	// Archive a supplier, based on its ID.
+	//
+	// Archiving is a soft delete: the supplier is archived, not deleted.
+	// Historical records that reference the supplier, such as bills, keep a snapshot of its details.
+	// Repeating the request for an already archived supplier returns a `404` error.
+	//
+	// :::note
+	// Suppliers managed by a connected accounting integration, and suppliers with an export to the integration in progress, cannot be archived.
+	// :::
+	//
+	// A successful response does not get any content in return.
+	//
+	// ### Required API key permissions
+	// To call this endpoint, your API key must have the following permissions (scopes):
+	//
+	// | Product | Resource | Permission | Mapped scope |
+	// |---------|----------|-------------|--------------|
+	// | **Accounting** | Suppliers | Write | `suppliers:write` |
+	//
+	// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+	//
+	// Corresponds with DELETE /suppliers/{id} (the `ArchiveSupplier` operationId).
+	ArchiveSupplier(ctx context.Context, id openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetSupplier Retrieve supplier details
+	//
+	// Get the details of a specific supplier, based on its ID.
+	//
+	// Returns suppliers in `active` or `pending` state.
+	// Archived suppliers return a `404` error.
+	//
+	// ### Required API key permissions
+	// To call this endpoint, your API key must have the following permissions (scopes):
+	//
+	// | Product | Resource | Permission | Mapped scope |
+	// |---------|----------|-------------|--------------|
+	// | **Accounting** | Suppliers | Read | `suppliers:read` |
+	//
+	// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+	//
+	// Corresponds with GET /suppliers/{id} (the `GetSupplier` operationId).
+	GetSupplier(ctx context.Context, id openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateSupplierWithBody Update a supplier
+	//
+	// Update a supplier, based on its ID.
+	//
+	// You can update only the supplier's `name` and `email`. The currency of a supplier cannot be changed.
+	// Updates apply to active suppliers only: pending, archived and deleted suppliers return a `404` error.
+	//
+	// To clear the manual email override, send an explicit `null` value for `email`.
+	// Omitting the field preserves the current override.
+	//
+	// The request uses JSON Merge Patch semantics.
+	// The `application/merge-patch+json` content type is recommended; `application/json` is also accepted.
+	//
+	// :::note
+	// Suppliers managed by a connected accounting integration cannot be renamed.
+	// You can still update their email override, even when an export to the integration is in progress.
+	// :::
+	//
+	// A successful response does not get any content in return.
+	// [Retrieve the supplier](https://developer.revolut.com/docs/api/business#get-supplier) to read its current details.
+	//
+	// ### Required API key permissions
+	// To call this endpoint, your API key must have the following permissions (scopes):
+	//
+	// | Product | Resource | Permission | Mapped scope |
+	// |---------|----------|-------------|--------------|
+	// | **Accounting** | Suppliers | Write | `suppliers:write` |
+	//
+	// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PATCH /suppliers/{id} (the `UpdateSupplier` operationId).
+	UpdateSupplierWithBody(ctx context.Context, id openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateSupplier Update a supplier
+	//
+	// Update a supplier, based on its ID.
+	//
+	// You can update only the supplier's `name` and `email`. The currency of a supplier cannot be changed.
+	// Updates apply to active suppliers only: pending, archived and deleted suppliers return a `404` error.
+	//
+	// To clear the manual email override, send an explicit `null` value for `email`.
+	// Omitting the field preserves the current override.
+	//
+	// The request uses JSON Merge Patch semantics.
+	// The `application/merge-patch+json` content type is recommended; `application/json` is also accepted.
+	//
+	// :::note
+	// Suppliers managed by a connected accounting integration cannot be renamed.
+	// You can still update their email override, even when an export to the integration is in progress.
+	// :::
+	//
+	// A successful response does not get any content in return.
+	// [Retrieve the supplier](https://developer.revolut.com/docs/api/business#get-supplier) to read its current details.
+	//
+	// ### Required API key permissions
+	// To call this endpoint, your API key must have the following permissions (scopes):
+	//
+	// | Product | Resource | Permission | Mapped scope |
+	// |---------|----------|-------------|--------------|
+	// | **Accounting** | Suppliers | Write | `suppliers:write` |
+	//
+	// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PATCH /suppliers/{id} (the `UpdateSupplier` operationId).
+	UpdateSupplier(ctx context.Context, id openapi_types.UUID, body UpdateSupplierJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateSupplierWithApplicationMergePatchPlusJSONBody Update a supplier
+	//
+	// Update a supplier, based on its ID.
+	//
+	// You can update only the supplier's `name` and `email`. The currency of a supplier cannot be changed.
+	// Updates apply to active suppliers only: pending, archived and deleted suppliers return a `404` error.
+	//
+	// To clear the manual email override, send an explicit `null` value for `email`.
+	// Omitting the field preserves the current override.
+	//
+	// The request uses JSON Merge Patch semantics.
+	// The `application/merge-patch+json` content type is recommended; `application/json` is also accepted.
+	//
+	// :::note
+	// Suppliers managed by a connected accounting integration cannot be renamed.
+	// You can still update their email override, even when an export to the integration is in progress.
+	// :::
+	//
+	// A successful response does not get any content in return.
+	// [Retrieve the supplier](https://developer.revolut.com/docs/api/business#get-supplier) to read its current details.
+	//
+	// ### Required API key permissions
+	// To call this endpoint, your API key must have the following permissions (scopes):
+	//
+	// | Product | Resource | Permission | Mapped scope |
+	// |---------|----------|-------------|--------------|
+	// | **Accounting** | Suppliers | Write | `suppliers:write` |
+	//
+	// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+	//
+	// Takes a body of the `application/merge-patch+json` content type.
+	//
+	// Corresponds with PATCH /suppliers/{id} (the `UpdateSupplier` operationId).
+	UpdateSupplierWithApplicationMergePatchPlusJSONBody(ctx context.Context, id openapi_types.UUID, body UpdateSupplierApplicationMergePatchPlusJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ReplaceSupplierRecipientsWithBody Replace a supplier's recipients
+	//
+	// Replace the complete recipient mapping set of a supplier, based on its ID.
+	//
+	// The request atomically replaces the supplier's existing recipient mappings with the provided set.
+	// - Send an empty `recipients` array to remove all mappings from the supplier.
+	// - Set `reassign` to `true` to move recipient mappings that conflict with the supplier's currency from another supplier to this one. The other supplier keeps its mappings in non-conflicting currencies.
+	// - A request can contain at most 100 recipients. Duplicate recipients are deduplicated.
+	//
+	// A successful response does not get any content in return.
+	//
+	// ### Required API key permissions
+	// To call this endpoint, your API key must have the following permissions (scopes):
+	//
+	// | Product | Resource | Permission | Mapped scope |
+	// |---------|----------|-------------|--------------|
+	// | **Accounting** | Suppliers | Write | `suppliers:write` |
+	//
+	// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PUT /suppliers/{id}/recipients (the `ReplaceSupplierRecipients` operationId).
+	ReplaceSupplierRecipientsWithBody(ctx context.Context, id openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ReplaceSupplierRecipients Replace a supplier's recipients
+	//
+	// Replace the complete recipient mapping set of a supplier, based on its ID.
+	//
+	// The request atomically replaces the supplier's existing recipient mappings with the provided set.
+	// - Send an empty `recipients` array to remove all mappings from the supplier.
+	// - Set `reassign` to `true` to move recipient mappings that conflict with the supplier's currency from another supplier to this one. The other supplier keeps its mappings in non-conflicting currencies.
+	// - A request can contain at most 100 recipients. Duplicate recipients are deduplicated.
+	//
+	// A successful response does not get any content in return.
+	//
+	// ### Required API key permissions
+	// To call this endpoint, your API key must have the following permissions (scopes):
+	//
+	// | Product | Resource | Permission | Mapped scope |
+	// |---------|----------|-------------|--------------|
+	// | **Accounting** | Suppliers | Write | `suppliers:write` |
+	//
+	// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PUT /suppliers/{id}/recipients (the `ReplaceSupplierRecipients` operationId).
+	ReplaceSupplierRecipients(ctx context.Context, id openapi_types.UUID, body ReplaceSupplierRecipientsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetTaxRates Retrieve a list of tax rates
 	//
@@ -16080,6 +17000,496 @@ func (c *Client) SimulateTransferStateUpdate(ctx context.Context, id openapi_typ
 	return c.Client.Do(req)
 }
 
+// GetSuppliers Retrieve a list of suppliers
+//
+// Retrieve a list of suppliers for your business.
+//
+// The list includes suppliers in `active` and `pending` state.
+// Results are sorted by the `created_at` date in reverse chronological order.
+// Suppliers created at the same time are sorted by supplier ID in descending order.
+// The list is **paginated**. The default page size is 100, and you can request up to 500 suppliers per page.
+//   - If the number of results exceeds the page size, the response also returns a cursor for the next page under `next_page_token`.
+//     To get the next page of results, make a new request using that `next_page_token` value in `page_token`.
+//   - If the number of results is smaller than the page size, `next_page_token` is not returned.
+//
+// You can narrow down the results by creation date with the `from` and `to` parameters. Both bounds are inclusive.
+//
+// Each supplier in the response is a simplified representation.
+// To get the full details of a supplier, including the `creator`, [retrieve the supplier by ID](https://developer.revolut.com/docs/api/business#get-supplier).
+//
+// :::note
+// To look up suppliers by recipient, provide all three recipient lookup parameters together: `counterparty_id`, `recipient_id`, and `recipient_type`.
+// This lookup returns every supplier that is mapped to the recipient, including suppliers linked to the same recipient in different currencies.
+// Each supplier appears once in the results, and normal pagination applies.
+// :::
+//
+// ### Required API key permissions
+// To call this endpoint, your API key must have the following permissions (scopes):
+//
+// | Product | Resource | Permission | Mapped scope |
+// |---------|----------|-------------|--------------|
+// | **Accounting** | Suppliers | Read | `suppliers:read` |
+//
+// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+//
+// Corresponds with GET /suppliers (the `GetSuppliers` operationId).
+func (c *Client) GetSuppliers(ctx context.Context, params *GetSuppliersParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetSuppliersRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateSupplierWithBody Create a supplier
+//
+// Create a supplier for your business.
+//
+// Suppliers are the accounting suppliers that your [bills](https://help.revolut.com/business/help/integrating-with-external-apps/introduction-to-billpay/) are matched against, including those synchronised from connected accounting integrations (BillPay).
+//
+// You must provide an `Idempotency-Key` header with each creation request.
+// The key is stored and honoured for at least 24 hours; the retention period can be longer.
+// - Each key can be used to create only one supplier. Reusing a previously used key returns a `409` error, regardless of the request payload.
+// - Failed requests do not consume the key, so you can safely retry a failed request with the same key.
+//
+// ### Required API key permissions
+// To call this endpoint, your API key must have the following permissions (scopes):
+//
+// | Product | Resource | Permission | Mapped scope |
+// |---------|----------|-------------|--------------|
+// | **Accounting** | Suppliers | Write | `suppliers:write` |
+//
+// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /suppliers (the `CreateSupplier` operationId).
+func (c *Client) CreateSupplierWithBody(ctx context.Context, params *CreateSupplierParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateSupplierRequestWithBody(c.Server, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateSupplier Create a supplier
+//
+// Create a supplier for your business.
+//
+// Suppliers are the accounting suppliers that your [bills](https://help.revolut.com/business/help/integrating-with-external-apps/introduction-to-billpay/) are matched against, including those synchronised from connected accounting integrations (BillPay).
+//
+// You must provide an `Idempotency-Key` header with each creation request.
+// The key is stored and honoured for at least 24 hours; the retention period can be longer.
+// - Each key can be used to create only one supplier. Reusing a previously used key returns a `409` error, regardless of the request payload.
+// - Failed requests do not consume the key, so you can safely retry a failed request with the same key.
+//
+// ### Required API key permissions
+// To call this endpoint, your API key must have the following permissions (scopes):
+//
+// | Product | Resource | Permission | Mapped scope |
+// |---------|----------|-------------|--------------|
+// | **Accounting** | Suppliers | Write | `suppliers:write` |
+//
+// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /suppliers (the `CreateSupplier` operationId).
+func (c *Client) CreateSupplier(ctx context.Context, params *CreateSupplierParams, body CreateSupplierJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateSupplierRequest(c.Server, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetSupplierConfiguration Get the supplier creation configuration
+//
+// Get the supplier creation configuration for your business.
+//
+// The response tells you whether suppliers that you create must have a currency set (`currency_required`), and which currencies your business can use (`available_currencies`).
+// A currency is required for some accounting integrations, such as NetSuite, QuickBooks Online, Zoho Books, and Visma eAccounting.
+//
+// ### Required API key permissions
+// To call this endpoint, your API key must have the following permissions (scopes):
+//
+// | Product | Resource | Permission | Mapped scope |
+// |---------|----------|-------------|--------------|
+// | **Accounting** | Suppliers | Read | `suppliers:read` |
+//
+// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+//
+// Corresponds with GET /suppliers/configuration (the `GetSupplierConfiguration` operationId).
+func (c *Client) GetSupplierConfiguration(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetSupplierConfigurationRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SearchSuppliersWithBody Search suppliers by name
+//
+// Search suppliers by name with a case-insensitive partial match.
+//
+// All matching suppliers are returned, including suppliers that are linked to the same recipient in different currencies.
+//
+// Each supplier in the response is a simplified representation.
+// To get the full details of a supplier, including the `creator`, [retrieve the supplier by ID](https://developer.revolut.com/docs/api/business#get-supplier).
+//
+// :::info
+// The supplier search is read-only.
+// The search request is safe to retry and does not require an `Idempotency-Key`.
+// :::
+//
+// ### Required API key permissions
+// To call this endpoint, your API key must have the following permissions (scopes):
+//
+// | Product | Resource | Permission | Mapped scope |
+// |---------|----------|-------------|--------------|
+// | **Accounting** | Suppliers | Read | `suppliers:read` |
+//
+// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /suppliers/search (the `SearchSuppliers` operationId).
+func (c *Client) SearchSuppliersWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSearchSuppliersRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SearchSuppliers Search suppliers by name
+//
+// Search suppliers by name with a case-insensitive partial match.
+//
+// All matching suppliers are returned, including suppliers that are linked to the same recipient in different currencies.
+//
+// Each supplier in the response is a simplified representation.
+// To get the full details of a supplier, including the `creator`, [retrieve the supplier by ID](https://developer.revolut.com/docs/api/business#get-supplier).
+//
+// :::info
+// The supplier search is read-only.
+// The search request is safe to retry and does not require an `Idempotency-Key`.
+// :::
+//
+// ### Required API key permissions
+// To call this endpoint, your API key must have the following permissions (scopes):
+//
+// | Product | Resource | Permission | Mapped scope |
+// |---------|----------|-------------|--------------|
+// | **Accounting** | Suppliers | Read | `suppliers:read` |
+//
+// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /suppliers/search (the `SearchSuppliers` operationId).
+func (c *Client) SearchSuppliers(ctx context.Context, body SearchSuppliersJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSearchSuppliersRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ArchiveSupplier Archive a supplier
+//
+// Archive a supplier, based on its ID.
+//
+// Archiving is a soft delete: the supplier is archived, not deleted.
+// Historical records that reference the supplier, such as bills, keep a snapshot of its details.
+// Repeating the request for an already archived supplier returns a `404` error.
+//
+// :::note
+// Suppliers managed by a connected accounting integration, and suppliers with an export to the integration in progress, cannot be archived.
+// :::
+//
+// A successful response does not get any content in return.
+//
+// ### Required API key permissions
+// To call this endpoint, your API key must have the following permissions (scopes):
+//
+// | Product | Resource | Permission | Mapped scope |
+// |---------|----------|-------------|--------------|
+// | **Accounting** | Suppliers | Write | `suppliers:write` |
+//
+// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+//
+// Corresponds with DELETE /suppliers/{id} (the `ArchiveSupplier` operationId).
+func (c *Client) ArchiveSupplier(ctx context.Context, id openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewArchiveSupplierRequest(c.Server, id)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetSupplier Retrieve supplier details
+//
+// Get the details of a specific supplier, based on its ID.
+//
+// Returns suppliers in `active` or `pending` state.
+// Archived suppliers return a `404` error.
+//
+// ### Required API key permissions
+// To call this endpoint, your API key must have the following permissions (scopes):
+//
+// | Product | Resource | Permission | Mapped scope |
+// |---------|----------|-------------|--------------|
+// | **Accounting** | Suppliers | Read | `suppliers:read` |
+//
+// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+//
+// Corresponds with GET /suppliers/{id} (the `GetSupplier` operationId).
+func (c *Client) GetSupplier(ctx context.Context, id openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetSupplierRequest(c.Server, id)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdateSupplierWithBody Update a supplier
+//
+// Update a supplier, based on its ID.
+//
+// You can update only the supplier's `name` and `email`. The currency of a supplier cannot be changed.
+// Updates apply to active suppliers only: pending, archived and deleted suppliers return a `404` error.
+//
+// To clear the manual email override, send an explicit `null` value for `email`.
+// Omitting the field preserves the current override.
+//
+// The request uses JSON Merge Patch semantics.
+// The `application/merge-patch+json` content type is recommended; `application/json` is also accepted.
+//
+// :::note
+// Suppliers managed by a connected accounting integration cannot be renamed.
+// You can still update their email override, even when an export to the integration is in progress.
+// :::
+//
+// A successful response does not get any content in return.
+// [Retrieve the supplier](https://developer.revolut.com/docs/api/business#get-supplier) to read its current details.
+//
+// ### Required API key permissions
+// To call this endpoint, your API key must have the following permissions (scopes):
+//
+// | Product | Resource | Permission | Mapped scope |
+// |---------|----------|-------------|--------------|
+// | **Accounting** | Suppliers | Write | `suppliers:write` |
+//
+// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PATCH /suppliers/{id} (the `UpdateSupplier` operationId).
+func (c *Client) UpdateSupplierWithBody(ctx context.Context, id openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateSupplierRequestWithBody(c.Server, id, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdateSupplier Update a supplier
+//
+// Update a supplier, based on its ID.
+//
+// You can update only the supplier's `name` and `email`. The currency of a supplier cannot be changed.
+// Updates apply to active suppliers only: pending, archived and deleted suppliers return a `404` error.
+//
+// To clear the manual email override, send an explicit `null` value for `email`.
+// Omitting the field preserves the current override.
+//
+// The request uses JSON Merge Patch semantics.
+// The `application/merge-patch+json` content type is recommended; `application/json` is also accepted.
+//
+// :::note
+// Suppliers managed by a connected accounting integration cannot be renamed.
+// You can still update their email override, even when an export to the integration is in progress.
+// :::
+//
+// A successful response does not get any content in return.
+// [Retrieve the supplier](https://developer.revolut.com/docs/api/business#get-supplier) to read its current details.
+//
+// ### Required API key permissions
+// To call this endpoint, your API key must have the following permissions (scopes):
+//
+// | Product | Resource | Permission | Mapped scope |
+// |---------|----------|-------------|--------------|
+// | **Accounting** | Suppliers | Write | `suppliers:write` |
+//
+// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PATCH /suppliers/{id} (the `UpdateSupplier` operationId).
+func (c *Client) UpdateSupplier(ctx context.Context, id openapi_types.UUID, body UpdateSupplierJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateSupplierRequest(c.Server, id, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdateSupplierWithApplicationMergePatchPlusJSONBody Update a supplier
+//
+// Update a supplier, based on its ID.
+//
+// You can update only the supplier's `name` and `email`. The currency of a supplier cannot be changed.
+// Updates apply to active suppliers only: pending, archived and deleted suppliers return a `404` error.
+//
+// To clear the manual email override, send an explicit `null` value for `email`.
+// Omitting the field preserves the current override.
+//
+// The request uses JSON Merge Patch semantics.
+// The `application/merge-patch+json` content type is recommended; `application/json` is also accepted.
+//
+// :::note
+// Suppliers managed by a connected accounting integration cannot be renamed.
+// You can still update their email override, even when an export to the integration is in progress.
+// :::
+//
+// A successful response does not get any content in return.
+// [Retrieve the supplier](https://developer.revolut.com/docs/api/business#get-supplier) to read its current details.
+//
+// ### Required API key permissions
+// To call this endpoint, your API key must have the following permissions (scopes):
+//
+// | Product | Resource | Permission | Mapped scope |
+// |---------|----------|-------------|--------------|
+// | **Accounting** | Suppliers | Write | `suppliers:write` |
+//
+// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+//
+// Takes a body of the `application/merge-patch+json` content type.
+//
+// Corresponds with PATCH /suppliers/{id} (the `UpdateSupplier` operationId).
+func (c *Client) UpdateSupplierWithApplicationMergePatchPlusJSONBody(ctx context.Context, id openapi_types.UUID, body UpdateSupplierApplicationMergePatchPlusJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateSupplierRequestWithApplicationMergePatchPlusJSONBody(c.Server, id, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ReplaceSupplierRecipientsWithBody Replace a supplier's recipients
+//
+// Replace the complete recipient mapping set of a supplier, based on its ID.
+//
+// The request atomically replaces the supplier's existing recipient mappings with the provided set.
+// - Send an empty `recipients` array to remove all mappings from the supplier.
+// - Set `reassign` to `true` to move recipient mappings that conflict with the supplier's currency from another supplier to this one. The other supplier keeps its mappings in non-conflicting currencies.
+// - A request can contain at most 100 recipients. Duplicate recipients are deduplicated.
+//
+// A successful response does not get any content in return.
+//
+// ### Required API key permissions
+// To call this endpoint, your API key must have the following permissions (scopes):
+//
+// | Product | Resource | Permission | Mapped scope |
+// |---------|----------|-------------|--------------|
+// | **Accounting** | Suppliers | Write | `suppliers:write` |
+//
+// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PUT /suppliers/{id}/recipients (the `ReplaceSupplierRecipients` operationId).
+func (c *Client) ReplaceSupplierRecipientsWithBody(ctx context.Context, id openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewReplaceSupplierRecipientsRequestWithBody(c.Server, id, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ReplaceSupplierRecipients Replace a supplier's recipients
+//
+// Replace the complete recipient mapping set of a supplier, based on its ID.
+//
+// The request atomically replaces the supplier's existing recipient mappings with the provided set.
+// - Send an empty `recipients` array to remove all mappings from the supplier.
+// - Set `reassign` to `true` to move recipient mappings that conflict with the supplier's currency from another supplier to this one. The other supplier keeps its mappings in non-conflicting currencies.
+// - A request can contain at most 100 recipients. Duplicate recipients are deduplicated.
+//
+// A successful response does not get any content in return.
+//
+// ### Required API key permissions
+// To call this endpoint, your API key must have the following permissions (scopes):
+//
+// | Product | Resource | Permission | Mapped scope |
+// |---------|----------|-------------|--------------|
+// | **Accounting** | Suppliers | Write | `suppliers:write` |
+//
+// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PUT /suppliers/{id}/recipients (the `ReplaceSupplierRecipients` operationId).
+func (c *Client) ReplaceSupplierRecipients(ctx context.Context, id openapi_types.UUID, body ReplaceSupplierRecipientsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewReplaceSupplierRecipientsRequest(c.Server, id, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // GetTaxRates Retrieve a list of tax rates
 //
 // Get available tax rates based on the provided query criteria.
@@ -20908,6 +22318,437 @@ func NewSimulateTransferStateUpdateRequest(server string, id openapi_types.UUID,
 	return req, nil
 }
 
+// NewGetSuppliersRequest constructs an http.Request for the GetSuppliers method
+func NewGetSuppliersRequest(server string, params *GetSuppliersParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/suppliers")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.PageToken != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "page_token", *params.PageToken, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.From != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "from", *params.From, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: "date-time"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.To != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "to", *params.To, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: "date-time"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Currency != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "currency", *params.Currency, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "array", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.CounterpartyId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "counterparty_id", *params.CounterpartyId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: "uuid"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.RecipientId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "recipient_id", *params.RecipientId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: "uuid"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.RecipientType != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "recipient_type", *params.RecipientType, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewCreateSupplierRequest calls the generic CreateSupplier builder with application/json body
+func NewCreateSupplierRequest(server string, params *CreateSupplierParams, body CreateSupplierJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewCreateSupplierRequestWithBody(server, params, "application/json", bodyReader)
+}
+
+// NewCreateSupplierRequestWithBody constructs an http.Request for the CreateSupplier method, with any body, and a specified content type
+func NewCreateSupplierRequestWithBody(server string, params *CreateSupplierParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/suppliers")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Idempotency-Key", params.IdempotencyKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: "uuid"})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("Idempotency-Key", headerParam0)
+
+	}
+
+	return req, nil
+}
+
+// NewGetSupplierConfigurationRequest constructs an http.Request for the GetSupplierConfiguration method
+func NewGetSupplierConfigurationRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/suppliers/configuration")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewSearchSuppliersRequest calls the generic SearchSuppliers builder with application/json body
+func NewSearchSuppliersRequest(server string, body SearchSuppliersJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewSearchSuppliersRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewSearchSuppliersRequestWithBody constructs an http.Request for the SearchSuppliers method, with any body, and a specified content type
+func NewSearchSuppliersRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/suppliers/search")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewArchiveSupplierRequest constructs an http.Request for the ArchiveSupplier method
+func NewArchiveSupplierRequest(server string, id openapi_types.UUID) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/suppliers/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetSupplierRequest constructs an http.Request for the GetSupplier method
+func NewGetSupplierRequest(server string, id openapi_types.UUID) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/suppliers/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewUpdateSupplierRequest calls the generic UpdateSupplier builder with application/json body
+func NewUpdateSupplierRequest(server string, id openapi_types.UUID, body UpdateSupplierJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewUpdateSupplierRequestWithBody(server, id, "application/json", bodyReader)
+}
+
+// NewUpdateSupplierRequestWithApplicationMergePatchPlusJSONBody calls the generic UpdateSupplier builder with application/merge-patch+json body
+func NewUpdateSupplierRequestWithApplicationMergePatchPlusJSONBody(server string, id openapi_types.UUID, body UpdateSupplierApplicationMergePatchPlusJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewUpdateSupplierRequestWithBody(server, id, "application/merge-patch+json", bodyReader)
+}
+
+// NewUpdateSupplierRequestWithBody constructs an http.Request for the UpdateSupplier method, with any body, and a specified content type
+func NewUpdateSupplierRequestWithBody(server string, id openapi_types.UUID, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/suppliers/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPatch, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewReplaceSupplierRecipientsRequest calls the generic ReplaceSupplierRecipients builder with application/json body
+func NewReplaceSupplierRecipientsRequest(server string, id openapi_types.UUID, body ReplaceSupplierRecipientsJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewReplaceSupplierRecipientsRequestWithBody(server, id, "application/json", bodyReader)
+}
+
+// NewReplaceSupplierRecipientsRequestWithBody constructs an http.Request for the ReplaceSupplierRecipients method, with any body, and a specified content type
+func NewReplaceSupplierRecipientsRequestWithBody(server string, id openapi_types.UUID, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/suppliers/%s/recipients", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPut, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewGetTaxRatesRequest constructs an http.Request for the GetTaxRates method
 func NewGetTaxRatesRequest(server string, params *GetTaxRatesParams) (*http.Request, error) {
 	var err error
@@ -25373,6 +27214,374 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with POST /sandbox/transactions/{id}/{action} (the `SimulateTransferStateUpdate` operationId).
 	SimulateTransferStateUpdateWithResponse(ctx context.Context, id openapi_types.UUID, action SimulateTransferStateUpdateParamsAction, reqEditors ...RequestEditorFn) (*SimulateTransferStateUpdateResponse, error)
+
+	// GetSuppliersWithResponse Retrieve a list of suppliers
+	//
+	// Retrieve a list of suppliers for your business.
+	//
+	// The list includes suppliers in `active` and `pending` state.
+	// Results are sorted by the `created_at` date in reverse chronological order.
+	// Suppliers created at the same time are sorted by supplier ID in descending order.
+	// The list is **paginated**. The default page size is 100, and you can request up to 500 suppliers per page.
+	// - If the number of results exceeds the page size, the response also returns a cursor for the next page under `next_page_token`.
+	//   To get the next page of results, make a new request using that `next_page_token` value in `page_token`.
+	// - If the number of results is smaller than the page size, `next_page_token` is not returned.
+	//
+	// You can narrow down the results by creation date with the `from` and `to` parameters. Both bounds are inclusive.
+	//
+	// Each supplier in the response is a simplified representation.
+	// To get the full details of a supplier, including the `creator`, [retrieve the supplier by ID](https://developer.revolut.com/docs/api/business#get-supplier).
+	//
+	// :::note
+	// To look up suppliers by recipient, provide all three recipient lookup parameters together: `counterparty_id`, `recipient_id`, and `recipient_type`.
+	// This lookup returns every supplier that is mapped to the recipient, including suppliers linked to the same recipient in different currencies.
+	// Each supplier appears once in the results, and normal pagination applies.
+	// :::
+	//
+	// ### Required API key permissions
+	// To call this endpoint, your API key must have the following permissions (scopes):
+	//
+	// | Product | Resource | Permission | Mapped scope |
+	// |---------|----------|-------------|--------------|
+	// | **Accounting** | Suppliers | Read | `suppliers:read` |
+	//
+	// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /suppliers (the `GetSuppliers` operationId).
+	GetSuppliersWithResponse(ctx context.Context, params *GetSuppliersParams, reqEditors ...RequestEditorFn) (*GetSuppliersResponse, error)
+
+	// CreateSupplierWithBodyWithResponse Create a supplier
+	//
+	// Create a supplier for your business.
+	//
+	// Suppliers are the accounting suppliers that your [bills](https://help.revolut.com/business/help/integrating-with-external-apps/introduction-to-billpay/) are matched against, including those synchronised from connected accounting integrations (BillPay).
+	//
+	// You must provide an `Idempotency-Key` header with each creation request.
+	// The key is stored and honoured for at least 24 hours; the retention period can be longer.
+	// - Each key can be used to create only one supplier. Reusing a previously used key returns a `409` error, regardless of the request payload.
+	// - Failed requests do not consume the key, so you can safely retry a failed request with the same key.
+	//
+	// ### Required API key permissions
+	// To call this endpoint, your API key must have the following permissions (scopes):
+	//
+	// | Product | Resource | Permission | Mapped scope |
+	// |---------|----------|-------------|--------------|
+	// | **Accounting** | Suppliers | Write | `suppliers:write` |
+	//
+	// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /suppliers (the `CreateSupplier` operationId).
+	CreateSupplierWithBodyWithResponse(ctx context.Context, params *CreateSupplierParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateSupplierResponse, error)
+
+	// CreateSupplierWithResponse Create a supplier
+	//
+	// Create a supplier for your business.
+	//
+	// Suppliers are the accounting suppliers that your [bills](https://help.revolut.com/business/help/integrating-with-external-apps/introduction-to-billpay/) are matched against, including those synchronised from connected accounting integrations (BillPay).
+	//
+	// You must provide an `Idempotency-Key` header with each creation request.
+	// The key is stored and honoured for at least 24 hours; the retention period can be longer.
+	// - Each key can be used to create only one supplier. Reusing a previously used key returns a `409` error, regardless of the request payload.
+	// - Failed requests do not consume the key, so you can safely retry a failed request with the same key.
+	//
+	// ### Required API key permissions
+	// To call this endpoint, your API key must have the following permissions (scopes):
+	//
+	// | Product | Resource | Permission | Mapped scope |
+	// |---------|----------|-------------|--------------|
+	// | **Accounting** | Suppliers | Write | `suppliers:write` |
+	//
+	// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /suppliers (the `CreateSupplier` operationId).
+	CreateSupplierWithResponse(ctx context.Context, params *CreateSupplierParams, body CreateSupplierJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateSupplierResponse, error)
+
+	// GetSupplierConfigurationWithResponse Get the supplier creation configuration
+	//
+	// Get the supplier creation configuration for your business.
+	//
+	// The response tells you whether suppliers that you create must have a currency set (`currency_required`), and which currencies your business can use (`available_currencies`).
+	// A currency is required for some accounting integrations, such as NetSuite, QuickBooks Online, Zoho Books, and Visma eAccounting.
+	//
+	// ### Required API key permissions
+	// To call this endpoint, your API key must have the following permissions (scopes):
+	//
+	// | Product | Resource | Permission | Mapped scope |
+	// |---------|----------|-------------|--------------|
+	// | **Accounting** | Suppliers | Read | `suppliers:read` |
+	//
+	// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /suppliers/configuration (the `GetSupplierConfiguration` operationId).
+	GetSupplierConfigurationWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetSupplierConfigurationResponse, error)
+
+	// SearchSuppliersWithBodyWithResponse Search suppliers by name
+	//
+	// Search suppliers by name with a case-insensitive partial match.
+	//
+	// All matching suppliers are returned, including suppliers that are linked to the same recipient in different currencies.
+	//
+	// Each supplier in the response is a simplified representation.
+	// To get the full details of a supplier, including the `creator`, [retrieve the supplier by ID](https://developer.revolut.com/docs/api/business#get-supplier).
+	//
+	// :::info
+	// The supplier search is read-only.
+	// The search request is safe to retry and does not require an `Idempotency-Key`.
+	// :::
+	//
+	// ### Required API key permissions
+	// To call this endpoint, your API key must have the following permissions (scopes):
+	//
+	// | Product | Resource | Permission | Mapped scope |
+	// |---------|----------|-------------|--------------|
+	// | **Accounting** | Suppliers | Read | `suppliers:read` |
+	//
+	// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /suppliers/search (the `SearchSuppliers` operationId).
+	SearchSuppliersWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SearchSuppliersResponse, error)
+
+	// SearchSuppliersWithResponse Search suppliers by name
+	//
+	// Search suppliers by name with a case-insensitive partial match.
+	//
+	// All matching suppliers are returned, including suppliers that are linked to the same recipient in different currencies.
+	//
+	// Each supplier in the response is a simplified representation.
+	// To get the full details of a supplier, including the `creator`, [retrieve the supplier by ID](https://developer.revolut.com/docs/api/business#get-supplier).
+	//
+	// :::info
+	// The supplier search is read-only.
+	// The search request is safe to retry and does not require an `Idempotency-Key`.
+	// :::
+	//
+	// ### Required API key permissions
+	// To call this endpoint, your API key must have the following permissions (scopes):
+	//
+	// | Product | Resource | Permission | Mapped scope |
+	// |---------|----------|-------------|--------------|
+	// | **Accounting** | Suppliers | Read | `suppliers:read` |
+	//
+	// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /suppliers/search (the `SearchSuppliers` operationId).
+	SearchSuppliersWithResponse(ctx context.Context, body SearchSuppliersJSONRequestBody, reqEditors ...RequestEditorFn) (*SearchSuppliersResponse, error)
+
+	// ArchiveSupplierWithResponse Archive a supplier
+	//
+	// Archive a supplier, based on its ID.
+	//
+	// Archiving is a soft delete: the supplier is archived, not deleted.
+	// Historical records that reference the supplier, such as bills, keep a snapshot of its details.
+	// Repeating the request for an already archived supplier returns a `404` error.
+	//
+	// :::note
+	// Suppliers managed by a connected accounting integration, and suppliers with an export to the integration in progress, cannot be archived.
+	// :::
+	//
+	// A successful response does not get any content in return.
+	//
+	// ### Required API key permissions
+	// To call this endpoint, your API key must have the following permissions (scopes):
+	//
+	// | Product | Resource | Permission | Mapped scope |
+	// |---------|----------|-------------|--------------|
+	// | **Accounting** | Suppliers | Write | `suppliers:write` |
+	//
+	// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with DELETE /suppliers/{id} (the `ArchiveSupplier` operationId).
+	ArchiveSupplierWithResponse(ctx context.Context, id openapi_types.UUID, reqEditors ...RequestEditorFn) (*ArchiveSupplierResponse, error)
+
+	// GetSupplierWithResponse Retrieve supplier details
+	//
+	// Get the details of a specific supplier, based on its ID.
+	//
+	// Returns suppliers in `active` or `pending` state.
+	// Archived suppliers return a `404` error.
+	//
+	// ### Required API key permissions
+	// To call this endpoint, your API key must have the following permissions (scopes):
+	//
+	// | Product | Resource | Permission | Mapped scope |
+	// |---------|----------|-------------|--------------|
+	// | **Accounting** | Suppliers | Read | `suppliers:read` |
+	//
+	// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /suppliers/{id} (the `GetSupplier` operationId).
+	GetSupplierWithResponse(ctx context.Context, id openapi_types.UUID, reqEditors ...RequestEditorFn) (*GetSupplierResponse, error)
+
+	// UpdateSupplierWithBodyWithResponse Update a supplier
+	//
+	// Update a supplier, based on its ID.
+	//
+	// You can update only the supplier's `name` and `email`. The currency of a supplier cannot be changed.
+	// Updates apply to active suppliers only: pending, archived and deleted suppliers return a `404` error.
+	//
+	// To clear the manual email override, send an explicit `null` value for `email`.
+	// Omitting the field preserves the current override.
+	//
+	// The request uses JSON Merge Patch semantics.
+	// The `application/merge-patch+json` content type is recommended; `application/json` is also accepted.
+	//
+	// :::note
+	// Suppliers managed by a connected accounting integration cannot be renamed.
+	// You can still update their email override, even when an export to the integration is in progress.
+	// :::
+	//
+	// A successful response does not get any content in return.
+	// [Retrieve the supplier](https://developer.revolut.com/docs/api/business#get-supplier) to read its current details.
+	//
+	// ### Required API key permissions
+	// To call this endpoint, your API key must have the following permissions (scopes):
+	//
+	// | Product | Resource | Permission | Mapped scope |
+	// |---------|----------|-------------|--------------|
+	// | **Accounting** | Suppliers | Write | `suppliers:write` |
+	//
+	// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /suppliers/{id} (the `UpdateSupplier` operationId).
+	UpdateSupplierWithBodyWithResponse(ctx context.Context, id openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateSupplierResponse, error)
+
+	// UpdateSupplierWithResponse Update a supplier
+	//
+	// Update a supplier, based on its ID.
+	//
+	// You can update only the supplier's `name` and `email`. The currency of a supplier cannot be changed.
+	// Updates apply to active suppliers only: pending, archived and deleted suppliers return a `404` error.
+	//
+	// To clear the manual email override, send an explicit `null` value for `email`.
+	// Omitting the field preserves the current override.
+	//
+	// The request uses JSON Merge Patch semantics.
+	// The `application/merge-patch+json` content type is recommended; `application/json` is also accepted.
+	//
+	// :::note
+	// Suppliers managed by a connected accounting integration cannot be renamed.
+	// You can still update their email override, even when an export to the integration is in progress.
+	// :::
+	//
+	// A successful response does not get any content in return.
+	// [Retrieve the supplier](https://developer.revolut.com/docs/api/business#get-supplier) to read its current details.
+	//
+	// ### Required API key permissions
+	// To call this endpoint, your API key must have the following permissions (scopes):
+	//
+	// | Product | Resource | Permission | Mapped scope |
+	// |---------|----------|-------------|--------------|
+	// | **Accounting** | Suppliers | Write | `suppliers:write` |
+	//
+	// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /suppliers/{id} (the `UpdateSupplier` operationId).
+	UpdateSupplierWithResponse(ctx context.Context, id openapi_types.UUID, body UpdateSupplierJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateSupplierResponse, error)
+
+	// UpdateSupplierWithApplicationMergePatchPlusJSONBodyWithResponse Update a supplier
+	//
+	// Update a supplier, based on its ID.
+	//
+	// You can update only the supplier's `name` and `email`. The currency of a supplier cannot be changed.
+	// Updates apply to active suppliers only: pending, archived and deleted suppliers return a `404` error.
+	//
+	// To clear the manual email override, send an explicit `null` value for `email`.
+	// Omitting the field preserves the current override.
+	//
+	// The request uses JSON Merge Patch semantics.
+	// The `application/merge-patch+json` content type is recommended; `application/json` is also accepted.
+	//
+	// :::note
+	// Suppliers managed by a connected accounting integration cannot be renamed.
+	// You can still update their email override, even when an export to the integration is in progress.
+	// :::
+	//
+	// A successful response does not get any content in return.
+	// [Retrieve the supplier](https://developer.revolut.com/docs/api/business#get-supplier) to read its current details.
+	//
+	// ### Required API key permissions
+	// To call this endpoint, your API key must have the following permissions (scopes):
+	//
+	// | Product | Resource | Permission | Mapped scope |
+	// |---------|----------|-------------|--------------|
+	// | **Accounting** | Suppliers | Write | `suppliers:write` |
+	//
+	// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+	//
+	// Takes a body of the `application/merge-patch+json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /suppliers/{id} (the `UpdateSupplier` operationId).
+	UpdateSupplierWithApplicationMergePatchPlusJSONBodyWithResponse(ctx context.Context, id openapi_types.UUID, body UpdateSupplierApplicationMergePatchPlusJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateSupplierResponse, error)
+
+	// ReplaceSupplierRecipientsWithBodyWithResponse Replace a supplier's recipients
+	//
+	// Replace the complete recipient mapping set of a supplier, based on its ID.
+	//
+	// The request atomically replaces the supplier's existing recipient mappings with the provided set.
+	// - Send an empty `recipients` array to remove all mappings from the supplier.
+	// - Set `reassign` to `true` to move recipient mappings that conflict with the supplier's currency from another supplier to this one. The other supplier keeps its mappings in non-conflicting currencies.
+	// - A request can contain at most 100 recipients. Duplicate recipients are deduplicated.
+	//
+	// A successful response does not get any content in return.
+	//
+	// ### Required API key permissions
+	// To call this endpoint, your API key must have the following permissions (scopes):
+	//
+	// | Product | Resource | Permission | Mapped scope |
+	// |---------|----------|-------------|--------------|
+	// | **Accounting** | Suppliers | Write | `suppliers:write` |
+	//
+	// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /suppliers/{id}/recipients (the `ReplaceSupplierRecipients` operationId).
+	ReplaceSupplierRecipientsWithBodyWithResponse(ctx context.Context, id openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ReplaceSupplierRecipientsResponse, error)
+
+	// ReplaceSupplierRecipientsWithResponse Replace a supplier's recipients
+	//
+	// Replace the complete recipient mapping set of a supplier, based on its ID.
+	//
+	// The request atomically replaces the supplier's existing recipient mappings with the provided set.
+	// - Send an empty `recipients` array to remove all mappings from the supplier.
+	// - Set `reassign` to `true` to move recipient mappings that conflict with the supplier's currency from another supplier to this one. The other supplier keeps its mappings in non-conflicting currencies.
+	// - A request can contain at most 100 recipients. Duplicate recipients are deduplicated.
+	//
+	// A successful response does not get any content in return.
+	//
+	// ### Required API key permissions
+	// To call this endpoint, your API key must have the following permissions (scopes):
+	//
+	// | Product | Resource | Permission | Mapped scope |
+	// |---------|----------|-------------|--------------|
+	// | **Accounting** | Suppliers | Write | `suppliers:write` |
+	//
+	// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /suppliers/{id}/recipients (the `ReplaceSupplierRecipients` operationId).
+	ReplaceSupplierRecipientsWithResponse(ctx context.Context, id openapi_types.UUID, body ReplaceSupplierRecipientsJSONRequestBody, reqEditors ...RequestEditorFn) (*ReplaceSupplierRecipientsResponse, error)
 
 	// GetTaxRatesWithResponse Retrieve a list of tax rates
 	//
@@ -34823,6 +37032,1343 @@ func (r SimulateTransferStateUpdateResponse) ContentType() string {
 	return ""
 }
 
+// GetSuppliersResponse200Headers the declared response headers of an HTTP 200 response for GetSuppliers
+type GetSuppliersResponse200Headers struct {
+	RequestId *string
+}
+
+// GetSuppliersResponse400Headers the declared response headers of an HTTP 400 response for GetSuppliers
+type GetSuppliersResponse400Headers struct {
+	RequestId *string
+}
+
+// GetSuppliersResponse401Headers the declared response headers of an HTTP 401 response for GetSuppliers
+type GetSuppliersResponse401Headers struct {
+	RequestId *string
+}
+
+// GetSuppliersResponse403Headers the declared response headers of an HTTP 403 response for GetSuppliers
+type GetSuppliersResponse403Headers struct {
+	RequestId *string
+}
+
+// GetSuppliersResponse422Headers the declared response headers of an HTTP 422 response for GetSuppliers
+type GetSuppliersResponse422Headers struct {
+	RequestId *string
+}
+
+// GetSuppliersResponse429Headers the declared response headers of an HTTP 429 response for GetSuppliers
+type GetSuppliersResponse429Headers struct {
+	RequestId  *string
+	RetryAfter *int
+}
+
+// GetSuppliersResponse500Headers the declared response headers of an HTTP 500 response for GetSuppliers
+type GetSuppliersResponse500Headers struct {
+	RequestId *string
+}
+
+// GetSuppliersResponse503Headers the declared response headers of an HTTP 503 response for GetSuppliers
+type GetSuppliersResponse503Headers struct {
+	RequestId *string
+}
+
+// GetSuppliersResponseDefaultHeaders the declared response headers of an HTTP default response for GetSuppliers
+type GetSuppliersResponseDefaultHeaders struct {
+	RequestId *string
+}
+
+type GetSuppliersResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *SupplierListResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *Error
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ForbiddenSuppliersRead
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *Error
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *TooManyRequests
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *InternalServerError
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *Error
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *UnexpectedError
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *GetSuppliersResponse200Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *GetSuppliersResponse400Headers
+	// Headers401 the parsed response headers for an HTTP 401 response
+	Headers401 *GetSuppliersResponse401Headers
+	// Headers403 the parsed response headers for an HTTP 403 response
+	Headers403 *GetSuppliersResponse403Headers
+	// Headers422 the parsed response headers for an HTTP 422 response
+	Headers422 *GetSuppliersResponse422Headers
+	// Headers429 the parsed response headers for an HTTP 429 response
+	Headers429 *GetSuppliersResponse429Headers
+	// Headers500 the parsed response headers for an HTTP 500 response
+	Headers500 *GetSuppliersResponse500Headers
+	// Headers503 the parsed response headers for an HTTP 503 response
+	Headers503 *GetSuppliersResponse503Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *GetSuppliersResponseDefaultHeaders
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetSuppliersResponse) GetJSON200() *SupplierListResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r GetSuppliersResponse) GetJSON400() *Error {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r GetSuppliersResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r GetSuppliersResponse) GetJSON403() *ForbiddenSuppliersRead {
+	return r.JSON403
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r GetSuppliersResponse) GetJSON422() *Error {
+	return r.JSON422
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r GetSuppliersResponse) GetJSON429() *TooManyRequests {
+	return r.JSON429
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r GetSuppliersResponse) GetJSON500() *InternalServerError {
+	return r.JSON500
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r GetSuppliersResponse) GetJSON503() *Error {
+	return r.JSON503
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r GetSuppliersResponse) GetJSONDefault() *UnexpectedError {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r GetSuppliersResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetSuppliersResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetSuppliersResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetSuppliersResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+// CreateSupplierResponse201Headers the declared response headers of an HTTP 201 response for CreateSupplier
+type CreateSupplierResponse201Headers struct {
+	RequestId *string
+}
+
+// CreateSupplierResponse400Headers the declared response headers of an HTTP 400 response for CreateSupplier
+type CreateSupplierResponse400Headers struct {
+	RequestId *string
+}
+
+// CreateSupplierResponse401Headers the declared response headers of an HTTP 401 response for CreateSupplier
+type CreateSupplierResponse401Headers struct {
+	RequestId *string
+}
+
+// CreateSupplierResponse403Headers the declared response headers of an HTTP 403 response for CreateSupplier
+type CreateSupplierResponse403Headers struct {
+	RequestId *string
+}
+
+// CreateSupplierResponse404Headers the declared response headers of an HTTP 404 response for CreateSupplier
+type CreateSupplierResponse404Headers struct {
+	RequestId *string
+}
+
+// CreateSupplierResponse409Headers the declared response headers of an HTTP 409 response for CreateSupplier
+type CreateSupplierResponse409Headers struct {
+	RequestId *string
+}
+
+// CreateSupplierResponse422Headers the declared response headers of an HTTP 422 response for CreateSupplier
+type CreateSupplierResponse422Headers struct {
+	RequestId *string
+}
+
+// CreateSupplierResponse429Headers the declared response headers of an HTTP 429 response for CreateSupplier
+type CreateSupplierResponse429Headers struct {
+	RequestId  *string
+	RetryAfter *int
+}
+
+// CreateSupplierResponse500Headers the declared response headers of an HTTP 500 response for CreateSupplier
+type CreateSupplierResponse500Headers struct {
+	RequestId *string
+}
+
+// CreateSupplierResponse503Headers the declared response headers of an HTTP 503 response for CreateSupplier
+type CreateSupplierResponse503Headers struct {
+	RequestId *string
+}
+
+// CreateSupplierResponseDefaultHeaders the declared response headers of an HTTP default response for CreateSupplier
+type CreateSupplierResponseDefaultHeaders struct {
+	RequestId *string
+}
+
+type CreateSupplierResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON201 the response for an HTTP 201 `application/json` response
+	JSON201 *SupplierResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *Error
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ForbiddenSuppliersWrite
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *Error
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *Error
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *Error
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *TooManyRequests
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *InternalServerError
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *Error
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *UnexpectedError
+	// Headers201 the parsed response headers for an HTTP 201 response
+	Headers201 *CreateSupplierResponse201Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *CreateSupplierResponse400Headers
+	// Headers401 the parsed response headers for an HTTP 401 response
+	Headers401 *CreateSupplierResponse401Headers
+	// Headers403 the parsed response headers for an HTTP 403 response
+	Headers403 *CreateSupplierResponse403Headers
+	// Headers404 the parsed response headers for an HTTP 404 response
+	Headers404 *CreateSupplierResponse404Headers
+	// Headers409 the parsed response headers for an HTTP 409 response
+	Headers409 *CreateSupplierResponse409Headers
+	// Headers422 the parsed response headers for an HTTP 422 response
+	Headers422 *CreateSupplierResponse422Headers
+	// Headers429 the parsed response headers for an HTTP 429 response
+	Headers429 *CreateSupplierResponse429Headers
+	// Headers500 the parsed response headers for an HTTP 500 response
+	Headers500 *CreateSupplierResponse500Headers
+	// Headers503 the parsed response headers for an HTTP 503 response
+	Headers503 *CreateSupplierResponse503Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *CreateSupplierResponseDefaultHeaders
+}
+
+// GetJSON201 returns the response for an HTTP 201 `application/json` response
+func (r CreateSupplierResponse) GetJSON201() *SupplierResponse {
+	return r.JSON201
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r CreateSupplierResponse) GetJSON400() *Error {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r CreateSupplierResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r CreateSupplierResponse) GetJSON403() *ForbiddenSuppliersWrite {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r CreateSupplierResponse) GetJSON404() *Error {
+	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r CreateSupplierResponse) GetJSON409() *Error {
+	return r.JSON409
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r CreateSupplierResponse) GetJSON422() *Error {
+	return r.JSON422
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r CreateSupplierResponse) GetJSON429() *TooManyRequests {
+	return r.JSON429
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r CreateSupplierResponse) GetJSON500() *InternalServerError {
+	return r.JSON500
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r CreateSupplierResponse) GetJSON503() *Error {
+	return r.JSON503
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r CreateSupplierResponse) GetJSONDefault() *UnexpectedError {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r CreateSupplierResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r CreateSupplierResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CreateSupplierResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CreateSupplierResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+// GetSupplierConfigurationResponse200Headers the declared response headers of an HTTP 200 response for GetSupplierConfiguration
+type GetSupplierConfigurationResponse200Headers struct {
+	RequestId *string
+}
+
+// GetSupplierConfigurationResponse401Headers the declared response headers of an HTTP 401 response for GetSupplierConfiguration
+type GetSupplierConfigurationResponse401Headers struct {
+	RequestId *string
+}
+
+// GetSupplierConfigurationResponse403Headers the declared response headers of an HTTP 403 response for GetSupplierConfiguration
+type GetSupplierConfigurationResponse403Headers struct {
+	RequestId *string
+}
+
+// GetSupplierConfigurationResponse422Headers the declared response headers of an HTTP 422 response for GetSupplierConfiguration
+type GetSupplierConfigurationResponse422Headers struct {
+	RequestId *string
+}
+
+// GetSupplierConfigurationResponse429Headers the declared response headers of an HTTP 429 response for GetSupplierConfiguration
+type GetSupplierConfigurationResponse429Headers struct {
+	RequestId  *string
+	RetryAfter *int
+}
+
+// GetSupplierConfigurationResponse500Headers the declared response headers of an HTTP 500 response for GetSupplierConfiguration
+type GetSupplierConfigurationResponse500Headers struct {
+	RequestId *string
+}
+
+// GetSupplierConfigurationResponseDefaultHeaders the declared response headers of an HTTP default response for GetSupplierConfiguration
+type GetSupplierConfigurationResponseDefaultHeaders struct {
+	RequestId *string
+}
+
+type GetSupplierConfigurationResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *SupplierConfigurationResponse
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ForbiddenSuppliersRead
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *Error
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *TooManyRequests
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *InternalServerError
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *UnexpectedError
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *GetSupplierConfigurationResponse200Headers
+	// Headers401 the parsed response headers for an HTTP 401 response
+	Headers401 *GetSupplierConfigurationResponse401Headers
+	// Headers403 the parsed response headers for an HTTP 403 response
+	Headers403 *GetSupplierConfigurationResponse403Headers
+	// Headers422 the parsed response headers for an HTTP 422 response
+	Headers422 *GetSupplierConfigurationResponse422Headers
+	// Headers429 the parsed response headers for an HTTP 429 response
+	Headers429 *GetSupplierConfigurationResponse429Headers
+	// Headers500 the parsed response headers for an HTTP 500 response
+	Headers500 *GetSupplierConfigurationResponse500Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *GetSupplierConfigurationResponseDefaultHeaders
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetSupplierConfigurationResponse) GetJSON200() *SupplierConfigurationResponse {
+	return r.JSON200
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r GetSupplierConfigurationResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r GetSupplierConfigurationResponse) GetJSON403() *ForbiddenSuppliersRead {
+	return r.JSON403
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r GetSupplierConfigurationResponse) GetJSON422() *Error {
+	return r.JSON422
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r GetSupplierConfigurationResponse) GetJSON429() *TooManyRequests {
+	return r.JSON429
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r GetSupplierConfigurationResponse) GetJSON500() *InternalServerError {
+	return r.JSON500
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r GetSupplierConfigurationResponse) GetJSONDefault() *UnexpectedError {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r GetSupplierConfigurationResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetSupplierConfigurationResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetSupplierConfigurationResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetSupplierConfigurationResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+// SearchSuppliersResponse200Headers the declared response headers of an HTTP 200 response for SearchSuppliers
+type SearchSuppliersResponse200Headers struct {
+	RequestId *string
+}
+
+// SearchSuppliersResponse400Headers the declared response headers of an HTTP 400 response for SearchSuppliers
+type SearchSuppliersResponse400Headers struct {
+	RequestId *string
+}
+
+// SearchSuppliersResponse401Headers the declared response headers of an HTTP 401 response for SearchSuppliers
+type SearchSuppliersResponse401Headers struct {
+	RequestId *string
+}
+
+// SearchSuppliersResponse403Headers the declared response headers of an HTTP 403 response for SearchSuppliers
+type SearchSuppliersResponse403Headers struct {
+	RequestId *string
+}
+
+// SearchSuppliersResponse422Headers the declared response headers of an HTTP 422 response for SearchSuppliers
+type SearchSuppliersResponse422Headers struct {
+	RequestId *string
+}
+
+// SearchSuppliersResponse429Headers the declared response headers of an HTTP 429 response for SearchSuppliers
+type SearchSuppliersResponse429Headers struct {
+	RequestId  *string
+	RetryAfter *int
+}
+
+// SearchSuppliersResponse500Headers the declared response headers of an HTTP 500 response for SearchSuppliers
+type SearchSuppliersResponse500Headers struct {
+	RequestId *string
+}
+
+// SearchSuppliersResponse503Headers the declared response headers of an HTTP 503 response for SearchSuppliers
+type SearchSuppliersResponse503Headers struct {
+	RequestId *string
+}
+
+// SearchSuppliersResponseDefaultHeaders the declared response headers of an HTTP default response for SearchSuppliers
+type SearchSuppliersResponseDefaultHeaders struct {
+	RequestId *string
+}
+
+type SearchSuppliersResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *SupplierListResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *Error
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ForbiddenSuppliersRead
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *Error
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *TooManyRequests
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *InternalServerError
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *Error
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *UnexpectedError
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *SearchSuppliersResponse200Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *SearchSuppliersResponse400Headers
+	// Headers401 the parsed response headers for an HTTP 401 response
+	Headers401 *SearchSuppliersResponse401Headers
+	// Headers403 the parsed response headers for an HTTP 403 response
+	Headers403 *SearchSuppliersResponse403Headers
+	// Headers422 the parsed response headers for an HTTP 422 response
+	Headers422 *SearchSuppliersResponse422Headers
+	// Headers429 the parsed response headers for an HTTP 429 response
+	Headers429 *SearchSuppliersResponse429Headers
+	// Headers500 the parsed response headers for an HTTP 500 response
+	Headers500 *SearchSuppliersResponse500Headers
+	// Headers503 the parsed response headers for an HTTP 503 response
+	Headers503 *SearchSuppliersResponse503Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *SearchSuppliersResponseDefaultHeaders
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r SearchSuppliersResponse) GetJSON200() *SupplierListResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r SearchSuppliersResponse) GetJSON400() *Error {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r SearchSuppliersResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r SearchSuppliersResponse) GetJSON403() *ForbiddenSuppliersRead {
+	return r.JSON403
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r SearchSuppliersResponse) GetJSON422() *Error {
+	return r.JSON422
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r SearchSuppliersResponse) GetJSON429() *TooManyRequests {
+	return r.JSON429
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r SearchSuppliersResponse) GetJSON500() *InternalServerError {
+	return r.JSON500
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r SearchSuppliersResponse) GetJSON503() *Error {
+	return r.JSON503
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r SearchSuppliersResponse) GetJSONDefault() *UnexpectedError {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r SearchSuppliersResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r SearchSuppliersResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SearchSuppliersResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r SearchSuppliersResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+// ArchiveSupplierResponse204Headers the declared response headers of an HTTP 204 response for ArchiveSupplier
+type ArchiveSupplierResponse204Headers struct {
+	RequestId *string
+}
+
+// ArchiveSupplierResponse400Headers the declared response headers of an HTTP 400 response for ArchiveSupplier
+type ArchiveSupplierResponse400Headers struct {
+	RequestId *string
+}
+
+// ArchiveSupplierResponse401Headers the declared response headers of an HTTP 401 response for ArchiveSupplier
+type ArchiveSupplierResponse401Headers struct {
+	RequestId *string
+}
+
+// ArchiveSupplierResponse403Headers the declared response headers of an HTTP 403 response for ArchiveSupplier
+type ArchiveSupplierResponse403Headers struct {
+	RequestId *string
+}
+
+// ArchiveSupplierResponse404Headers the declared response headers of an HTTP 404 response for ArchiveSupplier
+type ArchiveSupplierResponse404Headers struct {
+	RequestId *string
+}
+
+// ArchiveSupplierResponse409Headers the declared response headers of an HTTP 409 response for ArchiveSupplier
+type ArchiveSupplierResponse409Headers struct {
+	RequestId *string
+}
+
+// ArchiveSupplierResponse422Headers the declared response headers of an HTTP 422 response for ArchiveSupplier
+type ArchiveSupplierResponse422Headers struct {
+	RequestId *string
+}
+
+// ArchiveSupplierResponse429Headers the declared response headers of an HTTP 429 response for ArchiveSupplier
+type ArchiveSupplierResponse429Headers struct {
+	RequestId  *string
+	RetryAfter *int
+}
+
+// ArchiveSupplierResponse500Headers the declared response headers of an HTTP 500 response for ArchiveSupplier
+type ArchiveSupplierResponse500Headers struct {
+	RequestId *string
+}
+
+// ArchiveSupplierResponseDefaultHeaders the declared response headers of an HTTP default response for ArchiveSupplier
+type ArchiveSupplierResponseDefaultHeaders struct {
+	RequestId *string
+}
+
+type ArchiveSupplierResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *Error
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ForbiddenSuppliersWrite
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *Error
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *Error
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *Error
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *TooManyRequests
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *InternalServerError
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *UnexpectedError
+	// Headers204 the parsed response headers for an HTTP 204 response
+	Headers204 *ArchiveSupplierResponse204Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *ArchiveSupplierResponse400Headers
+	// Headers401 the parsed response headers for an HTTP 401 response
+	Headers401 *ArchiveSupplierResponse401Headers
+	// Headers403 the parsed response headers for an HTTP 403 response
+	Headers403 *ArchiveSupplierResponse403Headers
+	// Headers404 the parsed response headers for an HTTP 404 response
+	Headers404 *ArchiveSupplierResponse404Headers
+	// Headers409 the parsed response headers for an HTTP 409 response
+	Headers409 *ArchiveSupplierResponse409Headers
+	// Headers422 the parsed response headers for an HTTP 422 response
+	Headers422 *ArchiveSupplierResponse422Headers
+	// Headers429 the parsed response headers for an HTTP 429 response
+	Headers429 *ArchiveSupplierResponse429Headers
+	// Headers500 the parsed response headers for an HTTP 500 response
+	Headers500 *ArchiveSupplierResponse500Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *ArchiveSupplierResponseDefaultHeaders
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r ArchiveSupplierResponse) GetJSON400() *Error {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r ArchiveSupplierResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r ArchiveSupplierResponse) GetJSON403() *ForbiddenSuppliersWrite {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r ArchiveSupplierResponse) GetJSON404() *Error {
+	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r ArchiveSupplierResponse) GetJSON409() *Error {
+	return r.JSON409
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r ArchiveSupplierResponse) GetJSON422() *Error {
+	return r.JSON422
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r ArchiveSupplierResponse) GetJSON429() *TooManyRequests {
+	return r.JSON429
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r ArchiveSupplierResponse) GetJSON500() *InternalServerError {
+	return r.JSON500
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r ArchiveSupplierResponse) GetJSONDefault() *UnexpectedError {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r ArchiveSupplierResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ArchiveSupplierResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ArchiveSupplierResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ArchiveSupplierResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+// GetSupplierResponse200Headers the declared response headers of an HTTP 200 response for GetSupplier
+type GetSupplierResponse200Headers struct {
+	RequestId *string
+}
+
+// GetSupplierResponse400Headers the declared response headers of an HTTP 400 response for GetSupplier
+type GetSupplierResponse400Headers struct {
+	RequestId *string
+}
+
+// GetSupplierResponse401Headers the declared response headers of an HTTP 401 response for GetSupplier
+type GetSupplierResponse401Headers struct {
+	RequestId *string
+}
+
+// GetSupplierResponse403Headers the declared response headers of an HTTP 403 response for GetSupplier
+type GetSupplierResponse403Headers struct {
+	RequestId *string
+}
+
+// GetSupplierResponse404Headers the declared response headers of an HTTP 404 response for GetSupplier
+type GetSupplierResponse404Headers struct {
+	RequestId *string
+}
+
+// GetSupplierResponse422Headers the declared response headers of an HTTP 422 response for GetSupplier
+type GetSupplierResponse422Headers struct {
+	RequestId *string
+}
+
+// GetSupplierResponse429Headers the declared response headers of an HTTP 429 response for GetSupplier
+type GetSupplierResponse429Headers struct {
+	RequestId  *string
+	RetryAfter *int
+}
+
+// GetSupplierResponse500Headers the declared response headers of an HTTP 500 response for GetSupplier
+type GetSupplierResponse500Headers struct {
+	RequestId *string
+}
+
+// GetSupplierResponse503Headers the declared response headers of an HTTP 503 response for GetSupplier
+type GetSupplierResponse503Headers struct {
+	RequestId *string
+}
+
+// GetSupplierResponseDefaultHeaders the declared response headers of an HTTP default response for GetSupplier
+type GetSupplierResponseDefaultHeaders struct {
+	RequestId *string
+}
+
+type GetSupplierResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *SupplierResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *Error
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ForbiddenSuppliersRead
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *Error
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *Error
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *TooManyRequests
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *InternalServerError
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *Error
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *UnexpectedError
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *GetSupplierResponse200Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *GetSupplierResponse400Headers
+	// Headers401 the parsed response headers for an HTTP 401 response
+	Headers401 *GetSupplierResponse401Headers
+	// Headers403 the parsed response headers for an HTTP 403 response
+	Headers403 *GetSupplierResponse403Headers
+	// Headers404 the parsed response headers for an HTTP 404 response
+	Headers404 *GetSupplierResponse404Headers
+	// Headers422 the parsed response headers for an HTTP 422 response
+	Headers422 *GetSupplierResponse422Headers
+	// Headers429 the parsed response headers for an HTTP 429 response
+	Headers429 *GetSupplierResponse429Headers
+	// Headers500 the parsed response headers for an HTTP 500 response
+	Headers500 *GetSupplierResponse500Headers
+	// Headers503 the parsed response headers for an HTTP 503 response
+	Headers503 *GetSupplierResponse503Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *GetSupplierResponseDefaultHeaders
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetSupplierResponse) GetJSON200() *SupplierResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r GetSupplierResponse) GetJSON400() *Error {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r GetSupplierResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r GetSupplierResponse) GetJSON403() *ForbiddenSuppliersRead {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r GetSupplierResponse) GetJSON404() *Error {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r GetSupplierResponse) GetJSON422() *Error {
+	return r.JSON422
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r GetSupplierResponse) GetJSON429() *TooManyRequests {
+	return r.JSON429
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r GetSupplierResponse) GetJSON500() *InternalServerError {
+	return r.JSON500
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r GetSupplierResponse) GetJSON503() *Error {
+	return r.JSON503
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r GetSupplierResponse) GetJSONDefault() *UnexpectedError {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r GetSupplierResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetSupplierResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetSupplierResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetSupplierResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+// UpdateSupplierResponse204Headers the declared response headers of an HTTP 204 response for UpdateSupplier
+type UpdateSupplierResponse204Headers struct {
+	RequestId *string
+}
+
+// UpdateSupplierResponse400Headers the declared response headers of an HTTP 400 response for UpdateSupplier
+type UpdateSupplierResponse400Headers struct {
+	RequestId *string
+}
+
+// UpdateSupplierResponse401Headers the declared response headers of an HTTP 401 response for UpdateSupplier
+type UpdateSupplierResponse401Headers struct {
+	RequestId *string
+}
+
+// UpdateSupplierResponse403Headers the declared response headers of an HTTP 403 response for UpdateSupplier
+type UpdateSupplierResponse403Headers struct {
+	RequestId *string
+}
+
+// UpdateSupplierResponse404Headers the declared response headers of an HTTP 404 response for UpdateSupplier
+type UpdateSupplierResponse404Headers struct {
+	RequestId *string
+}
+
+// UpdateSupplierResponse409Headers the declared response headers of an HTTP 409 response for UpdateSupplier
+type UpdateSupplierResponse409Headers struct {
+	RequestId *string
+}
+
+// UpdateSupplierResponse422Headers the declared response headers of an HTTP 422 response for UpdateSupplier
+type UpdateSupplierResponse422Headers struct {
+	RequestId *string
+}
+
+// UpdateSupplierResponse429Headers the declared response headers of an HTTP 429 response for UpdateSupplier
+type UpdateSupplierResponse429Headers struct {
+	RequestId  *string
+	RetryAfter *int
+}
+
+// UpdateSupplierResponse500Headers the declared response headers of an HTTP 500 response for UpdateSupplier
+type UpdateSupplierResponse500Headers struct {
+	RequestId *string
+}
+
+// UpdateSupplierResponseDefaultHeaders the declared response headers of an HTTP default response for UpdateSupplier
+type UpdateSupplierResponseDefaultHeaders struct {
+	RequestId *string
+}
+
+type UpdateSupplierResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *Error
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ForbiddenSuppliersWrite
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *Error
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *Error
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *Error
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *TooManyRequests
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *InternalServerError
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *UnexpectedError
+	// Headers204 the parsed response headers for an HTTP 204 response
+	Headers204 *UpdateSupplierResponse204Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *UpdateSupplierResponse400Headers
+	// Headers401 the parsed response headers for an HTTP 401 response
+	Headers401 *UpdateSupplierResponse401Headers
+	// Headers403 the parsed response headers for an HTTP 403 response
+	Headers403 *UpdateSupplierResponse403Headers
+	// Headers404 the parsed response headers for an HTTP 404 response
+	Headers404 *UpdateSupplierResponse404Headers
+	// Headers409 the parsed response headers for an HTTP 409 response
+	Headers409 *UpdateSupplierResponse409Headers
+	// Headers422 the parsed response headers for an HTTP 422 response
+	Headers422 *UpdateSupplierResponse422Headers
+	// Headers429 the parsed response headers for an HTTP 429 response
+	Headers429 *UpdateSupplierResponse429Headers
+	// Headers500 the parsed response headers for an HTTP 500 response
+	Headers500 *UpdateSupplierResponse500Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *UpdateSupplierResponseDefaultHeaders
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r UpdateSupplierResponse) GetJSON400() *Error {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r UpdateSupplierResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r UpdateSupplierResponse) GetJSON403() *ForbiddenSuppliersWrite {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r UpdateSupplierResponse) GetJSON404() *Error {
+	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r UpdateSupplierResponse) GetJSON409() *Error {
+	return r.JSON409
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r UpdateSupplierResponse) GetJSON422() *Error {
+	return r.JSON422
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r UpdateSupplierResponse) GetJSON429() *TooManyRequests {
+	return r.JSON429
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r UpdateSupplierResponse) GetJSON500() *InternalServerError {
+	return r.JSON500
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r UpdateSupplierResponse) GetJSONDefault() *UnexpectedError {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r UpdateSupplierResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r UpdateSupplierResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r UpdateSupplierResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r UpdateSupplierResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+// ReplaceSupplierRecipientsResponse204Headers the declared response headers of an HTTP 204 response for ReplaceSupplierRecipients
+type ReplaceSupplierRecipientsResponse204Headers struct {
+	RequestId *string
+}
+
+// ReplaceSupplierRecipientsResponse400Headers the declared response headers of an HTTP 400 response for ReplaceSupplierRecipients
+type ReplaceSupplierRecipientsResponse400Headers struct {
+	RequestId *string
+}
+
+// ReplaceSupplierRecipientsResponse401Headers the declared response headers of an HTTP 401 response for ReplaceSupplierRecipients
+type ReplaceSupplierRecipientsResponse401Headers struct {
+	RequestId *string
+}
+
+// ReplaceSupplierRecipientsResponse403Headers the declared response headers of an HTTP 403 response for ReplaceSupplierRecipients
+type ReplaceSupplierRecipientsResponse403Headers struct {
+	RequestId *string
+}
+
+// ReplaceSupplierRecipientsResponse404Headers the declared response headers of an HTTP 404 response for ReplaceSupplierRecipients
+type ReplaceSupplierRecipientsResponse404Headers struct {
+	RequestId *string
+}
+
+// ReplaceSupplierRecipientsResponse409Headers the declared response headers of an HTTP 409 response for ReplaceSupplierRecipients
+type ReplaceSupplierRecipientsResponse409Headers struct {
+	RequestId *string
+}
+
+// ReplaceSupplierRecipientsResponse422Headers the declared response headers of an HTTP 422 response for ReplaceSupplierRecipients
+type ReplaceSupplierRecipientsResponse422Headers struct {
+	RequestId *string
+}
+
+// ReplaceSupplierRecipientsResponse429Headers the declared response headers of an HTTP 429 response for ReplaceSupplierRecipients
+type ReplaceSupplierRecipientsResponse429Headers struct {
+	RequestId  *string
+	RetryAfter *int
+}
+
+// ReplaceSupplierRecipientsResponse500Headers the declared response headers of an HTTP 500 response for ReplaceSupplierRecipients
+type ReplaceSupplierRecipientsResponse500Headers struct {
+	RequestId *string
+}
+
+// ReplaceSupplierRecipientsResponse503Headers the declared response headers of an HTTP 503 response for ReplaceSupplierRecipients
+type ReplaceSupplierRecipientsResponse503Headers struct {
+	RequestId *string
+}
+
+// ReplaceSupplierRecipientsResponseDefaultHeaders the declared response headers of an HTTP default response for ReplaceSupplierRecipients
+type ReplaceSupplierRecipientsResponseDefaultHeaders struct {
+	RequestId *string
+}
+
+type ReplaceSupplierRecipientsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *Error
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ForbiddenSuppliersWrite
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *Error
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *Error
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *Error
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *TooManyRequests
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *InternalServerError
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *Error
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *UnexpectedError
+	// Headers204 the parsed response headers for an HTTP 204 response
+	Headers204 *ReplaceSupplierRecipientsResponse204Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *ReplaceSupplierRecipientsResponse400Headers
+	// Headers401 the parsed response headers for an HTTP 401 response
+	Headers401 *ReplaceSupplierRecipientsResponse401Headers
+	// Headers403 the parsed response headers for an HTTP 403 response
+	Headers403 *ReplaceSupplierRecipientsResponse403Headers
+	// Headers404 the parsed response headers for an HTTP 404 response
+	Headers404 *ReplaceSupplierRecipientsResponse404Headers
+	// Headers409 the parsed response headers for an HTTP 409 response
+	Headers409 *ReplaceSupplierRecipientsResponse409Headers
+	// Headers422 the parsed response headers for an HTTP 422 response
+	Headers422 *ReplaceSupplierRecipientsResponse422Headers
+	// Headers429 the parsed response headers for an HTTP 429 response
+	Headers429 *ReplaceSupplierRecipientsResponse429Headers
+	// Headers500 the parsed response headers for an HTTP 500 response
+	Headers500 *ReplaceSupplierRecipientsResponse500Headers
+	// Headers503 the parsed response headers for an HTTP 503 response
+	Headers503 *ReplaceSupplierRecipientsResponse503Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *ReplaceSupplierRecipientsResponseDefaultHeaders
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r ReplaceSupplierRecipientsResponse) GetJSON400() *Error {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r ReplaceSupplierRecipientsResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r ReplaceSupplierRecipientsResponse) GetJSON403() *ForbiddenSuppliersWrite {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r ReplaceSupplierRecipientsResponse) GetJSON404() *Error {
+	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r ReplaceSupplierRecipientsResponse) GetJSON409() *Error {
+	return r.JSON409
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r ReplaceSupplierRecipientsResponse) GetJSON422() *Error {
+	return r.JSON422
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r ReplaceSupplierRecipientsResponse) GetJSON429() *TooManyRequests {
+	return r.JSON429
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r ReplaceSupplierRecipientsResponse) GetJSON500() *InternalServerError {
+	return r.JSON500
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r ReplaceSupplierRecipientsResponse) GetJSON503() *Error {
+	return r.JSON503
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r ReplaceSupplierRecipientsResponse) GetJSONDefault() *UnexpectedError {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r ReplaceSupplierRecipientsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ReplaceSupplierRecipientsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ReplaceSupplierRecipientsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ReplaceSupplierRecipientsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 // GetTaxRatesResponse200Headers the declared response headers of an HTTP 200 response for GetTaxRates
 type GetTaxRatesResponse200Headers struct {
 	RequestId *string
@@ -41697,6 +45243,452 @@ func (c *ClientWithResponses) SimulateTransferStateUpdateWithResponse(ctx contex
 		return nil, err
 	}
 	return ParseSimulateTransferStateUpdateResponse(rsp)
+}
+
+// GetSuppliersWithResponse Retrieve a list of suppliers
+//
+// Retrieve a list of suppliers for your business.
+//
+// The list includes suppliers in `active` and `pending` state.
+// Results are sorted by the `created_at` date in reverse chronological order.
+// Suppliers created at the same time are sorted by supplier ID in descending order.
+// The list is **paginated**. The default page size is 100, and you can request up to 500 suppliers per page.
+//   - If the number of results exceeds the page size, the response also returns a cursor for the next page under `next_page_token`.
+//     To get the next page of results, make a new request using that `next_page_token` value in `page_token`.
+//   - If the number of results is smaller than the page size, `next_page_token` is not returned.
+//
+// You can narrow down the results by creation date with the `from` and `to` parameters. Both bounds are inclusive.
+//
+// Each supplier in the response is a simplified representation.
+// To get the full details of a supplier, including the `creator`, [retrieve the supplier by ID](https://developer.revolut.com/docs/api/business#get-supplier).
+//
+// :::note
+// To look up suppliers by recipient, provide all three recipient lookup parameters together: `counterparty_id`, `recipient_id`, and `recipient_type`.
+// This lookup returns every supplier that is mapped to the recipient, including suppliers linked to the same recipient in different currencies.
+// Each supplier appears once in the results, and normal pagination applies.
+// :::
+//
+// ### Required API key permissions
+// To call this endpoint, your API key must have the following permissions (scopes):
+//
+// | Product | Resource | Permission | Mapped scope |
+// |---------|----------|-------------|--------------|
+// | **Accounting** | Suppliers | Read | `suppliers:read` |
+//
+// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /suppliers (the `GetSuppliers` operationId).
+func (c *ClientWithResponses) GetSuppliersWithResponse(ctx context.Context, params *GetSuppliersParams, reqEditors ...RequestEditorFn) (*GetSuppliersResponse, error) {
+	rsp, err := c.GetSuppliers(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetSuppliersResponse(rsp)
+}
+
+// CreateSupplierWithBodyWithResponse Create a supplier
+//
+// Create a supplier for your business.
+//
+// Suppliers are the accounting suppliers that your [bills](https://help.revolut.com/business/help/integrating-with-external-apps/introduction-to-billpay/) are matched against, including those synchronised from connected accounting integrations (BillPay).
+//
+// You must provide an `Idempotency-Key` header with each creation request.
+// The key is stored and honoured for at least 24 hours; the retention period can be longer.
+// - Each key can be used to create only one supplier. Reusing a previously used key returns a `409` error, regardless of the request payload.
+// - Failed requests do not consume the key, so you can safely retry a failed request with the same key.
+//
+// ### Required API key permissions
+// To call this endpoint, your API key must have the following permissions (scopes):
+//
+// | Product | Resource | Permission | Mapped scope |
+// |---------|----------|-------------|--------------|
+// | **Accounting** | Suppliers | Write | `suppliers:write` |
+//
+// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /suppliers (the `CreateSupplier` operationId).
+func (c *ClientWithResponses) CreateSupplierWithBodyWithResponse(ctx context.Context, params *CreateSupplierParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateSupplierResponse, error) {
+	rsp, err := c.CreateSupplierWithBody(ctx, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateSupplierResponse(rsp)
+}
+
+// CreateSupplierWithResponse Create a supplier
+//
+// Create a supplier for your business.
+//
+// Suppliers are the accounting suppliers that your [bills](https://help.revolut.com/business/help/integrating-with-external-apps/introduction-to-billpay/) are matched against, including those synchronised from connected accounting integrations (BillPay).
+//
+// You must provide an `Idempotency-Key` header with each creation request.
+// The key is stored and honoured for at least 24 hours; the retention period can be longer.
+// - Each key can be used to create only one supplier. Reusing a previously used key returns a `409` error, regardless of the request payload.
+// - Failed requests do not consume the key, so you can safely retry a failed request with the same key.
+//
+// ### Required API key permissions
+// To call this endpoint, your API key must have the following permissions (scopes):
+//
+// | Product | Resource | Permission | Mapped scope |
+// |---------|----------|-------------|--------------|
+// | **Accounting** | Suppliers | Write | `suppliers:write` |
+//
+// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /suppliers (the `CreateSupplier` operationId).
+func (c *ClientWithResponses) CreateSupplierWithResponse(ctx context.Context, params *CreateSupplierParams, body CreateSupplierJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateSupplierResponse, error) {
+	rsp, err := c.CreateSupplier(ctx, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateSupplierResponse(rsp)
+}
+
+// GetSupplierConfigurationWithResponse Get the supplier creation configuration
+//
+// Get the supplier creation configuration for your business.
+//
+// The response tells you whether suppliers that you create must have a currency set (`currency_required`), and which currencies your business can use (`available_currencies`).
+// A currency is required for some accounting integrations, such as NetSuite, QuickBooks Online, Zoho Books, and Visma eAccounting.
+//
+// ### Required API key permissions
+// To call this endpoint, your API key must have the following permissions (scopes):
+//
+// | Product | Resource | Permission | Mapped scope |
+// |---------|----------|-------------|--------------|
+// | **Accounting** | Suppliers | Read | `suppliers:read` |
+//
+// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /suppliers/configuration (the `GetSupplierConfiguration` operationId).
+func (c *ClientWithResponses) GetSupplierConfigurationWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetSupplierConfigurationResponse, error) {
+	rsp, err := c.GetSupplierConfiguration(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetSupplierConfigurationResponse(rsp)
+}
+
+// SearchSuppliersWithBodyWithResponse Search suppliers by name
+//
+// Search suppliers by name with a case-insensitive partial match.
+//
+// All matching suppliers are returned, including suppliers that are linked to the same recipient in different currencies.
+//
+// Each supplier in the response is a simplified representation.
+// To get the full details of a supplier, including the `creator`, [retrieve the supplier by ID](https://developer.revolut.com/docs/api/business#get-supplier).
+//
+// :::info
+// The supplier search is read-only.
+// The search request is safe to retry and does not require an `Idempotency-Key`.
+// :::
+//
+// ### Required API key permissions
+// To call this endpoint, your API key must have the following permissions (scopes):
+//
+// | Product | Resource | Permission | Mapped scope |
+// |---------|----------|-------------|--------------|
+// | **Accounting** | Suppliers | Read | `suppliers:read` |
+//
+// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /suppliers/search (the `SearchSuppliers` operationId).
+func (c *ClientWithResponses) SearchSuppliersWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SearchSuppliersResponse, error) {
+	rsp, err := c.SearchSuppliersWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSearchSuppliersResponse(rsp)
+}
+
+// SearchSuppliersWithResponse Search suppliers by name
+//
+// Search suppliers by name with a case-insensitive partial match.
+//
+// All matching suppliers are returned, including suppliers that are linked to the same recipient in different currencies.
+//
+// Each supplier in the response is a simplified representation.
+// To get the full details of a supplier, including the `creator`, [retrieve the supplier by ID](https://developer.revolut.com/docs/api/business#get-supplier).
+//
+// :::info
+// The supplier search is read-only.
+// The search request is safe to retry and does not require an `Idempotency-Key`.
+// :::
+//
+// ### Required API key permissions
+// To call this endpoint, your API key must have the following permissions (scopes):
+//
+// | Product | Resource | Permission | Mapped scope |
+// |---------|----------|-------------|--------------|
+// | **Accounting** | Suppliers | Read | `suppliers:read` |
+//
+// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /suppliers/search (the `SearchSuppliers` operationId).
+func (c *ClientWithResponses) SearchSuppliersWithResponse(ctx context.Context, body SearchSuppliersJSONRequestBody, reqEditors ...RequestEditorFn) (*SearchSuppliersResponse, error) {
+	rsp, err := c.SearchSuppliers(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSearchSuppliersResponse(rsp)
+}
+
+// ArchiveSupplierWithResponse Archive a supplier
+//
+// Archive a supplier, based on its ID.
+//
+// Archiving is a soft delete: the supplier is archived, not deleted.
+// Historical records that reference the supplier, such as bills, keep a snapshot of its details.
+// Repeating the request for an already archived supplier returns a `404` error.
+//
+// :::note
+// Suppliers managed by a connected accounting integration, and suppliers with an export to the integration in progress, cannot be archived.
+// :::
+//
+// A successful response does not get any content in return.
+//
+// ### Required API key permissions
+// To call this endpoint, your API key must have the following permissions (scopes):
+//
+// | Product | Resource | Permission | Mapped scope |
+// |---------|----------|-------------|--------------|
+// | **Accounting** | Suppliers | Write | `suppliers:write` |
+//
+// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with DELETE /suppliers/{id} (the `ArchiveSupplier` operationId).
+func (c *ClientWithResponses) ArchiveSupplierWithResponse(ctx context.Context, id openapi_types.UUID, reqEditors ...RequestEditorFn) (*ArchiveSupplierResponse, error) {
+	rsp, err := c.ArchiveSupplier(ctx, id, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseArchiveSupplierResponse(rsp)
+}
+
+// GetSupplierWithResponse Retrieve supplier details
+//
+// Get the details of a specific supplier, based on its ID.
+//
+// Returns suppliers in `active` or `pending` state.
+// Archived suppliers return a `404` error.
+//
+// ### Required API key permissions
+// To call this endpoint, your API key must have the following permissions (scopes):
+//
+// | Product | Resource | Permission | Mapped scope |
+// |---------|----------|-------------|--------------|
+// | **Accounting** | Suppliers | Read | `suppliers:read` |
+//
+// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /suppliers/{id} (the `GetSupplier` operationId).
+func (c *ClientWithResponses) GetSupplierWithResponse(ctx context.Context, id openapi_types.UUID, reqEditors ...RequestEditorFn) (*GetSupplierResponse, error) {
+	rsp, err := c.GetSupplier(ctx, id, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetSupplierResponse(rsp)
+}
+
+// UpdateSupplierWithBodyWithResponse Update a supplier
+//
+// Update a supplier, based on its ID.
+//
+// You can update only the supplier's `name` and `email`. The currency of a supplier cannot be changed.
+// Updates apply to active suppliers only: pending, archived and deleted suppliers return a `404` error.
+//
+// To clear the manual email override, send an explicit `null` value for `email`.
+// Omitting the field preserves the current override.
+//
+// The request uses JSON Merge Patch semantics.
+// The `application/merge-patch+json` content type is recommended; `application/json` is also accepted.
+//
+// :::note
+// Suppliers managed by a connected accounting integration cannot be renamed.
+// You can still update their email override, even when an export to the integration is in progress.
+// :::
+//
+// A successful response does not get any content in return.
+// [Retrieve the supplier](https://developer.revolut.com/docs/api/business#get-supplier) to read its current details.
+//
+// ### Required API key permissions
+// To call this endpoint, your API key must have the following permissions (scopes):
+//
+// | Product | Resource | Permission | Mapped scope |
+// |---------|----------|-------------|--------------|
+// | **Accounting** | Suppliers | Write | `suppliers:write` |
+//
+// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /suppliers/{id} (the `UpdateSupplier` operationId).
+func (c *ClientWithResponses) UpdateSupplierWithBodyWithResponse(ctx context.Context, id openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateSupplierResponse, error) {
+	rsp, err := c.UpdateSupplierWithBody(ctx, id, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateSupplierResponse(rsp)
+}
+
+// UpdateSupplierWithResponse Update a supplier
+//
+// Update a supplier, based on its ID.
+//
+// You can update only the supplier's `name` and `email`. The currency of a supplier cannot be changed.
+// Updates apply to active suppliers only: pending, archived and deleted suppliers return a `404` error.
+//
+// To clear the manual email override, send an explicit `null` value for `email`.
+// Omitting the field preserves the current override.
+//
+// The request uses JSON Merge Patch semantics.
+// The `application/merge-patch+json` content type is recommended; `application/json` is also accepted.
+//
+// :::note
+// Suppliers managed by a connected accounting integration cannot be renamed.
+// You can still update their email override, even when an export to the integration is in progress.
+// :::
+//
+// A successful response does not get any content in return.
+// [Retrieve the supplier](https://developer.revolut.com/docs/api/business#get-supplier) to read its current details.
+//
+// ### Required API key permissions
+// To call this endpoint, your API key must have the following permissions (scopes):
+//
+// | Product | Resource | Permission | Mapped scope |
+// |---------|----------|-------------|--------------|
+// | **Accounting** | Suppliers | Write | `suppliers:write` |
+//
+// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /suppliers/{id} (the `UpdateSupplier` operationId).
+func (c *ClientWithResponses) UpdateSupplierWithResponse(ctx context.Context, id openapi_types.UUID, body UpdateSupplierJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateSupplierResponse, error) {
+	rsp, err := c.UpdateSupplier(ctx, id, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateSupplierResponse(rsp)
+}
+
+// UpdateSupplierWithApplicationMergePatchPlusJSONBodyWithResponse Update a supplier
+//
+// Update a supplier, based on its ID.
+//
+// You can update only the supplier's `name` and `email`. The currency of a supplier cannot be changed.
+// Updates apply to active suppliers only: pending, archived and deleted suppliers return a `404` error.
+//
+// To clear the manual email override, send an explicit `null` value for `email`.
+// Omitting the field preserves the current override.
+//
+// The request uses JSON Merge Patch semantics.
+// The `application/merge-patch+json` content type is recommended; `application/json` is also accepted.
+//
+// :::note
+// Suppliers managed by a connected accounting integration cannot be renamed.
+// You can still update their email override, even when an export to the integration is in progress.
+// :::
+//
+// A successful response does not get any content in return.
+// [Retrieve the supplier](https://developer.revolut.com/docs/api/business#get-supplier) to read its current details.
+//
+// ### Required API key permissions
+// To call this endpoint, your API key must have the following permissions (scopes):
+//
+// | Product | Resource | Permission | Mapped scope |
+// |---------|----------|-------------|--------------|
+// | **Accounting** | Suppliers | Write | `suppliers:write` |
+//
+// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+//
+// Takes a body of the `application/merge-patch+json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /suppliers/{id} (the `UpdateSupplier` operationId).
+func (c *ClientWithResponses) UpdateSupplierWithApplicationMergePatchPlusJSONBodyWithResponse(ctx context.Context, id openapi_types.UUID, body UpdateSupplierApplicationMergePatchPlusJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateSupplierResponse, error) {
+	rsp, err := c.UpdateSupplierWithApplicationMergePatchPlusJSONBody(ctx, id, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateSupplierResponse(rsp)
+}
+
+// ReplaceSupplierRecipientsWithBodyWithResponse Replace a supplier's recipients
+//
+// Replace the complete recipient mapping set of a supplier, based on its ID.
+//
+// The request atomically replaces the supplier's existing recipient mappings with the provided set.
+// - Send an empty `recipients` array to remove all mappings from the supplier.
+// - Set `reassign` to `true` to move recipient mappings that conflict with the supplier's currency from another supplier to this one. The other supplier keeps its mappings in non-conflicting currencies.
+// - A request can contain at most 100 recipients. Duplicate recipients are deduplicated.
+//
+// A successful response does not get any content in return.
+//
+// ### Required API key permissions
+// To call this endpoint, your API key must have the following permissions (scopes):
+//
+// | Product | Resource | Permission | Mapped scope |
+// |---------|----------|-------------|--------------|
+// | **Accounting** | Suppliers | Write | `suppliers:write` |
+//
+// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /suppliers/{id}/recipients (the `ReplaceSupplierRecipients` operationId).
+func (c *ClientWithResponses) ReplaceSupplierRecipientsWithBodyWithResponse(ctx context.Context, id openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ReplaceSupplierRecipientsResponse, error) {
+	rsp, err := c.ReplaceSupplierRecipientsWithBody(ctx, id, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseReplaceSupplierRecipientsResponse(rsp)
+}
+
+// ReplaceSupplierRecipientsWithResponse Replace a supplier's recipients
+//
+// Replace the complete recipient mapping set of a supplier, based on its ID.
+//
+// The request atomically replaces the supplier's existing recipient mappings with the provided set.
+// - Send an empty `recipients` array to remove all mappings from the supplier.
+// - Set `reassign` to `true` to move recipient mappings that conflict with the supplier's currency from another supplier to this one. The other supplier keeps its mappings in non-conflicting currencies.
+// - A request can contain at most 100 recipients. Duplicate recipients are deduplicated.
+//
+// A successful response does not get any content in return.
+//
+// ### Required API key permissions
+// To call this endpoint, your API key must have the following permissions (scopes):
+//
+// | Product | Resource | Permission | Mapped scope |
+// |---------|----------|-------------|--------------|
+// | **Accounting** | Suppliers | Write | `suppliers:write` |
+//
+// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /suppliers/{id}/recipients (the `ReplaceSupplierRecipients` operationId).
+func (c *ClientWithResponses) ReplaceSupplierRecipientsWithResponse(ctx context.Context, id openapi_types.UUID, body ReplaceSupplierRecipientsJSONRequestBody, reqEditors ...RequestEditorFn) (*ReplaceSupplierRecipientsResponse, error) {
+	rsp, err := c.ReplaceSupplierRecipients(ctx, id, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseReplaceSupplierRecipientsResponse(rsp)
 }
 
 // GetTaxRatesWithResponse Retrieve a list of tax rates
@@ -51810,6 +55802,1535 @@ func ParseSimulateTransferStateUpdateResponse(rsp *http.Response) (*SimulateTran
 		response.Headers200 = &headers
 	case true:
 		var headers SimulateTransferStateUpdateResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
+	}
+
+	return response, nil
+}
+
+// ParseGetSuppliersResponse parses an HTTP response from a GetSuppliersWithResponse call
+func ParseGetSuppliersResponse(rsp *http.Response) (*GetSuppliersResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetSuppliersResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest SupplierListResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ForbiddenSuppliersRead
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest TooManyRequests
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalServerError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest UnexpectedError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 200:
+		var headers GetSuppliersResponse200Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers200 = &headers
+	case rsp.StatusCode == 400:
+		var headers GetSuppliersResponse400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
+	case rsp.StatusCode == 401:
+		var headers GetSuppliersResponse401Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers401 = &headers
+	case rsp.StatusCode == 403:
+		var headers GetSuppliersResponse403Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers403 = &headers
+	case rsp.StatusCode == 422:
+		var headers GetSuppliersResponse422Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers422 = &headers
+	case rsp.StatusCode == 429:
+		var headers GetSuppliersResponse429Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers429 = &headers
+	case rsp.StatusCode == 500:
+		var headers GetSuppliersResponse500Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers500 = &headers
+	case rsp.StatusCode == 503:
+		var headers GetSuppliersResponse503Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers503 = &headers
+	case true:
+		var headers GetSuppliersResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
+	}
+
+	return response, nil
+}
+
+// ParseCreateSupplierResponse parses an HTTP response from a CreateSupplierWithResponse call
+func ParseCreateSupplierResponse(rsp *http.Response) (*CreateSupplierResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CreateSupplierResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest SupplierResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ForbiddenSuppliersWrite
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest TooManyRequests
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalServerError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest UnexpectedError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 201:
+		var headers CreateSupplierResponse201Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers201 = &headers
+	case rsp.StatusCode == 400:
+		var headers CreateSupplierResponse400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
+	case rsp.StatusCode == 401:
+		var headers CreateSupplierResponse401Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers401 = &headers
+	case rsp.StatusCode == 403:
+		var headers CreateSupplierResponse403Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers403 = &headers
+	case rsp.StatusCode == 404:
+		var headers CreateSupplierResponse404Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers404 = &headers
+	case rsp.StatusCode == 409:
+		var headers CreateSupplierResponse409Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers409 = &headers
+	case rsp.StatusCode == 422:
+		var headers CreateSupplierResponse422Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers422 = &headers
+	case rsp.StatusCode == 429:
+		var headers CreateSupplierResponse429Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers429 = &headers
+	case rsp.StatusCode == 500:
+		var headers CreateSupplierResponse500Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers500 = &headers
+	case rsp.StatusCode == 503:
+		var headers CreateSupplierResponse503Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers503 = &headers
+	case true:
+		var headers CreateSupplierResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
+	}
+
+	return response, nil
+}
+
+// ParseGetSupplierConfigurationResponse parses an HTTP response from a GetSupplierConfigurationWithResponse call
+func ParseGetSupplierConfigurationResponse(rsp *http.Response) (*GetSupplierConfigurationResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetSupplierConfigurationResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest SupplierConfigurationResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ForbiddenSuppliersRead
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest TooManyRequests
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalServerError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest UnexpectedError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 200:
+		var headers GetSupplierConfigurationResponse200Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers200 = &headers
+	case rsp.StatusCode == 401:
+		var headers GetSupplierConfigurationResponse401Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers401 = &headers
+	case rsp.StatusCode == 403:
+		var headers GetSupplierConfigurationResponse403Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers403 = &headers
+	case rsp.StatusCode == 422:
+		var headers GetSupplierConfigurationResponse422Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers422 = &headers
+	case rsp.StatusCode == 429:
+		var headers GetSupplierConfigurationResponse429Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers429 = &headers
+	case rsp.StatusCode == 500:
+		var headers GetSupplierConfigurationResponse500Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers500 = &headers
+	case true:
+		var headers GetSupplierConfigurationResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
+	}
+
+	return response, nil
+}
+
+// ParseSearchSuppliersResponse parses an HTTP response from a SearchSuppliersWithResponse call
+func ParseSearchSuppliersResponse(rsp *http.Response) (*SearchSuppliersResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SearchSuppliersResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest SupplierListResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ForbiddenSuppliersRead
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest TooManyRequests
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalServerError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest UnexpectedError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 200:
+		var headers SearchSuppliersResponse200Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers200 = &headers
+	case rsp.StatusCode == 400:
+		var headers SearchSuppliersResponse400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
+	case rsp.StatusCode == 401:
+		var headers SearchSuppliersResponse401Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers401 = &headers
+	case rsp.StatusCode == 403:
+		var headers SearchSuppliersResponse403Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers403 = &headers
+	case rsp.StatusCode == 422:
+		var headers SearchSuppliersResponse422Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers422 = &headers
+	case rsp.StatusCode == 429:
+		var headers SearchSuppliersResponse429Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers429 = &headers
+	case rsp.StatusCode == 500:
+		var headers SearchSuppliersResponse500Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers500 = &headers
+	case rsp.StatusCode == 503:
+		var headers SearchSuppliersResponse503Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers503 = &headers
+	case true:
+		var headers SearchSuppliersResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
+	}
+
+	return response, nil
+}
+
+// ParseArchiveSupplierResponse parses an HTTP response from a ArchiveSupplierWithResponse call
+func ParseArchiveSupplierResponse(rsp *http.Response) (*ArchiveSupplierResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ArchiveSupplierResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ForbiddenSuppliersWrite
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest TooManyRequests
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalServerError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest UnexpectedError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		var headers ArchiveSupplierResponse204Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers204 = &headers
+	case rsp.StatusCode == 400:
+		var headers ArchiveSupplierResponse400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
+	case rsp.StatusCode == 401:
+		var headers ArchiveSupplierResponse401Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers401 = &headers
+	case rsp.StatusCode == 403:
+		var headers ArchiveSupplierResponse403Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers403 = &headers
+	case rsp.StatusCode == 404:
+		var headers ArchiveSupplierResponse404Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers404 = &headers
+	case rsp.StatusCode == 409:
+		var headers ArchiveSupplierResponse409Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers409 = &headers
+	case rsp.StatusCode == 422:
+		var headers ArchiveSupplierResponse422Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers422 = &headers
+	case rsp.StatusCode == 429:
+		var headers ArchiveSupplierResponse429Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers429 = &headers
+	case rsp.StatusCode == 500:
+		var headers ArchiveSupplierResponse500Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers500 = &headers
+	case true:
+		var headers ArchiveSupplierResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
+	}
+
+	return response, nil
+}
+
+// ParseGetSupplierResponse parses an HTTP response from a GetSupplierWithResponse call
+func ParseGetSupplierResponse(rsp *http.Response) (*GetSupplierResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetSupplierResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest SupplierResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ForbiddenSuppliersRead
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest TooManyRequests
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalServerError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest UnexpectedError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 200:
+		var headers GetSupplierResponse200Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers200 = &headers
+	case rsp.StatusCode == 400:
+		var headers GetSupplierResponse400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
+	case rsp.StatusCode == 401:
+		var headers GetSupplierResponse401Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers401 = &headers
+	case rsp.StatusCode == 403:
+		var headers GetSupplierResponse403Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers403 = &headers
+	case rsp.StatusCode == 404:
+		var headers GetSupplierResponse404Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers404 = &headers
+	case rsp.StatusCode == 422:
+		var headers GetSupplierResponse422Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers422 = &headers
+	case rsp.StatusCode == 429:
+		var headers GetSupplierResponse429Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers429 = &headers
+	case rsp.StatusCode == 500:
+		var headers GetSupplierResponse500Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers500 = &headers
+	case rsp.StatusCode == 503:
+		var headers GetSupplierResponse503Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers503 = &headers
+	case true:
+		var headers GetSupplierResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
+	}
+
+	return response, nil
+}
+
+// ParseUpdateSupplierResponse parses an HTTP response from a UpdateSupplierWithResponse call
+func ParseUpdateSupplierResponse(rsp *http.Response) (*UpdateSupplierResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &UpdateSupplierResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ForbiddenSuppliersWrite
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest TooManyRequests
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalServerError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest UnexpectedError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		var headers UpdateSupplierResponse204Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers204 = &headers
+	case rsp.StatusCode == 400:
+		var headers UpdateSupplierResponse400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
+	case rsp.StatusCode == 401:
+		var headers UpdateSupplierResponse401Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers401 = &headers
+	case rsp.StatusCode == 403:
+		var headers UpdateSupplierResponse403Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers403 = &headers
+	case rsp.StatusCode == 404:
+		var headers UpdateSupplierResponse404Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers404 = &headers
+	case rsp.StatusCode == 409:
+		var headers UpdateSupplierResponse409Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers409 = &headers
+	case rsp.StatusCode == 422:
+		var headers UpdateSupplierResponse422Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers422 = &headers
+	case rsp.StatusCode == 429:
+		var headers UpdateSupplierResponse429Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers429 = &headers
+	case rsp.StatusCode == 500:
+		var headers UpdateSupplierResponse500Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers500 = &headers
+	case true:
+		var headers UpdateSupplierResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
+	}
+
+	return response, nil
+}
+
+// ParseReplaceSupplierRecipientsResponse parses an HTTP response from a ReplaceSupplierRecipientsWithResponse call
+func ParseReplaceSupplierRecipientsResponse(rsp *http.Response) (*ReplaceSupplierRecipientsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ReplaceSupplierRecipientsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ForbiddenSuppliersWrite
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest TooManyRequests
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalServerError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest UnexpectedError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		var headers ReplaceSupplierRecipientsResponse204Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers204 = &headers
+	case rsp.StatusCode == 400:
+		var headers ReplaceSupplierRecipientsResponse400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
+	case rsp.StatusCode == 401:
+		var headers ReplaceSupplierRecipientsResponse401Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers401 = &headers
+	case rsp.StatusCode == 403:
+		var headers ReplaceSupplierRecipientsResponse403Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers403 = &headers
+	case rsp.StatusCode == 404:
+		var headers ReplaceSupplierRecipientsResponse404Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers404 = &headers
+	case rsp.StatusCode == 409:
+		var headers ReplaceSupplierRecipientsResponse409Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers409 = &headers
+	case rsp.StatusCode == 422:
+		var headers ReplaceSupplierRecipientsResponse422Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers422 = &headers
+	case rsp.StatusCode == 429:
+		var headers ReplaceSupplierRecipientsResponse429Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers429 = &headers
+	case rsp.StatusCode == 500:
+		var headers ReplaceSupplierRecipientsResponse500Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers500 = &headers
+	case rsp.StatusCode == 503:
+		var headers ReplaceSupplierRecipientsResponse503Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers503 = &headers
+	case true:
+		var headers ReplaceSupplierRecipientsResponseDefaultHeaders
 		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
 			var value string
 			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {

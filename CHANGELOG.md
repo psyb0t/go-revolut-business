@@ -2,6 +2,16 @@
 
 All notable changes per release. Versions follow [semver](https://semver.org).
 
+## v0.6.0, 2026-12-09
+
+- Add the Suppliers endpoints. `Client` and `ClientWithResponses` gain `GetSuppliers`, `GetSupplier`, `CreateSupplier`, `UpdateSupplier`, `ArchiveSupplier`, `SearchSuppliers`, `ReplaceSupplierRecipients` and `GetSupplierConfiguration`, with `WithBody` and `WithResponse` variants such as `CreateSupplierWithBody` and `GetSuppliersWithResponse`.
+- Add the supporting types `SupplierResponse`, `SupplierListResponse`, `SupplierListItem`, `SupplierMember`, `SupplierRecipient`, `SupplierRecipientReference`, `SupplierIntegration`, `SupplierConfigurationResponse`, `CreateSupplierRequest`, `UpdateSupplierRequest`, `SearchSuppliersRequest`, `ReplaceSupplierRecipientsRequest` and `GetSuppliersParams`.
+- Add the enums `SupplierState` and `SupplierRecipientType`, with `Valid` methods, and `GetSuppliersParamsRecipientType`. Add the error types `ForbiddenSuppliersRead` and `ForbiddenSuppliersWrite`.
+- Add the 13 new methods to `ClientInterface` and 13 to `ClientWithResponsesInterface`. Code that implements or mocks these interfaces must add them to keep compiling.
+- Remove `AnalyticsLimit`. The `Limit` field in `AnalyticsIncomeBreakdownSearchRequest` and `AnalyticsSpendingBreakdownSearchRequest` now has type `*Limit`.
+- Add the type `CurrencyItem` (a string). `CounterpartyCountry.Currencies` is now `[]CurrencyItem`.
+- Add `Example: GBP` to the doc comments for `Currency` fields.
+
 ## v0.5.0, 2026-12-03
 
 - Remove the error types `ErrorWithId`, `ErrorWithStatus`, `ErrorUnauthorized`, `ErrorUnprocessableEntity`, `AnalyticsBadRequest`, `AnalyticsNotEnabled` and `AnalyticsRateLimited`. `Unauthorized` and `UnexpectedError` are now aliases of `Error`, and `BadRequestAnalytics`, `UnauthorizedV2`, `UnexpectedErrorV2` and `UnprocessableEntityAnalyticsNotEnabled` are aliases of `ErrorV2`.

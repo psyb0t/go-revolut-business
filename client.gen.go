@@ -1584,14 +1584,17 @@ func (e TransferReasonCodeValue) Valid() bool {
 
 // Defines values for UpdateDraftPaymentRequestChargeBearer.
 const (
-	UpdateDraftPaymentRequestChargeBearerDebtor UpdateDraftPaymentRequestChargeBearer = "debtor"
-	UpdateDraftPaymentRequestChargeBearerShared UpdateDraftPaymentRequestChargeBearer = "shared"
+	UpdateDraftPaymentRequestChargeBearerDebtor      UpdateDraftPaymentRequestChargeBearer = "debtor"
+	UpdateDraftPaymentRequestChargeBearerLessThannil UpdateDraftPaymentRequestChargeBearer = "<nil>"
+	UpdateDraftPaymentRequestChargeBearerShared      UpdateDraftPaymentRequestChargeBearer = "shared"
 )
 
 // Valid indicates whether the value is a known member of the UpdateDraftPaymentRequestChargeBearer enum.
 func (e UpdateDraftPaymentRequestChargeBearer) Valid() bool {
 	switch e {
 	case UpdateDraftPaymentRequestChargeBearerDebtor:
+		return true
+	case UpdateDraftPaymentRequestChargeBearerLessThannil:
 		return true
 	case UpdateDraftPaymentRequestChargeBearerShared:
 		return true
@@ -1972,7 +1975,7 @@ type AccountBankDetailsItem struct {
 
 	// BankCountry The country of the bank, provided as a 2-letter [ISO 3166](https://en.wikipedia.org/wiki/List_of_ISO_3166_country_codes) code.
 	//
-	// Example: GB
+	// Examples: GB
 	BankCountry *BankCountryCode `json:"bank_country,omitempty"`
 
 	// Beneficiary The name of the counterparty.
@@ -2016,32 +2019,32 @@ type AccountCurrency = string
 type AccountingCategoryResponse struct {
 	// Code The code of the accounting category.
 	//
-	// Example: 305
+	// Examples: 305
 	Code *string `json:"code,omitempty"`
 
 	// CreatedAt The date and time the accounting category was created in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format.
 	//
-	// Example: 2025-10-20T15:09:24Z
+	// Examples: 2025-10-20T15:09:24Z
 	CreatedAt time.Time `json:"created_at"`
 
 	// DefaultTaxRateId The ID of the default [tax rate](https://developer.revolut.com/docs/api/business#get-tax-rate) applied to items in this accounting category unless overridden for a specific item.
 	//
-	// Example: 2a3520af-e6f7-416c-821e-0e83ffac1dfa
+	// Examples: 2a3520af-e6f7-416c-821e-0e83ffac1dfa
 	DefaultTaxRateId *openapi_types.UUID `json:"default_tax_rate_id,omitempty"`
 
 	// Id The unique ID of the accounting category.
 	//
-	// Example: 8d831292-f950-4c5a-83f9-030df8cacd3f
+	// Examples: 8d831292-f950-4c5a-83f9-030df8cacd3f
 	Id openapi_types.UUID `json:"id"`
 
 	// Name The name of the accounting category.
 	//
-	// Example: Transportation
+	// Examples: Transportation
 	Name string `json:"name"`
 
 	// UpdatedAt The date and time the accounting category was last updated in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format.
 	//
-	// Example: 2025-10-20T15:09:24Z
+	// Examples: 2025-10-20T15:09:24Z
 	UpdatedAt time.Time `json:"updated_at"`
 }
 
@@ -2066,19 +2069,17 @@ type AmountWithCurrency struct {
 	Amount *float64 `json:"amount,omitempty"`
 
 	// Currency [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case.
-	//
-	// Example: GBP
 	Currency *Currency `json:"currency,omitempty"`
 }
 
 // AnalyticsAccountIds Restricts the analytics to transactions on the given accounts. If not provided, the analytics cover all accounts of the business.
 //
-// Example: ["9d2b4c1e-7a34-4f5a-9b0c-1e6f8a7b2c3d","b3d9e7f1-4c2a-4b8e-9d5f-6a7b8c9d0e1f"]
+// Examples: ["9d2b4c1e-7a34-4f5a-9b0c-1e6f8a7b2c3d","b3d9e7f1-4c2a-4b8e-9d5f-6a7b8c9d0e1f"]
 type AnalyticsAccountIds = []openapi_types.UUID
 
 // AnalyticsAggregationCycle The length of the interval that each returned data point covers, for example `month` returns one data point per month in the requested period.
 //
-// Example: month
+// Examples: month
 type AnalyticsAggregationCycle string
 
 // AnalyticsAssetGroup A group of asset types:
@@ -2089,7 +2090,7 @@ type AnalyticsAggregationCycle string
 // | **`treasury`** | Combines `savings_deposits`, `savings_mmf`, and `crypto`. |
 // | **`merchant`** | Merchant balances. |
 //
-// Example: treasury
+// Examples: treasury
 type AnalyticsAssetGroup string
 
 // AnalyticsAssetGroupRecordInfo defines model for AnalyticsAssetGroupRecordInfo.
@@ -2102,7 +2103,7 @@ type AnalyticsAssetGroupRecordInfo struct {
 	// | **`treasury`** | Combines `savings_deposits`, `savings_mmf`, and `crypto`. |
 	// | **`merchant`** | Merchant balances. |
 	//
-	// Example: treasury
+	// Examples: treasury
 	AssetGroup AnalyticsAssetGroup               `json:"asset_group"`
 	Type       AnalyticsAssetGroupRecordInfoType `json:"type"`
 }
@@ -2120,7 +2121,7 @@ type AnalyticsAssetGroupRecordInfoType string
 // | **`merchant`** | Funds held with merchants. |
 // | **`crypto`** | Cryptocurrency holdings. |
 //
-// Example: cash
+// Examples: cash
 type AnalyticsAssetType string
 
 // AnalyticsAssetTypeRecordInfo defines model for AnalyticsAssetTypeRecordInfo.
@@ -2135,7 +2136,7 @@ type AnalyticsAssetTypeRecordInfo struct {
 	// | **`merchant`** | Funds held with merchants. |
 	// | **`crypto`** | Cryptocurrency holdings. |
 	//
-	// Example: cash
+	// Examples: cash
 	AssetType AnalyticsAssetType               `json:"asset_type"`
 	Type      AnalyticsAssetTypeRecordInfoType `json:"type"`
 }
@@ -2147,14 +2148,14 @@ type AnalyticsAssetTypeRecordInfoType string
 // A brand groups multiple merchants.
 // For example, `Amazon UK` and `Amazon PL` are merchants, and `Amazon` is their brand.
 //
-// Example: ["1f2e3d4c-5b6a-4c9d-8e7f-6a5b4c3d2e1f"]
+// Examples: ["1f2e3d4c-5b6a-4c9d-8e7f-6a5b4c3d2e1f"]
 type AnalyticsBrandIds = []openapi_types.UUID
 
 // AnalyticsCashflowFilter Filters for the cashflow report.
 type AnalyticsCashflowFilter struct {
 	// AccountId Restricts the analytics to transactions on the given accounts. If not provided, the analytics cover all accounts of the business.
 	//
-	// Example: ["9d2b4c1e-7a34-4f5a-9b0c-1e6f8a7b2c3d","b3d9e7f1-4c2a-4b8e-9d5f-6a7b8c9d0e1f"]
+	// Examples: ["9d2b4c1e-7a34-4f5a-9b0c-1e6f8a7b2c3d","b3d9e7f1-4c2a-4b8e-9d5f-6a7b8c9d0e1f"]
 	AccountId *AnalyticsAccountIds `json:"account_id,omitempty"`
 }
 
@@ -2174,7 +2175,7 @@ type AnalyticsCashflowResponse struct {
 type AnalyticsCashflowSearchRequest struct {
 	// AggregationCycle The length of the interval that each returned data point covers, for example `month` returns one data point per month in the requested period.
 	//
-	// Example: month
+	// Examples: month
 	AggregationCycle AnalyticsAggregationCycle `json:"aggregation_cycle"`
 
 	// Filter Filters for the cashflow report.
@@ -2184,7 +2185,7 @@ type AnalyticsCashflowSearchRequest struct {
 	// Interpreted in the business's timezone.
 	// Cannot be in the future.
 	//
-	// Example: 2025-01-01
+	// Examples: 2025-01-01
 	From AnalyticsReportingPeriodStart `json:"from"`
 
 	// To The end date of the reporting period (exclusive).
@@ -2193,7 +2194,7 @@ type AnalyticsCashflowSearchRequest struct {
 	// Cannot be in the future.
 	// For example, to cover all of January 2025, set the dates as follows: `from` -> `2025-01-01`, `to` -> `2025-02-01`.
 	//
-	// Example: 2025-02-01
+	// Examples: 2025-02-01
 	To AnalyticsReportingPeriodEnd `json:"to"`
 }
 
@@ -2214,19 +2215,19 @@ type AnalyticsCashflowSummary struct {
 
 // AnalyticsCurrencies Restricts the analytics to transactions in the given currencies.
 //
-// Example: ["GBP","EUR"]
+// Examples: ["GBP","EUR"]
 type AnalyticsCurrencies = []AnalyticsCurrency
 
 // AnalyticsCurrency The currency of the amount, provided as an [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) code or a standard cryptocurrency code such as `BTC` or `ETH`.
 //
-// Example: GBP
+// Examples: GBP
 type AnalyticsCurrency = string
 
 // AnalyticsCurrencyRecordInfo defines model for AnalyticsCurrencyRecordInfo.
 type AnalyticsCurrencyRecordInfo struct {
 	// Currency The currency of the amount, provided as an [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) code or a standard cryptocurrency code such as `BTC` or `ETH`.
 	//
-	// Example: GBP
+	// Examples: GBP
 	Currency AnalyticsCurrency               `json:"currency"`
 	Type     AnalyticsCurrencyRecordInfoType `json:"type"`
 }
@@ -2242,7 +2243,7 @@ type AnalyticsExcludedSummary struct {
 
 	// TransactionCount The number of excluded transactions.
 	//
-	// Example: 2
+	// Examples: 2
 	TransactionCount int `json:"transaction_count"`
 }
 
@@ -2250,7 +2251,7 @@ type AnalyticsExcludedSummary struct {
 type AnalyticsIncomeAggregationRecord struct {
 	// Percentage The share of the overall total that this group represents, on a 0-100 scale.
 	//
-	// Example: 27.4
+	// Examples: 27.4
 	Percentage float32 `json:"percentage"`
 
 	// RecordInfo The dimension value of this row. Present only for `default` records; omitted for `other` and `excluded` records.
@@ -2264,7 +2265,7 @@ type AnalyticsIncomeAggregationRecord struct {
 	// | **`other`** | Transactions that have no value for the requested dimension. |
 	// | **`excluded`** | Transactions that a user excluded from analytics. |
 	//
-	// Example: default
+	// Examples: default
 	RecordType AnalyticsIncomeAggregationRecordRecordType `json:"record_type"`
 
 	// Total The total of the transactions in this group, in the business's base currency.
@@ -2272,7 +2273,7 @@ type AnalyticsIncomeAggregationRecord struct {
 
 	// TransactionCount The number of transactions in this group.
 	//
-	// Example: 42
+	// Examples: 42
 	TransactionCount int `json:"transaction_count"`
 }
 
@@ -2284,7 +2285,7 @@ type AnalyticsIncomeAggregationRecord struct {
 // | **`other`** | Transactions that have no value for the requested dimension. |
 // | **`excluded`** | Transactions that a user excluded from analytics. |
 //
-// Example: default
+// Examples: default
 type AnalyticsIncomeAggregationRecordRecordType string
 
 // AnalyticsIncomeBreakdownResponse An income breakdown report with the period total and one row per dimension value.
@@ -2307,7 +2308,7 @@ type AnalyticsIncomeBreakdownResponse struct {
 type AnalyticsIncomeBreakdownSearchRequest struct {
 	// Dimension The dimension to group income by.
 	//
-	// Example: transaction_type
+	// Examples: transaction_type
 	Dimension AnalyticsIncomeBreakdownSearchRequestDimension `json:"dimension"`
 
 	// Filter Filters for the income report.
@@ -2317,18 +2318,18 @@ type AnalyticsIncomeBreakdownSearchRequest struct {
 	// Interpreted in the business's timezone.
 	// Cannot be in the future.
 	//
-	// Example: 2025-01-01
+	// Examples: 2025-01-01
 	From AnalyticsReportingPeriodStart `json:"from"`
 
 	// Limit The page size, that is, the maximum number of items to return per page.
 	//
-	// Example: 20
+	// Examples: 20
 	Limit *Limit `json:"limit,omitempty"`
 
 	// PageToken An opaque cursor taken from `next_page_token` in a previous response.
 	// Omit it to retrieve the first page.
 	//
-	// Example: eyJvZmZzZXQiOjJ9
+	// Examples: eyJvZmZzZXQiOjJ9
 	PageToken *AnalyticsPageToken `json:"page_token,omitempty"`
 
 	// To The end date of the reporting period (exclusive).
@@ -2337,30 +2338,30 @@ type AnalyticsIncomeBreakdownSearchRequest struct {
 	// Cannot be in the future.
 	// For example, to cover all of January 2025, set the dates as follows: `from` -> `2025-01-01`, `to` -> `2025-02-01`.
 	//
-	// Example: 2025-02-01
+	// Examples: 2025-02-01
 	To AnalyticsReportingPeriodEnd `json:"to"`
 }
 
 // AnalyticsIncomeBreakdownSearchRequestDimension The dimension to group income by.
 //
-// Example: transaction_type
+// Examples: transaction_type
 type AnalyticsIncomeBreakdownSearchRequestDimension string
 
 // AnalyticsIncomeFilter Filters for the income report.
 type AnalyticsIncomeFilter struct {
 	// AccountId Restricts the analytics to transactions on the given accounts. If not provided, the analytics cover all accounts of the business.
 	//
-	// Example: ["9d2b4c1e-7a34-4f5a-9b0c-1e6f8a7b2c3d","b3d9e7f1-4c2a-4b8e-9d5f-6a7b8c9d0e1f"]
+	// Examples: ["9d2b4c1e-7a34-4f5a-9b0c-1e6f8a7b2c3d","b3d9e7f1-4c2a-4b8e-9d5f-6a7b8c9d0e1f"]
 	AccountId *AnalyticsAccountIds `json:"account_id,omitempty"`
 
 	// Currency Restricts the analytics to transactions in the given currencies.
 	//
-	// Example: ["GBP","EUR"]
+	// Examples: ["GBP","EUR"]
 	Currency *AnalyticsCurrencies `json:"currency,omitempty"`
 
 	// TransactionType Restricts the analytics to transactions of the given types.
 	//
-	// Example: ["topup","transfer"]
+	// Examples: ["topup","transfer"]
 	TransactionType *AnalyticsTransactionTypes `json:"transaction_type,omitempty"`
 }
 
@@ -2373,7 +2374,7 @@ type AnalyticsIncomeRecordInfo struct {
 type AnalyticsIncomeSearchRequest struct {
 	// AggregationCycle The length of the interval that each returned data point covers, for example `month` returns one data point per month in the requested period.
 	//
-	// Example: month
+	// Examples: month
 	AggregationCycle AnalyticsAggregationCycle `json:"aggregation_cycle"`
 
 	// Filter Filters for the income report.
@@ -2383,7 +2384,7 @@ type AnalyticsIncomeSearchRequest struct {
 	// Interpreted in the business's timezone.
 	// Cannot be in the future.
 	//
-	// Example: 2025-01-01
+	// Examples: 2025-01-01
 	From AnalyticsReportingPeriodStart `json:"from"`
 
 	// To The end date of the reporting period (exclusive).
@@ -2392,7 +2393,7 @@ type AnalyticsIncomeSearchRequest struct {
 	// Cannot be in the future.
 	// For example, to cover all of January 2025, set the dates as follows: `from` -> `2025-01-01`, `to` -> `2025-02-01`.
 	//
-	// Example: 2025-02-01
+	// Examples: 2025-02-01
 	To AnalyticsReportingPeriodEnd `json:"to"`
 }
 
@@ -2409,14 +2410,14 @@ type AnalyticsIncomeSearchResponse struct {
 
 // AnalyticsMerchantCategories Restricts the analytics to transactions with merchants in the given categories.
 //
-// Example: ["food","software"]
+// Examples: ["food","software"]
 type AnalyticsMerchantCategories = []string
 
 // AnalyticsMerchantCategoryRecordInfo defines model for AnalyticsMerchantCategoryRecordInfo.
 type AnalyticsMerchantCategoryRecordInfo struct {
 	// Name Merchant category display name.
 	//
-	// Example: software
+	// Examples: software
 	Name string                                  `json:"name"`
 	Type AnalyticsMerchantCategoryRecordInfoType `json:"type"`
 }
@@ -2426,14 +2427,14 @@ type AnalyticsMerchantCategoryRecordInfoType string
 
 // AnalyticsMerchantCountries Restricts the analytics to transactions with merchants in the given countries.
 //
-// Example: ["GB","US"]
+// Examples: ["GB","US"]
 type AnalyticsMerchantCountries = []string
 
 // AnalyticsMerchantCountryRecordInfo defines model for AnalyticsMerchantCountryRecordInfo.
 type AnalyticsMerchantCountryRecordInfo struct {
 	// Country Merchant country, an [ISO 3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) code.
 	//
-	// Example: GB
+	// Examples: GB
 	Country string                                 `json:"country"`
 	Type    AnalyticsMerchantCountryRecordInfoType `json:"type"`
 }
@@ -2456,7 +2457,7 @@ type AnalyticsMerchantGroupRecordInfo struct {
 
 	// Name Display name of the merchant or brand.
 	//
-	// Example: Software Ltd
+	// Examples: Software Ltd
 	Name *string                              `json:"name,omitempty"`
 	Type AnalyticsMerchantGroupRecordInfoType `json:"type"`
 }
@@ -2474,26 +2475,26 @@ type AnalyticsMerchantGroupRecordInfoType string
 
 // AnalyticsMerchantIds Restricts the analytics to transactions made with the given merchants.
 //
-// Example: ["5e8a9f2b-3c1d-4e6f-8a7b-2c3d4e5f6a7b"]
+// Examples: ["5e8a9f2b-3c1d-4e6f-8a7b-2c3d4e5f6a7b"]
 type AnalyticsMerchantIds = []openapi_types.UUID
 
 // AnalyticsMoney A monetary amount and the currency it is expressed in.
 type AnalyticsMoney struct {
 	// Amount The monetary amount as a decimal string.
 	//
-	// Example: 1099.72
+	// Examples: 1099.72
 	Amount string `json:"amount"`
 
 	// Currency The currency of the amount, provided as an [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) code or a standard cryptocurrency code such as `BTC` or `ETH`.
 	//
-	// Example: GBP
+	// Examples: GBP
 	Currency AnalyticsCurrency `json:"currency"`
 }
 
 // AnalyticsPageToken An opaque cursor taken from `next_page_token` in a previous response.
 // Omit it to retrieve the first page.
 //
-// Example: eyJvZmZzZXQiOjJ9
+// Examples: eyJvZmZzZXQiOjJ9
 type AnalyticsPageToken = string
 
 // AnalyticsReportingPeriodEnd The end date of the reporting period (exclusive).
@@ -2502,19 +2503,19 @@ type AnalyticsPageToken = string
 // Cannot be in the future.
 // For example, to cover all of January 2025, set the dates as follows: `from` -> `2025-01-01`, `to` -> `2025-02-01`.
 //
-// Example: 2025-02-01
+// Examples: 2025-02-01
 type AnalyticsReportingPeriodEnd = openapi_types.Date
 
 // AnalyticsReportingPeriodStart The start date of the reporting period (inclusive).
 // Interpreted in the business's timezone.
 // Cannot be in the future.
 //
-// Example: 2025-01-01
+// Examples: 2025-01-01
 type AnalyticsReportingPeriodStart = openapi_types.Date
 
 // AnalyticsSpendProgramIds Restricts the analytics to transactions made under the given spend programs.
 //
-// Example: ["a1b2c3d4-e5f6-4789-aabb-001122334455","b2c3d4e5-f6a7-4898-9abb-112233445566"]
+// Examples: ["a1b2c3d4-e5f6-4789-aabb-001122334455","b2c3d4e5-f6a7-4898-9abb-112233445566"]
 type AnalyticsSpendProgramIds = []openapi_types.UUID
 
 // AnalyticsSpendProgramRecordInfo defines model for AnalyticsSpendProgramRecordInfo.
@@ -2524,7 +2525,7 @@ type AnalyticsSpendProgramRecordInfo struct {
 
 	// Name Display name of the spend program.
 	//
-	// Example: Team budget
+	// Examples: Team budget
 	Name *string                             `json:"name,omitempty"`
 	Type AnalyticsSpendProgramRecordInfoType `json:"type"`
 }
@@ -2536,7 +2537,7 @@ type AnalyticsSpendProgramRecordInfoType string
 type AnalyticsSpendingAggregationRecord struct {
 	// Percentage The share of the overall total that this group represents, on a 0-100 scale.
 	//
-	// Example: 27.4
+	// Examples: 27.4
 	Percentage float32 `json:"percentage"`
 
 	// RecordInfo The dimension value of this row. Present only for `default` records; omitted for `other` and `excluded` records.
@@ -2550,7 +2551,7 @@ type AnalyticsSpendingAggregationRecord struct {
 	// | **`other`** | Transactions that have no value for the requested dimension. |
 	// | **`excluded`** | Transactions that a user excluded from analytics. |
 	//
-	// Example: default
+	// Examples: default
 	RecordType AnalyticsSpendingAggregationRecordRecordType `json:"record_type"`
 
 	// Total The total of the transactions in this group, in the business's base currency.
@@ -2558,7 +2559,7 @@ type AnalyticsSpendingAggregationRecord struct {
 
 	// TransactionCount The number of transactions in this group.
 	//
-	// Example: 42
+	// Examples: 42
 	TransactionCount int `json:"transaction_count"`
 }
 
@@ -2570,7 +2571,7 @@ type AnalyticsSpendingAggregationRecord struct {
 // | **`other`** | Transactions that have no value for the requested dimension. |
 // | **`excluded`** | Transactions that a user excluded from analytics. |
 //
-// Example: default
+// Examples: default
 type AnalyticsSpendingAggregationRecordRecordType string
 
 // AnalyticsSpendingBreakdownResponse A spending breakdown report with the period total and one row per dimension value.
@@ -2593,7 +2594,7 @@ type AnalyticsSpendingBreakdownResponse struct {
 type AnalyticsSpendingBreakdownSearchRequest struct {
 	// Dimension The dimension to group spending by.
 	//
-	// Example: merchant_category
+	// Examples: merchant_category
 	Dimension AnalyticsSpendingBreakdownSearchRequestDimension `json:"dimension"`
 
 	// Filter Filters for the spending report.
@@ -2603,18 +2604,18 @@ type AnalyticsSpendingBreakdownSearchRequest struct {
 	// Interpreted in the business's timezone.
 	// Cannot be in the future.
 	//
-	// Example: 2025-01-01
+	// Examples: 2025-01-01
 	From AnalyticsReportingPeriodStart `json:"from"`
 
 	// Limit The page size, that is, the maximum number of items to return per page.
 	//
-	// Example: 20
+	// Examples: 20
 	Limit *Limit `json:"limit,omitempty"`
 
 	// PageToken An opaque cursor taken from `next_page_token` in a previous response.
 	// Omit it to retrieve the first page.
 	//
-	// Example: eyJvZmZzZXQiOjJ9
+	// Examples: eyJvZmZzZXQiOjJ9
 	PageToken *AnalyticsPageToken `json:"page_token,omitempty"`
 
 	// To The end date of the reporting period (exclusive).
@@ -2623,62 +2624,62 @@ type AnalyticsSpendingBreakdownSearchRequest struct {
 	// Cannot be in the future.
 	// For example, to cover all of January 2025, set the dates as follows: `from` -> `2025-01-01`, `to` -> `2025-02-01`.
 	//
-	// Example: 2025-02-01
+	// Examples: 2025-02-01
 	To AnalyticsReportingPeriodEnd `json:"to"`
 }
 
 // AnalyticsSpendingBreakdownSearchRequestDimension The dimension to group spending by.
 //
-// Example: merchant_category
+// Examples: merchant_category
 type AnalyticsSpendingBreakdownSearchRequestDimension string
 
 // AnalyticsSpendingFilter Filters for the spending report.
 type AnalyticsSpendingFilter struct {
 	// AccountId Restricts the analytics to transactions on the given accounts. If not provided, the analytics cover all accounts of the business.
 	//
-	// Example: ["9d2b4c1e-7a34-4f5a-9b0c-1e6f8a7b2c3d","b3d9e7f1-4c2a-4b8e-9d5f-6a7b8c9d0e1f"]
+	// Examples: ["9d2b4c1e-7a34-4f5a-9b0c-1e6f8a7b2c3d","b3d9e7f1-4c2a-4b8e-9d5f-6a7b8c9d0e1f"]
 	AccountId *AnalyticsAccountIds `json:"account_id,omitempty"`
 
 	// BrandId Restricts the analytics to transactions made with the given brands.
 	// A brand groups multiple merchants.
 	// For example, `Amazon UK` and `Amazon PL` are merchants, and `Amazon` is their brand.
 	//
-	// Example: ["1f2e3d4c-5b6a-4c9d-8e7f-6a5b4c3d2e1f"]
+	// Examples: ["1f2e3d4c-5b6a-4c9d-8e7f-6a5b4c3d2e1f"]
 	BrandId *AnalyticsBrandIds `json:"brand_id,omitempty"`
 
 	// Currency Restricts the analytics to transactions in the given currencies.
 	//
-	// Example: ["GBP","EUR"]
+	// Examples: ["GBP","EUR"]
 	Currency *AnalyticsCurrencies `json:"currency,omitempty"`
 
 	// MerchantCategory Restricts the analytics to transactions with merchants in the given categories.
 	//
-	// Example: ["food","software"]
+	// Examples: ["food","software"]
 	MerchantCategory *AnalyticsMerchantCategories `json:"merchant_category,omitempty"`
 
 	// MerchantCountry Restricts the analytics to transactions with merchants in the given countries.
 	//
-	// Example: ["GB","US"]
+	// Examples: ["GB","US"]
 	MerchantCountry *AnalyticsMerchantCountries `json:"merchant_country,omitempty"`
 
 	// MerchantId Restricts the analytics to transactions made with the given merchants.
 	//
-	// Example: ["5e8a9f2b-3c1d-4e6f-8a7b-2c3d4e5f6a7b"]
+	// Examples: ["5e8a9f2b-3c1d-4e6f-8a7b-2c3d4e5f6a7b"]
 	MerchantId *AnalyticsMerchantIds `json:"merchant_id,omitempty"`
 
 	// SpendProgramId Restricts the analytics to transactions made under the given spend programs.
 	//
-	// Example: ["a1b2c3d4-e5f6-4789-aabb-001122334455","b2c3d4e5-f6a7-4898-9abb-112233445566"]
+	// Examples: ["a1b2c3d4-e5f6-4789-aabb-001122334455","b2c3d4e5-f6a7-4898-9abb-112233445566"]
 	SpendProgramId *AnalyticsSpendProgramIds `json:"spend_program_id,omitempty"`
 
 	// TeamMemberId Restricts the analytics to transactions made by the given team members.
 	//
-	// Example: ["77c3e5a1-9b8d-4f2e-a6c4-3d5e7f9a1b2c","88d4f6b2-0c9e-4039-b7d5-4e6f80a2c3d4"]
+	// Examples: ["77c3e5a1-9b8d-4f2e-a6c4-3d5e7f9a1b2c","88d4f6b2-0c9e-4039-b7d5-4e6f80a2c3d4"]
 	TeamMemberId *AnalyticsTeamMemberIds `json:"team_member_id,omitempty"`
 
 	// TransactionType Restricts the analytics to transactions of the given types.
 	//
-	// Example: ["topup","transfer"]
+	// Examples: ["topup","transfer"]
 	TransactionType *AnalyticsTransactionTypes `json:"transaction_type,omitempty"`
 }
 
@@ -2691,7 +2692,7 @@ type AnalyticsSpendingRecordInfo struct {
 type AnalyticsSpendingSearchRequest struct {
 	// AggregationCycle The length of the interval that each returned data point covers, for example `month` returns one data point per month in the requested period.
 	//
-	// Example: month
+	// Examples: month
 	AggregationCycle AnalyticsAggregationCycle `json:"aggregation_cycle"`
 
 	// Filter Filters for the spending report.
@@ -2701,7 +2702,7 @@ type AnalyticsSpendingSearchRequest struct {
 	// Interpreted in the business's timezone.
 	// Cannot be in the future.
 	//
-	// Example: 2025-01-01
+	// Examples: 2025-01-01
 	From AnalyticsReportingPeriodStart `json:"from"`
 
 	// To The end date of the reporting period (exclusive).
@@ -2710,7 +2711,7 @@ type AnalyticsSpendingSearchRequest struct {
 	// Cannot be in the future.
 	// For example, to cover all of January 2025, set the dates as follows: `from` -> `2025-01-01`, `to` -> `2025-02-01`.
 	//
-	// Example: 2025-02-01
+	// Examples: 2025-02-01
 	To AnalyticsReportingPeriodEnd `json:"to"`
 }
 
@@ -2727,7 +2728,7 @@ type AnalyticsSpendingSearchResponse struct {
 
 // AnalyticsTeamMemberIds Restricts the analytics to transactions made by the given team members.
 //
-// Example: ["77c3e5a1-9b8d-4f2e-a6c4-3d5e7f9a1b2c","88d4f6b2-0c9e-4039-b7d5-4e6f80a2c3d4"]
+// Examples: ["77c3e5a1-9b8d-4f2e-a6c4-3d5e7f9a1b2c","88d4f6b2-0c9e-4039-b7d5-4e6f80a2c3d4"]
 type AnalyticsTeamMemberIds = []openapi_types.UUID
 
 // AnalyticsTeamMemberRecordInfo defines model for AnalyticsTeamMemberRecordInfo.
@@ -2750,12 +2751,12 @@ type AnalyticsTimeSeries struct {
 type AnalyticsTimeSeriesDataPoint struct {
 	// From The start date of this data point (inclusive). Interpreted in the business's timezone.
 	//
-	// Example: 2025-08-01
+	// Examples: 2025-08-01
 	From openapi_types.Date `json:"from"`
 
 	// To The end date of this data point (exclusive). Interpreted in the business's timezone.
 	//
-	// Example: 2025-08-02
+	// Examples: 2025-08-02
 	To openapi_types.Date `json:"to"`
 
 	// Total The total for this data point's interval, i.e. the sum of the transactions in this interval.
@@ -2767,12 +2768,12 @@ type AnalyticsTimeSeriesDataPoint struct {
 type AnalyticsTotalWealthAggregationRecord struct {
 	// AccountCount The number of accounts included in this group.
 	//
-	// Example: 3
+	// Examples: 3
 	AccountCount int `json:"account_count"`
 
 	// Percentage The share of the overall total that this group represents, on a 0-100 scale.
 	//
-	// Example: 60
+	// Examples: 60
 	Percentage float32 `json:"percentage"`
 
 	// RecordInfo The asset type or group of this row.
@@ -2785,7 +2786,7 @@ type AnalyticsTotalWealthAggregationRecord struct {
 	// | --- | --- |
 	// | **`default`** | A group of assets sharing the requested dimension value. |
 	//
-	// Example: default
+	// Examples: default
 	RecordType AnalyticsTotalWealthAggregationRecordRecordType `json:"record_type"`
 
 	// Total The total value of the assets in this group, in the business's base currency.
@@ -2804,7 +2805,7 @@ type AnalyticsTotalWealthAggregationRecord_RecordInfo struct {
 // | --- | --- |
 // | **`default`** | A group of assets sharing the requested dimension value. |
 //
-// Example: default
+// Examples: default
 type AnalyticsTotalWealthAggregationRecordRecordType string
 
 // AnalyticsTotalWealthBreakdownResponse A total wealth breakdown by asset type or asset group.
@@ -2828,14 +2829,14 @@ type AnalyticsTotalWealthBreakdownSearchRequest struct {
 	// | **`asset_type`** | `cash`, `savings_deposits`, `savings_mmf`, `merchant`, `crypto` |
 	// | **`asset_group`** | `cash`, `treasury`, `merchant` |
 	//
-	// Example: asset_type
+	// Examples: asset_type
 	Dimension AnalyticsTotalWealthBreakdownSearchRequestDimension `json:"dimension"`
 
 	// From The start date of the reporting period (inclusive).
 	// Interpreted in the business's timezone.
 	// Cannot be in the future.
 	//
-	// Example: 2025-01-01
+	// Examples: 2025-01-01
 	From AnalyticsReportingPeriodStart `json:"from"`
 
 	// To The end date of the reporting period (exclusive).
@@ -2844,7 +2845,7 @@ type AnalyticsTotalWealthBreakdownSearchRequest struct {
 	// Cannot be in the future.
 	// For example, to cover all of January 2025, set the dates as follows: `from` -> `2025-01-01`, `to` -> `2025-02-01`.
 	//
-	// Example: 2025-02-01
+	// Examples: 2025-02-01
 	To AnalyticsReportingPeriodEnd `json:"to"`
 }
 
@@ -2855,19 +2856,19 @@ type AnalyticsTotalWealthBreakdownSearchRequest struct {
 // | **`asset_type`** | `cash`, `savings_deposits`, `savings_mmf`, `merchant`, `crypto` |
 // | **`asset_group`** | `cash`, `treasury`, `merchant` |
 //
-// Example: asset_type
+// Examples: asset_type
 type AnalyticsTotalWealthBreakdownSearchRequestDimension string
 
 // AnalyticsTotalWealthDataPoint A single data point of a total wealth time series.
 type AnalyticsTotalWealthDataPoint struct {
 	// From The start date of this data point (inclusive). Interpreted in the business's timezone.
 	//
-	// Example: 2026-08-01
+	// Examples: 2026-08-01
 	From openapi_types.Date `json:"from"`
 
 	// To The end date of this data point (exclusive). Interpreted in the business's timezone.
 	//
-	// Example: 2026-08-02
+	// Examples: 2026-08-02
 	To openapi_types.Date `json:"to"`
 
 	// Total The total value of the business's assets.
@@ -2889,7 +2890,7 @@ type AnalyticsTotalWealthFilter struct {
 	//
 	// Omit it to include all asset types.
 	//
-	// Example: crypto
+	// Examples: crypto
 	AssetType *AnalyticsTotalWealthFilterAssetType `json:"asset_type,omitempty"`
 }
 
@@ -2905,7 +2906,7 @@ type AnalyticsTotalWealthFilter struct {
 //
 // Omit it to include all asset types.
 //
-// Example: crypto
+// Examples: crypto
 type AnalyticsTotalWealthFilterAssetType string
 
 // AnalyticsTotalWealthSearchRequest defines model for AnalyticsTotalWealthSearchRequest.
@@ -2917,7 +2918,7 @@ type AnalyticsTotalWealthSearchRequest struct {
 	// Interpreted in the business's timezone.
 	// Cannot be in the future.
 	//
-	// Example: 2025-01-01
+	// Examples: 2025-01-01
 	From AnalyticsReportingPeriodStart `json:"from"`
 
 	// To The end date of the reporting period (exclusive).
@@ -2926,7 +2927,7 @@ type AnalyticsTotalWealthSearchRequest struct {
 	// Cannot be in the future.
 	// For example, to cover all of January 2025, set the dates as follows: `from` -> `2025-01-01`, `to` -> `2025-02-01`.
 	//
-	// Example: 2025-02-01
+	// Examples: 2025-02-01
 	To AnalyticsReportingPeriodEnd `json:"to"`
 }
 
@@ -2950,7 +2951,7 @@ type AnalyticsTotalWealthSearchResponse struct {
 //
 // New transaction types may be added.
 //
-// Example: topup
+// Examples: topup
 type AnalyticsTransactionType = string
 
 // AnalyticsTransactionTypeRecordInfo defines model for AnalyticsTransactionTypeRecordInfo.
@@ -2965,7 +2966,7 @@ type AnalyticsTransactionTypeRecordInfo struct {
 	//
 	// New transaction types may be added.
 	//
-	// Example: topup
+	// Examples: topup
 	TransactionType AnalyticsTransactionType               `json:"transaction_type"`
 	Type            AnalyticsTransactionTypeRecordInfoType `json:"type"`
 }
@@ -2975,44 +2976,44 @@ type AnalyticsTransactionTypeRecordInfoType string
 
 // AnalyticsTransactionTypes Restricts the analytics to transactions of the given types.
 //
-// Example: ["topup","transfer"]
+// Examples: ["topup","transfer"]
 type AnalyticsTransactionTypes = []AnalyticsTransactionType
 
 // BankCountryCode The country of the bank, provided as a 2-letter [ISO 3166](https://en.wikipedia.org/wiki/List_of_ISO_3166_country_codes) code.
 //
-// Example: GB
+// Examples: GB
 type BankCountryCode = string
 
 // BeneficiaryAddress The address of the counterparty.
 type BeneficiaryAddress struct {
 	// City The name of the city.
 	//
-	// Example: London
+	// Examples: London
 	City *string `json:"city,omitempty"`
 
 	// Country The country of the counterparty, as a 2-letter [ISO 3166](https://en.wikipedia.org/wiki/List_of_ISO_3166_country_codes) code.
 	//
-	// Example: GB
+	// Examples: GB
 	Country string `json:"country"`
 
 	// Postcode The postcode of the counterparty address.
 	//
-	// Example: E14 5AB
+	// Examples: E14 5AB
 	Postcode string `json:"postcode"`
 
 	// Region The name of the region (state or province), for example, Ontario for Canada.
 	//
-	// Example: Ontario
+	// Examples: Ontario
 	Region *string `json:"region,omitempty"`
 
 	// StreetLine1 Street line 1 information.
 	//
-	// Example: Revolut LTD
+	// Examples: Revolut LTD
 	StreetLine1 *string `json:"street_line1,omitempty"`
 
 	// StreetLine2 Street line 2 information.
 	//
-	// Example: 1 Canada Square
+	// Examples: 1 Canada Square
 	StreetLine2 *string `json:"street_line2,omitempty"`
 }
 
@@ -3102,9 +3103,7 @@ type CardCreatedResponse struct {
 	MccControls *MccControlsSchema `json:"mcc_controls,omitempty"`
 
 	// MerchantControls The merchant-level controls for card spending.
-	//
-	// They block or allow the card to only transact with specific merchants.
-	MerchantControls *CardMerchantControls `json:"merchant_controls,omitempty"`
+	MerchantControls *MerchantControlsSchema `json:"merchant_controls,omitempty"`
 
 	// Product The card product offered by the card provider for this card.
 	// In other words, the program that the card was issued under.
@@ -3134,32 +3133,14 @@ type CardCreatedResponse struct {
 	// Existing transaction are not affected.
 	// :::
 	//
-	// Example: [{"name":"PNR","value":"RT12345"},{"name":"Traveller","value":"John Smith"}]
+	// Examples: [{"name":"PNR","value":"RT12345"},{"name":"Traveller","value":"John Smith"}]
 	References *CardReferences `json:"references,omitempty"`
 
-	// SpendingLimits Example: {"single":{"amount":200.22,"currency":"GBP"},"week":{"amount":200.44,"currency":"GBP"}}
+	// SpendingLimits Examples: {"single":{"amount":200.22,"currency":"GBP"},"week":{"amount":200.44,"currency":"GBP"}}
 	SpendingLimits *SpendingLimitsSchema `json:"spending_limits,omitempty"`
-
-	// SpendingPeriod The controls for the card's spending period.
-	//
-	// They specify the dates when the card becomes available or unavailable for spending, and define what happens after the end date.
-	SpendingPeriod *CardSpendingPeriod `json:"spending_period,omitempty"`
+	SpendingPeriod *SpendingPeriodSchema `json:"spending_period,omitempty"`
 
 	// State The state that the card is in.
-	//
-	// Possible values:
-	// | Value | Description |
-	// | --- | --- |
-	// | **`active`** | The card is available for spending. Newly created cards typically go into `active` unless subject to certain conditions, for example, spending period starting in the future. |
-	// | **`frozen`** | The card has been frozen and is temporarily unavailable for spending. |
-	// | **`locked`** | The card is locked, typically due to an [admin lock](https://developer.revolut.com/docs/api/business#lock-card) or spending period settings, i.e. when its `spending_period.start_date` is in the future or `spending_period.end_date` is in the past. A locked card is unavailable for spending until it's [unlocked](https://developer.revolut.com/docs/api/business#unlock-card) and active. |
-	// | **`created`** | The card has been created but is not yet active. Used only for a specific type of cards. |
-	// | **`pending`** | This status is currently not in use. |
-	//
-	// :::tip[Card locked?]
-	// To see if the card can be unlocked, check the `can_be_unlocked` parameter.
-	// Note that you'll still need the [necessary scope or permission](https://developer.revolut.com/docs/guides/manage-accounts/cards/manage-cards#lock-or-unlock-cards) to unlock it.
-	// :::
 	State CardState `json:"state"`
 
 	// UpdatedAt The date and time the card was last updated in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format.
@@ -3228,7 +3209,7 @@ type CardInvitationCreatedResponse struct {
 	// For other states, to find out when a card invitation transitioned to its [final state](https://developer.revolut.com/docs/guides/manage-accounts/cards/manage-card-invitations#card-invitation-state), check the `updated_at` value.
 	// :::
 	//
-	// Example: 2025-10-20T15:09:24Z
+	// Examples: 2025-10-20T15:09:24Z
 	ExpiryDate *CardInvitationExpiryDate `json:"expiry_date,omitempty"`
 
 	// HolderId The ID of the team member to be assigned as the holder of the card after the invitation is claimed.
@@ -3250,13 +3231,9 @@ type CardInvitationCreatedResponse struct {
 	// MerchantControls The merchant-level controls for card spending.
 	MerchantControls *MerchantControlsSchema `json:"merchant_controls,omitempty"`
 
-	// SpendingLimits Example: {"single":{"amount":200.22,"currency":"GBP"},"week":{"amount":200.44,"currency":"GBP"}}
+	// SpendingLimits Examples: {"single":{"amount":200.22,"currency":"GBP"},"week":{"amount":200.44,"currency":"GBP"}}
 	SpendingLimits *SpendingLimitsSchema `json:"spending_limits,omitempty"`
-
-	// SpendingPeriod The controls for the card's spending period.
-	//
-	// They specify the dates when the card will become available or unavailable for spending, and define what happens after the end date.
-	SpendingPeriod *CardInvitationSpendingPeriod `json:"spending_period,omitempty"`
+	SpendingPeriod *SpendingPeriodSchema `json:"spending_period,omitempty"`
 
 	// State The current state of the card invitation:
 	//
@@ -3285,7 +3262,7 @@ type CardInvitationCreatedResponse struct {
 // For other states, to find out when a card invitation transitioned to its [final state](https://developer.revolut.com/docs/guides/manage-accounts/cards/manage-card-invitations#card-invitation-state), check the `updated_at` value.
 // :::
 //
-// Example: 2025-10-20T15:09:24Z
+// Examples: 2025-10-20T15:09:24Z
 type CardInvitationExpiryDate = time.Time
 
 // CardInvitationHolderId The ID of the team member to be assigned as the holder of the card after the invitation is claimed.
@@ -3331,7 +3308,7 @@ type CardInvitationResponse struct {
 	// For other states, to find out when a card invitation transitioned to its [final state](https://developer.revolut.com/docs/guides/manage-accounts/cards/manage-card-invitations#card-invitation-state), check the `updated_at` value.
 	// :::
 	//
-	// Example: 2025-10-20T15:09:24Z
+	// Examples: 2025-10-20T15:09:24Z
 	ExpiryDate *CardInvitationExpiryDate `json:"expiry_date,omitempty"`
 
 	// HolderId The ID of the team member to be assigned as the holder of the card after the invitation is claimed.
@@ -3363,13 +3340,9 @@ type CardInvitationResponse struct {
 	// :::
 	SpendProgram *SpendProgram `json:"spend_program,omitempty"`
 
-	// SpendingLimits Example: {"single":{"amount":200.22,"currency":"GBP"},"week":{"amount":200.44,"currency":"GBP"}}
+	// SpendingLimits Examples: {"single":{"amount":200.22,"currency":"GBP"},"week":{"amount":200.44,"currency":"GBP"}}
 	SpendingLimits *SpendingLimitsSchema `json:"spending_limits,omitempty"`
-
-	// SpendingPeriod The controls for the card's spending period.
-	//
-	// They specify the dates when the card will become available or unavailable for spending, and define what happens after the end date.
-	SpendingPeriod *CardInvitationSpendingPeriod `json:"spending_period,omitempty"`
+	SpendingPeriod *SpendingPeriodSchema `json:"spending_period,omitempty"`
 
 	// State The current state of the card invitation:
 	//
@@ -3389,11 +3362,6 @@ type CardInvitationResponse struct {
 	// Virtual Specifies whether the issued card will be a virtual (`true`) or physical (`false`) one.
 	Virtual CardInvitationVirtual `json:"virtual"`
 }
-
-// CardInvitationSpendingPeriod The controls for the card's spending period.
-//
-// They specify the dates when the card will become available or unavailable for spending, and define what happens after the end date.
-type CardInvitationSpendingPeriod = SpendingPeriodSchema
 
 // CardInvitationState The current state of the card invitation:
 //
@@ -3434,7 +3402,7 @@ type CardInvitationUpdatedResponse struct {
 	// For other states, to find out when a card invitation transitioned to its [final state](https://developer.revolut.com/docs/guides/manage-accounts/cards/manage-card-invitations#card-invitation-state), check the `updated_at` value.
 	// :::
 	//
-	// Example: 2025-10-20T15:09:24Z
+	// Examples: 2025-10-20T15:09:24Z
 	ExpiryDate *CardInvitationExpiryDate `json:"expiry_date,omitempty"`
 
 	// HolderId The ID of the team member to be assigned as the holder of the card after the invitation is claimed.
@@ -3462,13 +3430,9 @@ type CardInvitationUpdatedResponse struct {
 	// :::
 	SpendProgram *SpendProgram `json:"spend_program,omitempty"`
 
-	// SpendingLimits Example: {"single":{"amount":200.22,"currency":"GBP"},"week":{"amount":200.44,"currency":"GBP"}}
+	// SpendingLimits Examples: {"single":{"amount":200.22,"currency":"GBP"},"week":{"amount":200.44,"currency":"GBP"}}
 	SpendingLimits *SpendingLimitsSchema `json:"spending_limits,omitempty"`
-
-	// SpendingPeriod The controls for the card's spending period.
-	//
-	// They specify the dates when the card will become available or unavailable for spending, and define what happens after the end date.
-	SpendingPeriod *CardInvitationSpendingPeriod `json:"spending_period,omitempty"`
+	SpendingPeriod *SpendingPeriodSchema `json:"spending_period,omitempty"`
 
 	// State The current state of the card invitation:
 	//
@@ -3501,11 +3465,6 @@ type CardLabel = string
 // CardLastDigits The last 4 digits of the card's PAN.
 type CardLastDigits = string
 
-// CardMerchantControls The merchant-level controls for card spending.
-//
-// They block or allow the card to only transact with specific merchants.
-type CardMerchantControls = MerchantControlsSchema
-
 // CardProduct The card product offered by the card provider for this card.
 // In other words, the program that the card was issued under.
 //
@@ -3515,6 +3474,8 @@ type CardMerchantControls = MerchantControlsSchema
 // :::
 type CardProduct struct {
 	// Code The code of the card product.
+	//
+	// Examples: MBJ
 	Code string `json:"code"`
 }
 
@@ -3536,7 +3497,7 @@ type CardProduct struct {
 // Existing transaction are not affected.
 // :::
 //
-// Example: {"name":"PNR","value":"RT12345"}
+// Examples: {"name":"PNR","value":"RT12345"}
 type CardReference struct {
 	// Name The name of the card reference.
 	// Must be unique.
@@ -3565,7 +3526,7 @@ type CardReference struct {
 // Existing transaction are not affected.
 // :::
 //
-// Example: [{"name":"PNR","value":"RT12345"},{"name":"Traveller","value":"John Smith"}]
+// Examples: [{"name":"PNR","value":"RT12345"},{"name":"Traveller","value":"John Smith"}]
 type CardReferences = []CardReference
 
 // CardResponse defines model for CardResponse.
@@ -3622,9 +3583,7 @@ type CardResponse struct {
 	MccControls *MccControlsSchema `json:"mcc_controls,omitempty"`
 
 	// MerchantControls The merchant-level controls for card spending.
-	//
-	// They block or allow the card to only transact with specific merchants.
-	MerchantControls *CardMerchantControls `json:"merchant_controls,omitempty"`
+	MerchantControls *MerchantControlsSchema `json:"merchant_controls,omitempty"`
 
 	// Product The card product offered by the card provider for this card.
 	// In other words, the program that the card was issued under.
@@ -3654,7 +3613,7 @@ type CardResponse struct {
 	// Existing transaction are not affected.
 	// :::
 	//
-	// Example: [{"name":"PNR","value":"RT12345"},{"name":"Traveller","value":"John Smith"}]
+	// Examples: [{"name":"PNR","value":"RT12345"},{"name":"Traveller","value":"John Smith"}]
 	References *CardReferences `json:"references,omitempty"`
 
 	// SpendProgram The [spend program](https://help.revolut.com/business/help/making-paymentsbusiness/spend-controls/setting-card-presets-for-my-team-members/) assigned to the card.
@@ -3663,13 +3622,9 @@ type CardResponse struct {
 	// :::
 	SpendProgram *SpendProgram `json:"spend_program,omitempty"`
 
-	// SpendingLimits Example: {"single":{"amount":200.22,"currency":"GBP"},"week":{"amount":200.44,"currency":"GBP"}}
+	// SpendingLimits Examples: {"single":{"amount":200.22,"currency":"GBP"},"week":{"amount":200.44,"currency":"GBP"}}
 	SpendingLimits *SpendingLimitsSchema `json:"spending_limits,omitempty"`
-
-	// SpendingPeriod The controls for the card's spending period.
-	//
-	// They specify the dates when the card becomes available or unavailable for spending, and define what happens after the end date.
-	SpendingPeriod *CardSpendingPeriod `json:"spending_period,omitempty"`
+	SpendingPeriod *SpendingPeriodSchema `json:"spending_period,omitempty"`
 
 	// State The state that the card is in.
 	//
@@ -3749,9 +3704,7 @@ type CardResponseWithTerminated struct {
 	MccControls *MccControlsSchema `json:"mcc_controls,omitempty"`
 
 	// MerchantControls The merchant-level controls for card spending.
-	//
-	// They block or allow the card to only transact with specific merchants.
-	MerchantControls *CardMerchantControls `json:"merchant_controls,omitempty"`
+	MerchantControls *MerchantControlsSchema `json:"merchant_controls,omitempty"`
 
 	// Product The card product offered by the card provider for this card.
 	// In other words, the program that the card was issued under.
@@ -3781,7 +3734,7 @@ type CardResponseWithTerminated struct {
 	// Existing transaction are not affected.
 	// :::
 	//
-	// Example: [{"name":"PNR","value":"RT12345"},{"name":"Traveller","value":"John Smith"}]
+	// Examples: [{"name":"PNR","value":"RT12345"},{"name":"Traveller","value":"John Smith"}]
 	References *CardReferences `json:"references,omitempty"`
 
 	// SpendProgram The [spend program](https://help.revolut.com/business/help/making-paymentsbusiness/spend-controls/setting-card-presets-for-my-team-members/) assigned to the card.
@@ -3792,11 +3745,7 @@ type CardResponseWithTerminated struct {
 
 	// SpendingLimits All spending limits set for the card, including spending limit utilisation for periodic limits.
 	SpendingLimits *SpendingLimitsWithUsage `json:"spending_limits,omitempty"`
-
-	// SpendingPeriod The controls for the card's spending period.
-	//
-	// They specify the dates when the card becomes available or unavailable for spending, and define what happens after the end date.
-	SpendingPeriod *CardSpendingPeriod `json:"spending_period,omitempty"`
+	SpendingPeriod *SpendingPeriodSchema    `json:"spending_period,omitempty"`
 
 	// State The state that the card is in.
 	//
@@ -3818,7 +3767,7 @@ type CardResponseWithTerminated struct {
 
 	// TerminatedAt The date and time the card was terminated in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. Only returned for cards in the `terminated` state. This is distinct from `updated_at`, as a terminated card can still have updates after termination.
 	//
-	// Example: 2026-07-22T11:15:41.113202Z
+	// Examples: 2026-07-22T11:15:41.113202Z
 	TerminatedAt *CardTerminatedAt `json:"terminated_at,omitempty"`
 
 	// UpdatedAt The date and time the card was last updated in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format.
@@ -3827,11 +3776,6 @@ type CardResponseWithTerminated struct {
 	// Virtual Specifies whether the card is virtual (`true`) or physical (`false`).
 	Virtual CardVirtual `json:"virtual"`
 }
-
-// CardSpendingPeriod The controls for the card's spending period.
-//
-// They specify the dates when the card becomes available or unavailable for spending, and define what happens after the end date.
-type CardSpendingPeriod = SpendingPeriodSchema
 
 // CardState The state that the card is in.
 //
@@ -3870,7 +3814,7 @@ type CardStateWithTerminated string
 
 // CardTerminatedAt The date and time the card was terminated in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. Only returned for cards in the `terminated` state. This is distinct from `updated_at`, as a terminated card can still have updates after termination.
 //
-// Example: 2026-07-22T11:15:41.113202Z
+// Examples: 2026-07-22T11:15:41.113202Z
 type CardTerminatedAt = time.Time
 
 // CardUpdatedAt The date and time the card was last updated in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format.
@@ -3956,7 +3900,7 @@ type CounterpartyAccount struct {
 
 	// AccountType Bank account type. Returned for BR, CO, and CL counterparties. Defaults to `checking` for US ACH transfers.
 	//
-	// Example: checking
+	// Examples: checking
 	AccountType *CounterpartyAccountAccountType `json:"account_type,omitempty"`
 
 	// Address The address of the counterparty's account.
@@ -3964,12 +3908,12 @@ type CounterpartyAccount struct {
 
 	// BankCountry The country of the bank, provided as a 2-letter [ISO 3166](https://en.wikipedia.org/wiki/List_of_ISO_3166_country_codes) code.
 	//
-	// Example: GB
+	// Examples: GB
 	BankCountry *BankCountryCode `json:"bank_country,omitempty"`
 
 	// BankNumber Brazilian bank identification code (COMPE). Returned for BR counterparties.
 	//
-	// Example: 033
+	// Examples: 033
 	BankNumber *string `json:"bank_number,omitempty"`
 
 	// Bic The BIC number of the counterparty's account if applicable.
@@ -3977,7 +3921,7 @@ type CounterpartyAccount struct {
 
 	// BranchCode Brazilian branch (agência) code. Returned for BR counterparties.
 	//
-	// Example: 0001
+	// Examples: 0001
 	BranchCode *string `json:"branch_code,omitempty"`
 
 	// BsbCode The BSB number of the counterparty's account if applicable.
@@ -3985,7 +3929,7 @@ type CounterpartyAccount struct {
 
 	// BusinessRegistrationId Company registration number. Used for business LK counterparties.
 	//
-	// Example: PV12345
+	// Examples: PV12345
 	BusinessRegistrationId *string `json:"business_registration_id,omitempty"`
 
 	// Clabe The CLABE number of the counterparty's account if applicable.
@@ -4020,7 +3964,7 @@ type CounterpartyAccount struct {
 	// | **LK**  | `+94` followed by 10 digits | `^\+?94\d{10}$` | `+941234567890` |
 	// | **KR**  | `+82` followed by 10 digits | `^\+?82\d{10}$` | `+821012345678` |
 	//
-	// Example: +573001234567
+	// Examples: +573001234567
 	Phone *string `json:"phone,omitempty"`
 
 	// RecipientCharges Indicates the possibility of the recipient charges.
@@ -4034,7 +3978,7 @@ type CounterpartyAccount struct {
 
 	// Route Routing method for US/USD transfers. Defaults to `ach` for US-registered businesses and `fedwire` for non-US businesses.
 	//
-	// Example: ach
+	// Examples: ach
 	Route *CounterpartyAccountRoute `json:"route,omitempty"`
 
 	// RoutingNumber The routing number of the counterparty's account if applicable.
@@ -4060,7 +4004,7 @@ type CounterpartyAccount struct {
 
 // CounterpartyAccountAccountType Bank account type. Returned for BR, CO, and CL counterparties. Defaults to `checking` for US ACH transfers.
 //
-// Example: checking
+// Examples: checking
 type CounterpartyAccountAccountType string
 
 // CounterpartyAccountRecipientCharges Indicates the possibility of the recipient charges.
@@ -4075,7 +4019,7 @@ type CounterpartyAccountRecipientCharges string
 
 // CounterpartyAccountRoute Routing method for US/USD transfers. Defaults to `ach` for US-registered businesses and `fedwire` for non-US businesses.
 //
-// Example: ach
+// Examples: ach
 type CounterpartyAccountRoute string
 
 // CounterpartyAccountType Indicates the type of account.
@@ -4108,8 +4052,6 @@ type CounterpartyCard struct {
 	Country CountryCodeCard `json:"country"`
 
 	// Currency [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case.
-	//
-	// Example: GBP
 	Currency Currency `json:"currency"`
 
 	// Id The ID of the counterparty's card.
@@ -4138,32 +4080,11 @@ type CounterpartyCountriesResponse struct {
 type CounterpartyCountry struct {
 	// Country The country of the bank, provided as a 2-letter [ISO 3166](https://en.wikipedia.org/wiki/List_of_ISO_3166_country_codes) code.
 	//
-	// Example: GB
+	// Examples: GB
 	Country BankCountryCode `json:"country"`
 
 	// Currencies The currencies available for counterparty creation in this country.
 	Currencies []CurrencyItem `json:"currencies"`
-}
-
-// CounterpartyError The error response for counterparty creation.
-type CounterpartyError struct {
-	// Code The error code.
-	Code int `json:"code"`
-
-	// ErrorId The ID of the specific error instance. Used for traceability.
-	ErrorId string `json:"error_id"`
-
-	// Message The description of the error.
-	Message string `json:"message"`
-
-	// Params Additional parameters related to the error.
-	Params *CounterpartyErrorParams `json:"params,omitempty"`
-}
-
-// CounterpartyErrorParams Additional parameters related to the error.
-type CounterpartyErrorParams struct {
-	// CounterpartyId The ID of the Revolut counterparty (i.e. internal counterparty) that already exists.
-	CounterpartyId *openapi_types.UUID `json:"counterparty_id,omitempty"`
 }
 
 // CounterpartyRequirementsField Represents a contextual field and its rules.
@@ -4221,17 +4142,17 @@ type CountryCodeMerchant = string
 type CreateAccountingCategoryRequest struct {
 	// Code The code name for the accounting category.
 	//
-	// Example: WFH
+	// Examples: WFH
 	Code string `json:"code"`
 
 	// DefaultTaxRateId The ID of the default [tax rate](https://developer.revolut.com/docs/api/business#get-tax-rate) that should be applied to items in this accounting category unless overridden for a specific item.
 	//
-	// Example: f93f6c3e-bf95-4b58-bfcd-e642c4fc098e
+	// Examples: f93f6c3e-bf95-4b58-bfcd-e642c4fc098e
 	DefaultTaxRateId *openapi_types.UUID `json:"default_tax_rate_id,omitempty"`
 
 	// Name The full name for the accounting category.
 	//
-	// Example: Work From Home equipment
+	// Examples: Work From Home equipment
 	Name string `json:"name"`
 }
 
@@ -4244,7 +4165,7 @@ type CreateCounterpartyRequest struct {
 	//
 	// Required for BR, CO, and CL counterparties.
 	//
-	// Example: checking
+	// Examples: checking
 	AccountType *CreateCounterpartyRequestAccountType `json:"account_type,omitempty"`
 
 	// Address The address of the counterparty.
@@ -4252,12 +4173,12 @@ type CreateCounterpartyRequest struct {
 
 	// BankCountry The country of the bank, provided as a 2-letter [ISO 3166](https://en.wikipedia.org/wiki/List_of_ISO_3166_country_codes) code.
 	//
-	// Example: GB
+	// Examples: GB
 	BankCountry *BankCountryCode `json:"bank_country,omitempty"`
 
 	// BankNumber Brazilian bank identification code (COMPE). Required for BR counterparties.
 	//
-	// Example: 033
+	// Examples: 033
 	BankNumber *string `json:"bank_number,omitempty"`
 
 	// Bic The BIC number of the counterparty's account. This field is required for non-SEPA IBAN/SWIFT.
@@ -4265,7 +4186,7 @@ type CreateCounterpartyRequest struct {
 
 	// BranchCode Brazilian branch (agência) code. Required for BR counterparties.
 	//
-	// Example: 0001
+	// Examples: 0001
 	BranchCode *string `json:"branch_code,omitempty"`
 
 	// BsbCode The BSB number of the counterparty's account. This field is required for AUD accounts.
@@ -4273,7 +4194,7 @@ type CreateCounterpartyRequest struct {
 
 	// BusinessRegistrationId Company registration number. Required for business LK counterparties (`profile_type`: `business`).
 	//
-	// Example: PV12345
+	// Examples: PV12345
 	BusinessRegistrationId *string `json:"business_registration_id,omitempty"`
 
 	// Clabe The CLABE number of the counterparty's account. This field is required for SWIFT MX.
@@ -4290,8 +4211,6 @@ type CreateCounterpartyRequest struct {
 	CompanyName *string `json:"company_name,omitempty"`
 
 	// Currency [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case.
-	//
-	// Example: GBP
 	Currency *Currency `json:"currency,omitempty"`
 
 	// Iban The IBAN number of the counterparty's account. This field is displayed for IBAN countries.
@@ -4331,7 +4250,7 @@ type CreateCounterpartyRequest struct {
 	// | **KR**  | `+82` followed by 10 digits | `^\+?82\d{10}$` | `+821012345678` |
 	// | **LK**  | `+94` followed by 10 digits | `^\+?94\d{10}$` | `+941234567890` |
 	//
-	// Example: +573001234567
+	// Examples: +573001234567
 	Phone *string `json:"phone,omitempty"`
 
 	// ProfileType The type of the Revolut profile.
@@ -4346,7 +4265,7 @@ type CreateCounterpartyRequest struct {
 	//
 	// Required when `bank_country` is `US` and the desired routing method differs from the default.
 	//
-	// Example: ach
+	// Examples: ach
 	Route *CreateCounterpartyRequestRoute `json:"route,omitempty"`
 
 	// RoutingNumber The routing number of the counterparty's account. This field is required for USD accounts.
@@ -4372,7 +4291,7 @@ type CreateCounterpartyRequest struct {
 //
 // Required for BR, CO, and CL counterparties.
 //
-// Example: checking
+// Examples: checking
 type CreateCounterpartyRequestAccountType string
 
 // CreateCounterpartyRequestProfileType The type of the Revolut profile.
@@ -4384,7 +4303,7 @@ type CreateCounterpartyRequestProfileType string
 //
 // Required when `bank_country` is `US` and the desired routing method differs from the default.
 //
-// Example: ach
+// Examples: ach
 type CreateCounterpartyRequestRoute string
 
 // CreateLabelGroupRequest defines model for CreateLabelGroupRequest.
@@ -4433,7 +4352,7 @@ type CreatePaymentDraftResponse struct {
 type CreatePayoutLinkRequest struct {
 	// AccountId The ID of the sender's account.
 	//
-	// Example: 85f515e4-588f-4496-a6a5-a7615a193e6b
+	// Examples: 85f515e4-588f-4496-a6a5-a7615a193e6b
 	AccountId PayoutLinkAccountId `json:"account_id"`
 
 	// Amount The amount of money to be transferred.
@@ -4442,29 +4361,31 @@ type CreatePayoutLinkRequest struct {
 	// The amount must be between £1 and £2,500, or equivalent in the selected currency.
 	// :::
 	//
-	// Example: 105.6
+	// Examples: 105.6
 	Amount PayoutLinkAmount `json:"amount"`
 
 	// CounterpartyName The name of the counterparty provided by the sender.
 	//
-	// Example: John Smith
+	// Examples: John Smith
 	CounterpartyName PayoutLinkCounterpartyName `json:"counterparty_name"`
 
 	// Currency [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case.
 	//
-	// Example: GBP
+	// Examples: GBP
 	Currency Currency `json:"currency"`
 
 	// ExpiryPeriod The period after which the payout link expires if not claimed before, provided in [ISO 8601 format](https://en.wikipedia.org/wiki/ISO_8601).
 	//
 	// The default and maximum value is 7 days from the link creation.
+	// Minimum: `P1D`
+	// Maximum: `P7D`
 	//
-	// Example: P3D
+	// Examples: P3D
 	ExpiryPeriod *PayoutLinkExpiryPeriod `json:"expiry_period,omitempty"`
 
 	// PayoutMethods The list of payout methods that the recipient can use to claim the payout.
 	//
-	// Example: ["revolut","bank_account","card"]
+	// Examples: ["revolut","bank_account","card"]
 	PayoutMethods *PayoutLinkPayoutMethods `json:"payout_methods,omitempty"`
 
 	// Reference The reference for the payout link.
@@ -4476,7 +4397,11 @@ type CreatePayoutLinkRequest struct {
 
 	// RequestId The ID of the request, provided by the sender.
 	//
-	// Example: 5a7fcb46-4be4-47d4-a56f-27a2e5b78dd1
+	// :::warning
+	// To ensure that a link payment is not processed multiple times if there are network or system errors, the same `request_id` should be used for requests related to the same link.
+	// :::
+	//
+	// Examples: 5a7fcb46-4be4-47d4-a56f-27a2e5b78dd1
 	RequestId PayoutLinkRequestId `json:"request_id"`
 
 	// SaveCounterparty Indicates whether to save the recipient as your counterparty upon link claim.
@@ -4491,15 +4416,15 @@ type CreatePayoutLinkRequest struct {
 	//
 	// If a transfer reason is not required for the given currency and country, this field is ignored.
 	//
-	// Example: property_rental
+	// Examples: property_rental
 	TransferReasonCode *TransferReasonCode `json:"transfer_reason_code,omitempty"`
 }
 
 // CreateSupplierRequest The details of the supplier to create.
 type CreateSupplierRequest struct {
-	// Currency [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case.
-	//
-	// Example: GBP
+	// Currency The currency to set for the supplier.
+	// Only applies when your business configuration requires a currency (`currency_required` is `true` in the [supplier creation configuration](https://developer.revolut.com/docs/api/business#get-supplier-configuration)).
+	// If your business does not require a currency, the field is ignored and the supplier supports multiple currencies.
 	Currency *Currency `json:"currency,omitempty"`
 
 	// Email The manually added contact email override for the supplier.
@@ -4509,8 +4434,6 @@ type CreateSupplierRequest struct {
 	Email *openapi_types.Email `json:"email,omitempty"`
 
 	// Name The name of the supplier. Must be unique among your active suppliers.
-	//
-	// Example: Office Supplies Ltd
 	Name string `json:"name"`
 
 	// Reassign Set to `true` to move recipient mappings that conflict with the supplier's currency from another supplier to this one, instead of returning a conflict.
@@ -4564,13 +4487,9 @@ type CreateWebhookRequest struct {
 }
 
 // Currency [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case.
-//
-// Example: GBP
 type Currency = string
 
-// CurrencyItem **Array item:** An [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case.
-//
-// Example: GBP
+// CurrencyItem An [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case.
 type CurrencyItem = string
 
 // Department defines model for Department.
@@ -4616,23 +4535,23 @@ type ErrorV2 struct {
 type EstimatedTime struct {
 	// Max The maximum time estimate.
 	//
-	// Example: 3
+	// Examples: 3
 	Max *int `json:"max,omitempty"`
 
 	// Min The minimum time estimate.
 	//
-	// Example: 1
+	// Examples: 1
 	Min *int `json:"min,omitempty"`
 
 	// Unit The estimated time unit of the inbound transfer of the funds.
 	//
-	// Example: days
+	// Examples: days
 	Unit EstimatedTimeUnit `json:"unit"`
 }
 
 // EstimatedTimeUnit The estimated time unit of the inbound transfer of the funds.
 //
-// Example: days
+// Examples: days
 type EstimatedTimeUnit string
 
 // ExchangePartFrom The details of the currency to exchange from.
@@ -4645,8 +4564,6 @@ type ExchangePartFrom struct {
 	Amount *float64 `json:"amount,omitempty"`
 
 	// Currency [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case.
-	//
-	// Example: GBP
 	Currency Currency `json:"currency"`
 }
 
@@ -4660,22 +4577,25 @@ type ExchangePartTo struct {
 	Amount *float64 `json:"amount,omitempty"`
 
 	// Currency [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case.
-	//
-	// Example: GBP
 	Currency Currency `json:"currency"`
 }
 
 // ExchangeRateResponse defines model for ExchangeRateResponse.
 type ExchangeRateResponse struct {
-	Fee  Fee                `json:"fee"`
+	// Fee The expected fee for the transaction.
+	Fee Fee `json:"fee"`
+
+	// From The money to sell.
 	From AmountWithCurrency `json:"from"`
 
 	// Rate The proposed exchange rate.
 	Rate float64 `json:"rate"`
 
 	// RateDate The date of the proposed exchange rate in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format.
-	RateDate time.Time          `json:"rate_date"`
-	To       AmountWithCurrency `json:"to"`
+	RateDate time.Time `json:"rate_date"`
+
+	// To The money to receive.
+	To AmountWithCurrency `json:"to"`
 }
 
 // ExchangeReason defines model for ExchangeReason.
@@ -4696,12 +4616,10 @@ type ExchangeReasonCodeValue string
 //
 // If an exchange reason is not required, this field is ignored.
 //
-// Example: fund_transfer_and_intracompany_payment
+// Examples: fund_transfer_and_intracompany_payment
 type ExchangeReasonCode = string
 
 // ExchangeReasons The list of available exchange reasons.
-//
-// Example: [{"code":"business_expense_and_claims","name":"Business expense and claims"},{"code":"fees_and_charges","name":"Fees and charges"},{"code":"fund_transfer_and_intracompany_payment","name":"Fund transfer and intracompany payment"},{"code":"gifts_and_donations","name":"Gifts and donations"},{"code":"government_services_and_tax","name":"Government services and tax"},{"code":"insurance","name":"Insurance"},{"code":"inventory","name":"Inventory"},{"code":"investment_dividend_and_interest","name":"Investment, dividend and interest"},{"code":"loan_and_loan_repayment","name":"Loan and loan repayment"},{"code":"marketing","name":"Marketing"},{"code":"payment_for_goods_and_services","name":"Payment for goods and services"},{"code":"payroll","name":"Payroll"},{"code":"refund","name":"Refund"},{"code":"rental_and_property","name":"Rental and property"},{"code":"sales","name":"Sales"},{"code":"service_provider_and_software","name":"Service provider and software"},{"code":"travel_and_transportation","name":"Travel and transportation"},{"code":"utilities","name":"Utilities"}]
 type ExchangeReasons = []ExchangeReason
 
 // ExchangeRequest The exchange information.
@@ -4712,7 +4630,7 @@ type ExchangeRequest struct {
 	//
 	// If an exchange reason is not required, this field is ignored.
 	//
-	// Example: fund_transfer_and_intracompany_payment
+	// Examples: fund_transfer_and_intracompany_payment
 	ExchangeReasonCode *ExchangeReasonCode `json:"exchange_reason_code,omitempty"`
 
 	// From The details of the currency to exchange from.
@@ -4805,7 +4723,7 @@ type Expense struct {
 	//
 	// This field is always returned, but it can be an empty object (`{}`) if no label is assigned.
 	//
-	// Example: {"Department":["HR"],"Office supplies":["Photocopying"]}
+	// Examples: {"Department":["HR"],"Office supplies":["Photocopying"]}
 	// Deprecated: this property has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	Labels map[string]LabelGroup `json:"labels"`
 
@@ -4826,8 +4744,6 @@ type Expense struct {
 		Amount Amount `json:"amount"`
 
 		// Currency [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case.
-		//
-		// Example: GBP
 		Currency Currency `json:"currency"`
 	} `json:"spent_amount"`
 
@@ -4874,8 +4790,6 @@ type ExpenseSplit struct {
 		Amount *Amount `json:"amount,omitempty"`
 
 		// Currency [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case.
-		//
-		// Example: GBP
 		Currency *Currency `json:"currency,omitempty"`
 	} `json:"amount"`
 
@@ -4898,7 +4812,7 @@ type ExpenseSplit struct {
 	//
 	// This field is always returned, but it can be an empty object (`{}`) when the split has no labels.
 	//
-	// Example: {"Office supplies":["Photocopying"]}
+	// Examples: {"Office supplies":["Photocopying"]}
 	Labels map[string]LabelGroup `json:"labels"`
 
 	// TaxRate The [tax rate](https://developer.revolut.com/docs/api/business#delete-tax-rate) applied to the expense split.
@@ -4937,8 +4851,6 @@ type Fee struct {
 	Amount *float64 `json:"amount,omitempty"`
 
 	// Currency [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case.
-	//
-	// Example: GBP
 	Currency *Currency `json:"currency,omitempty"`
 }
 
@@ -4984,8 +4896,6 @@ type IndicativeQuoteFee struct {
 	Breakdown *IndicativeQuoteFeeBreakdown `json:"breakdown,omitempty"`
 
 	// Currency [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case.
-	//
-	// Example: GBP
 	Currency Currency `json:"currency"`
 }
 
@@ -5024,8 +4934,6 @@ type IndicativeQuoteRequest struct {
 	ChargeBearer *ChargeBearer `json:"charge_bearer,omitempty"`
 
 	// Currency [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case.
-	//
-	// Example: GBP
 	Currency Currency `json:"currency"`
 
 	// ExchangeReasonCode The reason code for the exchange.
@@ -5034,7 +4942,7 @@ type IndicativeQuoteRequest struct {
 	//
 	// If an exchange reason is not required, this field is ignored.
 	//
-	// Example: fund_transfer_and_intracompany_payment
+	// Examples: fund_transfer_and_intracompany_payment
 	ExchangeReasonCode *ExchangeReasonCode `json:"exchange_reason_code,omitempty"`
 
 	// Receiver The details of the transfer recipient.
@@ -5047,16 +4955,18 @@ type IndicativeQuoteRequest struct {
 	//
 	// If a transfer reason is not required for the given currency and country, this field is ignored.
 	//
-	// Example: property_rental
+	// Examples: property_rental
 	TransferReasonCode *TransferReasonCode `json:"transfer_reason_code,omitempty"`
 }
 
 // IndicativeQuoteResponse The expected processing attributes for a potential transfer.
 type IndicativeQuoteResponse struct {
-	// Amount A monetary amount and its associated currency.
+	// Amount Amount the recipient receives before fees are deducted, in major units.
 	Amount Money `json:"amount"`
 
-	// EstimatedAmountAfterExchange A monetary amount and its associated currency.
+	// EstimatedAmountAfterExchange Amount of the money converted to the sender's currency.
+	//
+	// For same-currency transfers, this field is omitted from the response.
 	EstimatedAmountAfterExchange *Money `json:"estimated_amount_after_exchange,omitempty"`
 
 	// EstimatedArrival Estimated time and speed of funds arrival in relation to the current date and time.
@@ -5068,10 +4978,10 @@ type IndicativeQuoteResponse struct {
 	// For same-currency transfers, this field is omitted from the response.
 	EstimatedExchangeRate *string `json:"estimated_exchange_rate,omitempty"`
 
-	// EstimatedTotal A monetary amount and its associated currency.
+	// EstimatedTotal Total amount of money which will be charged on the sender's account.
 	EstimatedTotal Money `json:"estimated_total"`
 
-	// Fee Details of the total fee for the transfer.
+	// Fee Total fee for the transfer (in source or target currency).
 	Fee IndicativeQuoteFee `json:"fee"`
 
 	// Warnings Potential warnings regarding the quote:
@@ -5100,7 +5010,7 @@ type IndividualName struct {
 //
 // For example, you might have a label group called **Department**, and the label you select from that group might be **HR**: `"Department": [ "HR" ]`.
 //
-// Example: ["HR"]
+// Examples: ["HR"]
 type LabelGroup = []string
 
 // LabelGroupResponse defines model for LabelGroupResponse.
@@ -5135,7 +5045,7 @@ type LabelResponse struct {
 
 // Limit The page size, that is, the maximum number of items to return per page.
 //
-// Example: 20
+// Examples: 20
 type Limit = int
 
 // MccControlType The type of control to apply.
@@ -5192,8 +5102,6 @@ type Money struct {
 	Amount float64 `json:"amount"`
 
 	// Currency [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case.
-	//
-	// Example: GBP
 	Currency Currency `json:"currency"`
 }
 
@@ -5201,8 +5109,22 @@ type Money struct {
 // Omitted when no further pages exist.
 // Keep paginating as long as the response contains `next_page_token`, even when a page is empty.
 //
-// Example: MjAyNi0wMS0wMVQwOToxMzoxNS40MDZaN2RhNTFjZGY0LTZiYjctNDRkNi04OWU1LTc2OWEzZGYxZDc5ZA
+// Examples: MjAyNi0wMS0wMVQwOToxMzoxNS40MDZaN2RhNTFjZGY0LTZiYjctNDRkNi04OWU1LTc2OWEzZGYxZDc5ZA
 type NextPageToken = string
+
+// NullableMccControlsSchema The MCC controls for card spending.
+// Set to `null` to remove MCC controls.
+// They restrict card spending to merchants with the specified [ISO 18245](https://en.wikipedia.org/wiki/ISO_18245) merchant category codes (MCCs).
+// :::tip
+// MCCs are 4-digit codes used by payment card networks to classify businesses by the type of goods or services they provide — for example, `5411` for grocery stores or `7011` for hotels.
+// :::
+type NullableMccControlsSchema struct {
+	// ControlType The type of control to apply.
+	ControlType MccControlType `json:"control_type"`
+
+	// Mccs The list of [ISO 18245](https://en.wikipedia.org/wiki/ISO_18245) merchant category codes to which the control applies.
+	Mccs Mccs `json:"mccs"`
+}
 
 // PageToken An opaque cursor of up to 4096 characters, taken from `next_page_token` in a previous response.
 // Used for pagination when the total number of results exceeds the maximum number per page.
@@ -5214,7 +5136,7 @@ type NextPageToken = string
 // If there are no more results to fetch, `next_page_token` is not returned in the response.
 // :::
 //
-// Example: MjAyNi0wMS0wMVQwOToxMzoxNS40MDZaN2RhNTFjZGY0LTZiYjctNDRkNi04OWU1LTc2OWEzZGYxZDc5ZA
+// Examples: MjAyNi0wMS0wMVQwOToxMzoxNS40MDZaN2RhNTFjZGY0LTZiYjctNDRkNi04OWU1LTc2OWEzZGYxZDc5ZA
 type PageToken = string
 
 // PaymentDraftResponse defines model for PaymentDraftResponse.
@@ -5248,8 +5170,6 @@ type PaymentInfo struct {
 	Amount    AmountWithCurrency `json:"amount"`
 
 	// Currency [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case.
-	//
-	// Example: GBP
 	Currency *Currency `json:"currency,omitempty"`
 
 	// CurrentChargeOptions The explanation of conversion process.
@@ -5287,7 +5207,7 @@ type PaymentInfo struct {
 	//
 	// If a transfer reason is not required for the given currency and country, this field is ignored.
 	//
-	// Example: property_rental
+	// Examples: property_rental
 	TransferReasonCode *TransferReasonCode `json:"transfer_reason_code,omitempty"`
 }
 
@@ -5360,8 +5280,6 @@ type PaymentRequest struct {
 	ChargeBearer *PaymentRequestChargeBearer `json:"charge_bearer,omitempty"`
 
 	// Currency [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case.
-	//
-	// Example: GBP
 	Currency Currency `json:"currency"`
 
 	// Receiver The details of the transfer recipient.
@@ -5381,7 +5299,7 @@ type PaymentRequest struct {
 	//
 	// If a transfer reason is not required for the given currency and country, this field is ignored.
 	//
-	// Example: property_rental
+	// Examples: property_rental
 	TransferReasonCode *TransferReasonCode `json:"transfer_reason_code,omitempty"`
 }
 
@@ -5476,14 +5394,14 @@ type PaymentState string
 
 // PaymentSystem Indicates the payment scheme used to execute transactions.
 //
-// Example: swift
+// Examples: swift
 type PaymentSystem string
 
 // PayoutLink defines model for PayoutLink.
 type PayoutLink struct {
 	// AccountId The ID of the sender's account.
 	//
-	// Example: 85f515e4-588f-4496-a6a5-a7615a193e6b
+	// Examples: 85f515e4-588f-4496-a6a5-a7615a193e6b
 	AccountId PayoutLinkAccountId `json:"account_id"`
 
 	// Amount The amount of money to be transferred.
@@ -5492,7 +5410,7 @@ type PayoutLink struct {
 	// The amount must be between £1 and £2,500, or equivalent in the selected currency.
 	// :::
 	//
-	// Example: 105.6
+	// Examples: 105.6
 	Amount PayoutLinkAmount `json:"amount"`
 
 	// CancellationReason The reason for which the payout link was cancelled.
@@ -5511,23 +5429,23 @@ type PayoutLink struct {
 
 	// CounterpartyName The name of the counterparty provided by the sender.
 	//
-	// Example: John Smith
+	// Examples: John Smith
 	CounterpartyName PayoutLinkCounterpartyName `json:"counterparty_name"`
 
 	// CreatedAt The date and time the payout link was created in [ISO 8601 format](https://en.wikipedia.org/wiki/ISO_8601).
 	CreatedAt time.Time `json:"created_at"`
 
 	// Currency [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case.
-	//
-	// Example: GBP
 	Currency Currency `json:"currency"`
 
 	// ExpiryDate The date and time after which the payout link expires in [ISO 8601 format](https://en.wikipedia.org/wiki/ISO_8601).
 	// If the recipient doesn't claim the money before then, the payout link expires and is no longer available.
 	//
 	// The default and maximum value is the date and time of creating the link + 7 days.
+	// Minimum: the link creation date + 1 day
+	// Maximum: the link creation date + 7 days
 	//
-	// Example: 2023‐07‐20T15:09:24Z
+	// Examples: 2023‐07‐20T15:09:24Z
 	ExpiryDate *PayoutLinkExpiryDate `json:"expiry_date,omitempty"`
 
 	// Id The ID of the payout link.
@@ -5535,17 +5453,17 @@ type PayoutLink struct {
 
 	// PayoutMethods The list of payout methods that the recipient can use to claim the payout.
 	//
-	// Example: ["revolut","bank_account","card"]
+	// Examples: ["revolut","bank_account","card"]
 	PayoutMethods PayoutLinkPayoutMethods `json:"payout_methods"`
 
 	// Reference The reference for the payout transaction, provided by the sender.
 	//
-	// Example: Rent
+	// Examples: Rent
 	Reference PayoutLinkReference `json:"reference"`
 
 	// RequestId The ID of the request, provided by the sender.
 	//
-	// Example: 5a7fcb46-4be4-47d4-a56f-27a2e5b78dd1
+	// Examples: 5a7fcb46-4be4-47d4-a56f-27a2e5b78dd1
 	RequestId PayoutLinkRequestId `json:"request_id"`
 
 	// SaveCounterparty Indicates whether you chose to save the recipient as your counterparty upon link claim.
@@ -5578,7 +5496,7 @@ type PayoutLink struct {
 	//
 	// If a transfer reason is not required for the given currency and country, this field is ignored.
 	//
-	// Example: property_rental
+	// Examples: property_rental
 	TransferReasonCode *TransferReasonCode `json:"transfer_reason_code,omitempty"`
 
 	// UpdatedAt The date and time the payout link was last updated in [ISO 8601 format](https://en.wikipedia.org/wiki/ISO_8601).
@@ -5593,7 +5511,7 @@ type PayoutLinkCancellationReason string
 
 // PayoutLinkAccountId The ID of the sender's account.
 //
-// Example: 85f515e4-588f-4496-a6a5-a7615a193e6b
+// Examples: 85f515e4-588f-4496-a6a5-a7615a193e6b
 type PayoutLinkAccountId = openapi_types.UUID
 
 // PayoutLinkAdditionalProps defines model for PayoutLinkAdditionalProps.
@@ -5625,34 +5543,38 @@ type PayoutLinkAdditionalPropsCancellationReason string
 // The amount must be between £1 and £2,500, or equivalent in the selected currency.
 // :::
 //
-// Example: 105.6
+// Examples: 105.6
 type PayoutLinkAmount = float64
 
 // PayoutLinkCounterpartyName The name of the counterparty provided by the sender.
 //
-// Example: John Smith
+// Examples: John Smith
 type PayoutLinkCounterpartyName = string
 
 // PayoutLinkExpiryDate The date and time after which the payout link expires in [ISO 8601 format](https://en.wikipedia.org/wiki/ISO_8601).
 // If the recipient doesn't claim the money before then, the payout link expires and is no longer available.
 //
 // The default and maximum value is the date and time of creating the link + 7 days.
+// Minimum: the link creation date + 1 day
+// Maximum: the link creation date + 7 days
 //
-// Example: 2023‐07‐20T15:09:24Z
+// Examples: 2023‐07‐20T15:09:24Z
 type PayoutLinkExpiryDate = time.Time
 
 // PayoutLinkExpiryPeriod The period after which the payout link expires if not claimed before, provided in [ISO 8601 format](https://en.wikipedia.org/wiki/ISO_8601).
 //
 // The default and maximum value is 7 days from the link creation.
+// Minimum: `P1D`
+// Maximum: `P7D`
 //
-// Example: P3D
+// Examples: P3D
 type PayoutLinkExpiryPeriod = openapi_types.Duration
 
 // PayoutLinkInitialProps defines model for PayoutLinkInitialProps.
 type PayoutLinkInitialProps struct {
 	// AccountId The ID of the sender's account.
 	//
-	// Example: 85f515e4-588f-4496-a6a5-a7615a193e6b
+	// Examples: 85f515e4-588f-4496-a6a5-a7615a193e6b
 	AccountId PayoutLinkAccountId `json:"account_id"`
 
 	// Amount The amount of money to be transferred.
@@ -5661,28 +5583,28 @@ type PayoutLinkInitialProps struct {
 	// The amount must be between £1 and £2,500, or equivalent in the selected currency.
 	// :::
 	//
-	// Example: 105.6
+	// Examples: 105.6
 	Amount PayoutLinkAmount `json:"amount"`
 
 	// CounterpartyName The name of the counterparty provided by the sender.
 	//
-	// Example: John Smith
+	// Examples: John Smith
 	CounterpartyName PayoutLinkCounterpartyName `json:"counterparty_name"`
 
 	// CreatedAt The date and time the payout link was created in [ISO 8601 format](https://en.wikipedia.org/wiki/ISO_8601).
 	CreatedAt time.Time `json:"created_at"`
 
 	// Currency [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case.
-	//
-	// Example: GBP
 	Currency Currency `json:"currency"`
 
 	// ExpiryDate The date and time after which the payout link expires in [ISO 8601 format](https://en.wikipedia.org/wiki/ISO_8601).
 	// If the recipient doesn't claim the money before then, the payout link expires and is no longer available.
 	//
 	// The default and maximum value is the date and time of creating the link + 7 days.
+	// Minimum: the link creation date + 1 day
+	// Maximum: the link creation date + 7 days
 	//
-	// Example: 2023‐07‐20T15:09:24Z
+	// Examples: 2023‐07‐20T15:09:24Z
 	ExpiryDate *PayoutLinkExpiryDate `json:"expiry_date,omitempty"`
 
 	// Id The ID of the payout link.
@@ -5690,17 +5612,17 @@ type PayoutLinkInitialProps struct {
 
 	// PayoutMethods The list of payout methods that the recipient can use to claim the payout.
 	//
-	// Example: ["revolut","bank_account","card"]
+	// Examples: ["revolut","bank_account","card"]
 	PayoutMethods PayoutLinkPayoutMethods `json:"payout_methods"`
 
 	// Reference The reference for the payout transaction, provided by the sender.
 	//
-	// Example: Rent
+	// Examples: Rent
 	Reference PayoutLinkReference `json:"reference"`
 
 	// RequestId The ID of the request, provided by the sender.
 	//
-	// Example: 5a7fcb46-4be4-47d4-a56f-27a2e5b78dd1
+	// Examples: 5a7fcb46-4be4-47d4-a56f-27a2e5b78dd1
 	RequestId PayoutLinkRequestId `json:"request_id"`
 
 	// SaveCounterparty Indicates whether you chose to save the recipient as your counterparty upon link claim.
@@ -5730,7 +5652,7 @@ type PayoutLinkInitialProps struct {
 	//
 	// If a transfer reason is not required for the given currency and country, this field is ignored.
 	//
-	// Example: property_rental
+	// Examples: property_rental
 	TransferReasonCode *TransferReasonCode `json:"transfer_reason_code,omitempty"`
 
 	// UpdatedAt The date and time the payout link was last updated in [ISO 8601 format](https://en.wikipedia.org/wiki/ISO_8601).
@@ -5742,17 +5664,17 @@ type PayoutLinkInitialProps struct {
 
 // PayoutLinkPayoutMethods The list of payout methods that the recipient can use to claim the payout.
 //
-// Example: ["revolut","bank_account","card"]
+// Examples: ["revolut","bank_account","card"]
 type PayoutLinkPayoutMethods = []PayoutMethod
 
 // PayoutLinkReference The reference for the payout transaction, provided by the sender.
 //
-// Example: Rent
+// Examples: Rent
 type PayoutLinkReference = string
 
 // PayoutLinkRequestId The ID of the request, provided by the sender.
 //
-// Example: 5a7fcb46-4be4-47d4-a56f-27a2e5b78dd1
+// Examples: 5a7fcb46-4be4-47d4-a56f-27a2e5b78dd1
 type PayoutLinkRequestId = string
 
 // PayoutLinkState The state that the payout link is in.
@@ -5827,31 +5749,23 @@ type SearchSuppliersRequest struct {
 		// CreatedAt The creation date range to filter by.
 		CreatedAt *struct {
 			// From The start of the creation date range to filter by (inclusive), in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format.
-			//
-			// Example: 2026-01-01T00:00:00Z
 			From *time.Time `json:"from,omitempty"`
 
 			// To The end of the creation date range to filter by (inclusive), in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format.
-			//
-			// Example: 2026-01-31T23:59:59Z
 			To *time.Time `json:"to,omitempty"`
 		} `json:"created_at,omitempty"`
 
 		// Currency Restricts the search to suppliers with the given currencies.
 		// The filter matches the currency assigned to the supplier, so suppliers that support multiple currencies are **not** matched.
-		//
-		// Example: ["GBP","EUR"]
 		Currency *[]CurrencyItem `json:"currency,omitempty"`
 
 		// Name The partial supplier name to search for. The match is case-insensitive.
-		//
-		// Example: office
 		Name string `json:"name"`
 	} `json:"filter"`
 
 	// Limit The page size, that is, the maximum number of items to return per page.
 	//
-	// Example: 20
+	// Examples: 20
 	Limit     *Limit     `json:"limit,omitempty"`
 	PageToken *PageToken `json:"page_token,omitempty"`
 }
@@ -5862,8 +5776,6 @@ type SimpleFee struct {
 	Amount float64 `json:"amount"`
 
 	// Currency [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case.
-	//
-	// Example: GBP
 	Currency Currency `json:"currency"`
 }
 
@@ -5906,51 +5818,51 @@ type SpendingLimitSingleTransaction struct {
 	Currency TransactionLimitCurrency `json:"currency"`
 }
 
-// SpendingLimitsSchema Example: {"single":{"amount":200.22,"currency":"GBP"},"week":{"amount":200.44,"currency":"GBP"}}
+// SpendingLimitsSchema Examples: {"single":{"amount":200.22,"currency":"GBP"},"week":{"amount":200.44,"currency":"GBP"}}
 type SpendingLimitsSchema struct {
-	// AllTime The limit for transactions within a given period.
+	// AllTime The all-time limit for transactions.
 	AllTime *SpendingLimitPeriodic `json:"all_time,omitempty"`
 
-	// Day The limit for transactions within a given period.
+	// Day The daily limit for transactions.
 	Day *SpendingLimitPeriodic `json:"day,omitempty"`
 
-	// Month The limit for transactions within a given period.
+	// Month The monthly limit for transactions.
 	Month *SpendingLimitPeriodic `json:"month,omitempty"`
 
-	// Quarter The limit for transactions within a given period.
+	// Quarter The quarterly limit for transactions.
 	Quarter *SpendingLimitPeriodic `json:"quarter,omitempty"`
 
 	// Single The limit for a single transaction.
 	Single *SpendingLimitSingleTransaction `json:"single,omitempty"`
 
-	// Week The limit for transactions within a given period.
+	// Week The weekly limit for transactions.
 	Week *SpendingLimitPeriodic `json:"week,omitempty"`
 
-	// Year The limit for transactions within a given period.
+	// Year The yearly limit for transactions.
 	Year *SpendingLimitPeriodic `json:"year,omitempty"`
 }
 
 // SpendingLimitsWithUsage All spending limits set for the card, including spending limit utilisation for periodic limits.
 type SpendingLimitsWithUsage struct {
-	// AllTime The limit for transactions within a given period, including spending limit utilisation.
+	// AllTime The all-time limit for transactions.
 	AllTime *SpendingLimitPeriodicWithUsage `json:"all_time,omitempty"`
 
-	// Day The limit for transactions within a given period, including spending limit utilisation.
+	// Day The daily limit for transactions.
 	Day *SpendingLimitPeriodicWithUsage `json:"day,omitempty"`
 
-	// Month The limit for transactions within a given period, including spending limit utilisation.
+	// Month The monthly limit for transactions.
 	Month *SpendingLimitPeriodicWithUsage `json:"month,omitempty"`
 
-	// Quarter The limit for transactions within a given period, including spending limit utilisation.
+	// Quarter The quarterly limit for transactions.
 	Quarter *SpendingLimitPeriodicWithUsage `json:"quarter,omitempty"`
 
 	// Single The limit for a single transaction.
 	Single *SpendingLimitSingleTransaction `json:"single,omitempty"`
 
-	// Week The limit for transactions within a given period, including spending limit utilisation.
+	// Week The weekly limit for transactions.
 	Week *SpendingLimitPeriodicWithUsage `json:"week,omitempty"`
 
-	// Year The limit for transactions within a given period, including spending limit utilisation.
+	// Year The yearly limit for transactions.
 	Year *SpendingLimitPeriodicWithUsage `json:"year,omitempty"`
 }
 
@@ -5959,7 +5871,7 @@ type SpendingPeriodSchema struct {
 	// EndDate The end date (inclusive) of the spending period, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format (`YYYY-MM-DD`).
 	// Uses the [timezone set by the business](https://business.revolut.com/settings/appearance), or defaults to `Europe/London`.
 	//
-	// Example: 2030-12-31
+	// Examples: 2030-12-31
 	EndDate *openapi_types.Date `json:"end_date,omitempty"`
 
 	// EndDateAction The action to take after the end date of the spending period.
@@ -5968,7 +5880,7 @@ type SpendingPeriodSchema struct {
 	// StartDate The start date (inclusive) of the spending period, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format (`YYYY-MM-DD`).
 	// Uses the [timezone set by the business](https://business.revolut.com/settings/appearance), or defaults to `Europe/London`.
 	//
-	// Example: 2025-09-26
+	// Examples: 2025-09-26
 	StartDate *openapi_types.Date `json:"start_date,omitempty"`
 	union     json.RawMessage
 }
@@ -5995,23 +5907,17 @@ type SupplierConfigurationResponse struct {
 // SupplierIntegration Details of the accounting integration that manages the supplier.
 type SupplierIntegration struct {
 	// Name The display name of the integration.
-	//
-	// Example: NetSuite
 	Name string `json:"name"`
 
 	// Qualifier The identifier of the integration type that manages the supplier.
 	// For example, `NETSUITE`, `QUICKBOOKS_ONLINE`, `XERO2`, or `FREEAGENT`.
-	//
-	// Example: NETSUITE
 	Qualifier string `json:"qualifier"`
 }
 
-// SupplierListItem **Array item:** A simplified representation of the supplier.
+// SupplierListItem A simplified representation of the supplier.
 // For more details, [retrieve the specific supplier](https://developer.revolut.com/docs/api/business#get-supplier) by ID.
 type SupplierListItem struct {
 	// CreatedAt The date and time the supplier was created in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format.
-	//
-	// Example: 2026-03-11T17:03:25.570942Z
 	CreatedAt time.Time `json:"created_at"`
 
 	// Currency The supplier's currency in [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) format.
@@ -6048,8 +5954,6 @@ type SupplierListItem struct {
 	State SupplierState `json:"state"`
 
 	// UpdatedAt The date and time the supplier was last updated in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format.
-	//
-	// Example: 2026-03-11T17:03:25.570942Z
 	UpdatedAt time.Time `json:"updated_at"`
 }
 
@@ -6065,7 +5969,7 @@ type SupplierListResponse struct {
 	// If there are no more results to fetch, `next_page_token` is not returned in the response.
 	// :::
 	//
-	// Example: MjAyNi0wMS0wMVQwOToxMzoxNS40MDZaN2RhNTFjZGY0LTZiYjctNDRkNi04OWU1LTc2OWEzZGYxZDc5ZA
+	// Examples: MjAyNi0wMS0wMVQwOToxMzoxNS40MDZaN2RhNTFjZGY0LTZiYjctNDRkNi04OWU1LTc2OWEzZGYxZDc5ZA
 	NextPageToken *PageToken `json:"next_page_token,omitempty"`
 
 	// Suppliers The list of suppliers in the current page.
@@ -6075,22 +5979,16 @@ type SupplierListResponse struct {
 // SupplierMember The team member who created the supplier.
 type SupplierMember struct {
 	// FirstName The first name of the team member.
-	//
-	// Example: Laura
 	FirstName string `json:"first_name"`
 
 	// Id The ID of the team member.
-	//
-	// Example: 5f2a9c8e-3b41-4d67-9e12-a7b8c3d4e5f6
 	Id openapi_types.UUID `json:"id"`
 
 	// LastName The last name of the team member.
-	//
-	// Example: Novak
 	LastName string `json:"last_name"`
 }
 
-// SupplierRecipient **Array item:** A recipient mapped to a supplier.
+// SupplierRecipient A recipient mapped to a supplier.
 type SupplierRecipient struct {
 	// CounterpartyId The ID of your [counterparty](https://developer.revolut.com/docs/api/business#get-counterparty) that the recipient belongs to.
 	CounterpartyId openapi_types.UUID `json:"counterparty_id"`
@@ -6116,16 +6014,12 @@ type SupplierRecipient struct {
 	RecipientType SupplierRecipientType `json:"recipient_type"`
 }
 
-// SupplierRecipientReference **Array item:** A reference to a recipient to map to a supplier.
+// SupplierRecipientReference A reference to a recipient to map to a supplier.
 type SupplierRecipientReference struct {
 	// CounterpartyId The ID of your [counterparty](https://developer.revolut.com/docs/api/business#get-counterparty) that the recipient belongs to.
-	//
-	// Example: 6a37383e-cfd3-4a2f-aa81-e3a6e6939efa
 	CounterpartyId openapi_types.UUID `json:"counterparty_id"`
 
 	// RecipientId The ID of the recipient (account or card) within the counterparty.
-	//
-	// Example: 2a3520af-e6f7-416c-821e-0e83ffac1dfa
 	RecipientId openapi_types.UUID `json:"recipient_id"`
 
 	// RecipientType The type of the recipient.
@@ -6160,8 +6054,6 @@ type SupplierRecipientType string
 // SupplierResponse The details of a supplier.
 type SupplierResponse struct {
 	// CreatedAt The date and time the supplier was created in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format.
-	//
-	// Example: 2026-03-11T17:03:25.570942Z
 	CreatedAt time.Time `json:"created_at"`
 
 	// Creator The details of the team member who created the supplier.
@@ -6190,8 +6082,6 @@ type SupplierResponse struct {
 	Integration *SupplierIntegration `json:"integration,omitempty"`
 
 	// ManualOverrideEmail The manually added contact email override set for the supplier.
-	//
-	// Example: officesupplies@example.com
 	ManualOverrideEmail *openapi_types.Email `json:"manual_override_email,omitempty"`
 
 	// MultiCurrencySupported Indicates whether the supplier can be mapped to recipients in more than one currency.
@@ -6215,8 +6105,6 @@ type SupplierResponse struct {
 	State SupplierState `json:"state"`
 
 	// UpdatedAt The date and time the supplier was last updated in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format.
-	//
-	// Example: 2026-03-11T17:03:25.570942Z
 	UpdatedAt time.Time `json:"updated_at"`
 }
 
@@ -6422,14 +6310,10 @@ type TransactionLeg struct {
 	BillAmount *float64 `json:"bill_amount,omitempty"`
 
 	// BillCurrency [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case.
-	//
-	// Example: GBP
 	BillCurrency *Currency                `json:"bill_currency,omitempty"`
 	Counterparty *TransactionCounterparty `json:"counterparty,omitempty"`
 
 	// Currency [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case.
-	//
-	// Example: GBP
 	Currency Currency `json:"currency"`
 
 	// Description The transaction leg purpose.
@@ -6459,7 +6343,7 @@ type TransactionMerchant struct {
 
 	// FullName The original merchant name supplied by the card network.
 	//
-	// Example: ACME*1234MN1HA2
+	// Examples: ACME*1234MN1HA2
 	FullName *string `json:"full_name,omitempty"`
 
 	// Id The ID of the merchant.
@@ -6467,7 +6351,7 @@ type TransactionMerchant struct {
 
 	// Name The name of the merchant. If `full_name` is available and merchant mapping applies, this is the cleaned, mapped name.
 	//
-	// Example: Acme Corp.
+	// Examples: Acme Corp.
 	Name *string `json:"name,omitempty"`
 }
 
@@ -6495,8 +6379,6 @@ type TransactionPaymentRequest struct {
 	ChargeBearer *ChargeBearer `json:"charge_bearer,omitempty"`
 
 	// Currency [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case.
-	//
-	// Example: GBP
 	Currency Currency `json:"currency"`
 
 	// ExchangeReasonCode The reason code for the exchange.
@@ -6505,21 +6387,21 @@ type TransactionPaymentRequest struct {
 	//
 	// If an exchange reason is not required, this field is ignored.
 	//
-	// Example: fund_transfer_and_intracompany_payment
+	// Examples: fund_transfer_and_intracompany_payment
 	ExchangeReasonCode *ExchangeReasonCode `json:"exchange_reason_code,omitempty"`
 
 	// FiscalCode Fiscal code of the payer, required for payments to Romanian tax authority beneficiaries (counterparty BIC: `TREZROBUXXX`).
 	//
 	// The business's own tax identification number (TIN) is attached automatically from the business profile.
 	//
-	// Example: RO12345678
+	// Examples: RO12345678
 	FiscalCode *string `json:"fiscal_code,omitempty"`
 
 	// NameValidationId The identifier returned by a preceding [account name validation (CoP)](https://developer.revolut.com/docs/api/business#validate-account-name) check.
 	//
 	// Pass this to link the CoP check to the payment, preventing rate-limiting issues in regions like Romania, where CoP queries are limited to 3 per 24 hours without an initiated payment.
 	//
-	// Example: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+	// Examples: a1b2c3d4-e5f6-7890-abcd-ef1234567890
 	NameValidationId *openapi_types.UUID `json:"name_validation_id,omitempty"`
 
 	// Receiver The details of the transfer recipient.
@@ -6564,7 +6446,7 @@ type TransactionPaymentRequest struct {
 	//
 	// If a transfer reason is not required for the given currency and country, this field is ignored.
 	//
-	// Example: property_rental
+	// Examples: property_rental
 	TransferReasonCode *TransferReasonCode `json:"transfer_reason_code,omitempty"`
 }
 
@@ -6596,8 +6478,6 @@ type TransferReason struct {
 	Country CountryCode `json:"country"`
 
 	// Currency [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case.
-	//
-	// Example: GBP
 	Currency Currency `json:"currency"`
 
 	// Description The description of the given transfer reason.
@@ -6612,7 +6492,7 @@ type TransferReasonCodeValue string
 //
 // If a transfer reason is not required for the given currency and country, this field is ignored.
 //
-// Example: property_rental
+// Examples: property_rental
 type TransferReasonCode = string
 
 // TransferReasons defines model for TransferReasons.
@@ -6624,8 +6504,6 @@ type TransferRequest struct {
 	Amount float64 `json:"amount"`
 
 	// Currency [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case.
-	//
-	// Example: GBP
 	Currency Currency `json:"currency"`
 
 	// Reference The reference for the funds transfer.
@@ -6676,17 +6554,17 @@ type TransferResponse struct {
 type UpdateAccountingCategoryRequest struct {
 	// Code The new code name for the accounting category.
 	//
-	// Example: WFH
+	// Examples: WFH
 	Code *string `json:"code,omitempty"`
 
 	// DefaultTaxRateId The ID of the new default [tax rate](https://developer.revolut.com/docs/api/business#get-tax-rate) that should be applied to items in this accounting category unless overridden for a specific item.
 	//
-	// Example: f93f6c3e-bf95-4b58-bfcd-e642c4fc098e
+	// Examples: f93f6c3e-bf95-4b58-bfcd-e642c4fc098e
 	DefaultTaxRateId *openapi_types.UUID `json:"default_tax_rate_id,omitempty"`
 
 	// Name The new full name for the accounting category.
 	//
-	// Example: Work From Home equipment
+	// Examples: Work From Home equipment
 	Name *string `json:"name,omitempty"`
 }
 
@@ -6694,32 +6572,32 @@ type UpdateAccountingCategoryRequest struct {
 type UpdateCounterpartyPaymentMethodAddress struct {
 	// City The name of the city.
 	//
-	// Example: London
+	// Examples: London
 	City string `json:"city"`
 
 	// Country The country of the counterparty, provided as a 2-letter [ISO 3166](https://en.wikipedia.org/wiki/List_of_ISO_3166_country_codes) code.
 	//
-	// Example: GB
+	// Examples: GB
 	Country string `json:"country"`
 
 	// Postcode The postcode of the counterparty address.
 	//
-	// Example: EC2V 8PH
+	// Examples: EC2V 8PH
 	Postcode string `json:"postcode"`
 
 	// Region The name of the region (state or province), for example, Ontario for Canada.
 	//
-	// Example: Greater London
+	// Examples: Greater London
 	Region *string `json:"region,omitempty"`
 
 	// StreetLine1 Street line 1 information.
 	//
-	// Example: 7 Revolut Street
+	// Examples: 7 Revolut Street
 	StreetLine1 string `json:"street_line1"`
 
 	// StreetLine2 Street line 2 information.
 	//
-	// Example: Floor 3
+	// Examples: Floor 3
 	StreetLine2 *string `json:"street_line2,omitempty"`
 }
 
@@ -6743,8 +6621,6 @@ type UpdateDraftPaymentRequest struct {
 	ChargeBearer *UpdateDraftPaymentRequestChargeBearer `json:"charge_bearer,omitempty"`
 
 	// Currency [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case.
-	//
-	// Example: GBP
 	Currency *Currency `json:"currency,omitempty"`
 
 	// Receiver The details of the transfer recipient.
@@ -6762,7 +6638,7 @@ type UpdateDraftPaymentRequest struct {
 	//
 	// If a transfer reason is not required for the given currency and country, this field is ignored.
 	//
-	// Example: property_rental
+	// Examples: property_rental
 	TransferReasonCode *TransferReasonCode `json:"transfer_reason_code,omitempty"`
 }
 
@@ -6810,8 +6686,6 @@ type UpdateSupplierRequest struct {
 	Email *openapi_types.Email `json:"email,omitempty"`
 
 	// Name The new name of the supplier. Must be unique among your active suppliers.
-	//
-	// Example: Office Supplies International Ltd
 	Name *string `json:"name,omitempty"`
 }
 
@@ -6845,7 +6719,7 @@ type WebhookV1 struct {
 	Url string `json:"url"`
 }
 
-// WebhookV2 Example: {"events":["TransactionCreated"],"id":"6fc346be-5cb5-4c14-aadc-e8aba6a655d7","signing_secret":"wsk_4jETWMz1g1b37gCONjNp84t2KSSIT7dK","url":"https://www.example.com/"}
+// WebhookV2 Examples: {"events":["TransactionCreated"],"id":"6fc346be-5cb5-4c14-aadc-e8aba6a655d7","signing_secret":"wsk_4jETWMz1g1b37gCONjNp84t2KSSIT7dK","url":"https://www.example.com/"}
 type WebhookV2 struct {
 	// Events The list of event types that you are subscribed to.
 	Events []WebhookEventType `json:"events"`
@@ -6860,7 +6734,7 @@ type WebhookV2 struct {
 	Url string `json:"url"`
 }
 
-// WebhookV2Basic Example: {"events":["TransactionCreated"],"id":"6fc346be-5cb5-4c14-aadc-e8aba6a655d7","url":"https://www.example.com/"}
+// WebhookV2Basic Examples: {"events":["TransactionCreated"],"id":"6fc346be-5cb5-4c14-aadc-e8aba6a655d7","url":"https://www.example.com/"}
 type WebhookV2Basic struct {
 	// Events The list of event types that you are subscribed to.
 	Events []WebhookEventType `json:"events"`
@@ -6904,9 +6778,14 @@ type WebhookEvents = []WebhookEvent
 
 // WebhookSigningSecretRotateRequest defines model for WebhookSigningSecretRotateRequest.
 type WebhookSigningSecretRotateRequest struct {
-	// ExpirationPeriod The expiration period for the signing secret in [ISO 8601 format](https://en.wikipedia.org/wiki/ISO_8601#Durations). If set, when you rotate the secret, it continues to be valid until the expiration period has passed. Otherwise, on rotation, the secret is invalidated immediately. The maximum value is 7 days.
+	// ExpirationPeriod The expiration period for the signing secret in [ISO 8601 format](https://en.wikipedia.org/wiki/ISO_8601#Durations).
+	// If set, when you rotate the secret, it continues to be valid until the expiration period has passed.
+	// Otherwise, on rotation, the secret is invalidated immediately.
+	// The maximum value is 7 days from rotation.
 	//
-	// Example: PT5H30M
+	// Maximum: `P7D`
+	//
+	// Examples: PT5H30M
 	ExpirationPeriod *openapi_types.Duration `json:"expiration_period,omitempty"`
 }
 
@@ -6923,7 +6802,7 @@ type Webhooks = []WebhookV2Basic
 // If there are no more results to fetch, `next_page_token` is not returned in the response.
 // :::
 //
-// Example: MjAyNi0wMS0wMVQwOToxMzoxNS40MDZaN2RhNTFjZGY0LTZiYjctNDRkNi04OWU1LTc2OWEzZGYxZDc5ZA
+// Examples: MjAyNi0wMS0wMVQwOToxMzoxNS40MDZaN2RhNTFjZGY0LTZiYjctNDRkNi04OWU1LTc2OWEzZGYxZDc5ZA
 type PageTokenParameter = PageToken
 
 // BadRequestAnalytics An error response.
@@ -6968,8 +6847,26 @@ type UnexpectedError = Error
 // UnexpectedErrorV2 An error response.
 type UnexpectedErrorV2 = ErrorV2
 
-// UnprocessableEntityAnalyticsNotEnabled An error response.
-type UnprocessableEntityAnalyticsNotEnabled = ErrorV2
+// UnprocessableContentAnalyticsNotEnabled An error response.
+type UnprocessableContentAnalyticsNotEnabled = ErrorV2
+
+// UnprocessableContentCounterparty The error response for counterparty creation.
+type UnprocessableContentCounterparty struct {
+	// Code The error code.
+	Code int `json:"code"`
+
+	// ErrorId The ID of the specific error instance. Used for traceability.
+	ErrorId string `json:"error_id"`
+
+	// Message The description of the error.
+	Message string `json:"message"`
+
+	// Params Additional parameters related to the error.
+	Params *struct {
+		// CounterpartyId The ID of the Revolut counterparty (i.e. internal counterparty) that already exists.
+		CounterpartyId *openapi_types.UUID `json:"counterparty_id,omitempty"`
+	} `json:"params,omitempty"`
+}
 
 // GetAccountingCategoriesParams defines parameters for GetAccountingCategories.
 type GetAccountingCategoriesParams struct {
@@ -7020,7 +6917,7 @@ type CreateCardInvitationJSONBody struct {
 	// - **Maximum duration:** 90 days (`P90D`)
 	// - **Default duration:** 90 days (`P90D`)
 	//
-	// Example: P3D
+	// Examples: P3D
 	ExpiryPeriod *string `json:"expiry_period,omitempty"`
 
 	// HolderId The ID of the team member who will be assigned as the holder of the card after the invitation is claimed.
@@ -7042,6 +6939,7 @@ type CreateCardInvitationJSONBody struct {
 	MccControls *MccControlsSchema `json:"mcc_controls,omitempty"`
 
 	// MerchantControls The merchant-level controls for card spending.
+	// They let you block or allow the card to only transact with specific merchants.
 	MerchantControls *MerchantControlsSchema `json:"merchant_controls,omitempty"`
 
 	// RequestId A unique ID of the request that you provide.
@@ -7055,7 +6953,12 @@ type CreateCardInvitationJSONBody struct {
 	// For more information, see the guides: [Manage card invitations - Idempotency](https://developer.revolut.com/docs/guides/manage-accounts/cards/manage-card-invitations#idempotency).
 	RequestId string `json:"request_id"`
 
-	// SpendingLimits Example: {"single":{"amount":200.22,"currency":"GBP"},"week":{"amount":200.44,"currency":"GBP"}}
+	// SpendingLimits All spending limits set for the card.
+	//
+	// You can have at most 1 periodic (day/week/month/quarter/all-time) and 1 non-periodic (single transaction) limit at a time.
+	// If you try to specify 2 periodic limits at a time, it will result in an error.
+	//
+	// Examples: {"single":{"amount":200.22,"currency":"GBP"},"week":{"amount":200.44,"currency":"GBP"}}
 	SpendingLimits *SpendingLimitsSchema `json:"spending_limits,omitempty"`
 
 	// SpendingPeriod The controls for the card's spending period.
@@ -7110,15 +7013,26 @@ type UpdateCardInvitationJSONBody struct {
 
 	// MccControls The MCC controls for card spending.
 	// Set to `null` to remove MCC controls.
+	// They restrict card spending to merchants with the specified [ISO 18245](https://en.wikipedia.org/wiki/ISO_18245) merchant category codes (MCCs).
 	// :::tip
 	// MCCs are 4-digit codes used by payment card networks to classify businesses by the type of goods or services they provide — for example, `5411` for grocery stores or `7011` for hotels.
 	// :::
-	MccControls *MccControlsSchema `json:"mcc_controls,omitempty"`
+	MccControls *NullableMccControlsSchema `json:"mcc_controls,omitempty"`
 
 	// MerchantControls The merchant-level controls for card spending.
+	//
+	// They let you block or allow the card to only transact with specific merchants.
 	MerchantControls *MerchantControlsSchema `json:"merchant_controls,omitempty"`
 
-	// SpendingLimits Example: {"single":{"amount":200.22,"currency":"GBP"},"week":{"amount":200.44,"currency":"GBP"}}
+	// SpendingLimits All spending limits to be set for the card.
+	//
+	// You can have at most 1 periodic (day/week/month/quarter/all-time) and 1 non-periodic (single transaction) limit at a time.
+	// If you try to specify 2 periodic limits at a time, it will result in an error.
+	//
+	// Use `null` as the value for a specific limit to erase that limit.
+	// Use `null` as the value for the `spending_limits` object to erase all limits.
+	//
+	// Examples: {"single":{"amount":200.22,"currency":"GBP"},"week":{"amount":200.44,"currency":"GBP"}}
 	SpendingLimits *SpendingLimitsSchema `json:"spending_limits,omitempty"`
 
 	// SpendingPeriod The controls for the card's spending period.
@@ -7154,19 +7068,36 @@ type GetCardsParams struct {
 	//
 	// Provided in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format.
 	// The time component is optional — if you omit it, it defaults to `T00:00:00.000000Z`.
-	CreatedAfter *time.Time `form:"created_after,omitempty" json:"created_after,omitempty"`
+	CreatedAfter *struct {
+		union json.RawMessage
+	} `form:"created_after,omitempty" json:"created_after,omitempty"`
 
 	// CreatedBefore Retrieves cards with `created_at` < `created_before`.
 	// The default value is the current date and time at which you are calling the endpoint.
 	//
 	// Provided in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format.
-	CreatedBefore *time.Time `form:"created_before,omitempty" json:"created_before,omitempty"`
+	// The time component is optional — if you omit it, it defaults to `T00:00:00.000000Z`.
+	CreatedBefore *struct {
+		union json.RawMessage
+	} `form:"created_before,omitempty" json:"created_before,omitempty"`
 
 	// Limit The maximum number of cards to return per page.
 	//
 	// To get to the next page, make a new request and use the `created_at` date of the last card returned in the previous response as the value for `created_before`.
 	Limit *float32 `form:"limit,omitempty" json:"limit,omitempty"`
 }
+
+// GetCardsParamsCreatedAfter0 defines parameters for GetCards.
+type GetCardsParamsCreatedAfter0 = time.Time
+
+// GetCardsParamsCreatedAfter1 defines parameters for GetCards.
+type GetCardsParamsCreatedAfter1 = openapi_types.Date
+
+// GetCardsParamsCreatedBefore0 defines parameters for GetCards.
+type GetCardsParamsCreatedBefore0 = time.Time
+
+// GetCardsParamsCreatedBefore1 defines parameters for GetCards.
+type GetCardsParamsCreatedBefore1 = openapi_types.Date
 
 // CreateCardJSONBody defines parameters for CreateCard.
 type CreateCardJSONBody struct {
@@ -7212,6 +7143,8 @@ type CreateCardJSONBody struct {
 	MccControls *MccControlsSchema `json:"mcc_controls,omitempty"`
 
 	// MerchantControls The merchant-level controls for card spending.
+	//
+	// They let you block or allow the card to only transact with specific merchants.
 	MerchantControls *MerchantControlsSchema `json:"merchant_controls,omitempty"`
 
 	// Product The card product offered by the card provider for this card.
@@ -7230,7 +7163,7 @@ type CreateCardJSONBody struct {
 	Product *struct {
 		// Code The code of the card product.
 		//
-		// Example: MBJ
+		// Examples: MBJ
 		Code string `json:"code"`
 	} `json:"product,omitempty"`
 
@@ -7253,7 +7186,7 @@ type CreateCardJSONBody struct {
 	// Existing transaction are not affected.
 	// :::
 	//
-	// Example: [{"name":"PNR","value":"RT12345"},{"name":"Traveller","value":"John Smith"}]
+	// Examples: [{"name":"PNR","value":"RT12345"},{"name":"Traveller","value":"John Smith"}]
 	References *CardReferences `json:"references,omitempty"`
 
 	// RequestId A unique ID of the request that you provide.
@@ -7267,7 +7200,12 @@ type CreateCardJSONBody struct {
 	// :::
 	RequestId string `json:"request_id"`
 
-	// SpendingLimits Example: {"single":{"amount":200.22,"currency":"GBP"},"week":{"amount":200.44,"currency":"GBP"}}
+	// SpendingLimits All spending limits set for the card.
+	//
+	// You can have at most 1 periodic (day/week/month/quarter/all-time) and 1 non-periodic (single transaction) limit at a time.
+	// If you try to specify 2 periodic limits at a time, it will result in an error.
+	//
+	// Examples: {"single":{"amount":200.22,"currency":"GBP"},"week":{"amount":200.44,"currency":"GBP"}}
 	SpendingLimits *SpendingLimitsSchema `json:"spending_limits,omitempty"`
 
 	// SpendingPeriod The controls for the card's spending period.
@@ -7312,15 +7250,31 @@ type UpdateCardJSONBody struct {
 
 	// MccControls The MCC controls for card spending.
 	// Set to `null` to remove MCC controls.
+	// They restrict card spending to merchants with the specified [ISO 18245](https://en.wikipedia.org/wiki/ISO_18245) merchant category codes (MCCs).
 	// :::tip
 	// MCCs are 4-digit codes used by payment card networks to classify businesses by the type of goods or services they provide — for example, `5411` for grocery stores or `7011` for hotels.
 	// :::
-	MccControls *MccControlsSchema `json:"mcc_controls,omitempty"`
+	MccControls *NullableMccControlsSchema `json:"mcc_controls,omitempty"`
 
 	// MerchantControls The merchant-level controls for card spending.
+	//
+	// They let you block or allow the card to only transact with specific merchants.
 	MerchantControls *MerchantControlsSchema `json:"merchant_controls,omitempty"`
 
-	// SpendingLimits Example: {"single":{"amount":200.22,"currency":"GBP"},"week":{"amount":200.44,"currency":"GBP"}}
+	// SpendingLimits All spending limits set for the card.
+	//
+	// You can have at most 1 periodic (day/week/month/quarter/all-time) and 1 non-periodic (single transaction) limit at a time.
+	// If you try to specify 2 periodic limits at a time, it will result in an error.
+	//
+	// Use `null` as the value for a specific limit to erase that limit.
+	// Use `null` as the value for the `spending_limits` object to erase all limits.
+	//
+	// :::note
+	// Updating a spending limit does not reset the spending counter.
+	// For more information, see the guides: [Manage cards - Update a card](https://developer.revolut.com/docs/guides/manage-accounts/cards/manage-cards#update-a-card).
+	// :::
+	//
+	// Examples: {"single":{"amount":200.22,"currency":"GBP"},"week":{"amount":200.44,"currency":"GBP"}}
 	SpendingLimits *SpendingLimitsSchema `json:"spending_limits,omitempty"`
 
 	// SpendingPeriod The controls for the card's spending period.
@@ -7551,9 +7505,7 @@ type SimulateTopUpJSONBody struct {
 	// Amount The amount with which you want to top up the account.
 	Amount float64 `json:"amount"`
 
-	// Currency [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case.
-	//
-	// Example: GBP
+	// Currency The currency of the account that you want to top up.
 	Currency Currency `json:"currency"`
 
 	// Reference A short description for your top up.
@@ -7707,20 +7659,24 @@ type GetTransactionParamsIdType string
 type GetTransactionsParams struct {
 	// From The date and time you retrieve the historical transactions from, including this date-time.
 	// Corresponds to the `created_at` value of the transaction.
-	// Provided in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format.
+	// Accepts a full date-time, for example `2026-01-01T09:15:15.406Z`, or a date, for example `2026-01-01`.
 	//
 	// Used also for pagination.
 	// To get back to the previous page of results, make a new request and use the `created_at` date from the first item of the current page as the value for the `from` parameter.
-	From *string `form:"from,omitempty" json:"from,omitempty"`
+	From *struct {
+		union json.RawMessage
+	} `form:"from,omitempty" json:"from,omitempty"`
 
 	// To The date and time you retrieve the historical transactions to, excluding this date-time.
 	// Corresponds to the `created_at` value of the transaction.
-	// Provided in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format.
+	// Accepts a full date-time, for example `2026-01-01T09:15:15.406Z`, or a date, for example `2026-01-01`.
 	// The default value is the date and time at which you're calling the endpoint.
 	//
 	// Used also for pagination.
 	// To get the next page of results, make a new request and use the `created_at` date from the last item of the previous (current) page as the value for the `to` parameter.
-	To *string `form:"to,omitempty" json:"to,omitempty"`
+	To *struct {
+		union json.RawMessage
+	} `form:"to,omitempty" json:"to,omitempty"`
 
 	// Account The ID of the account
 	Account *openapi_types.UUID `form:"account,omitempty" json:"account,omitempty"`
@@ -7746,6 +7702,18 @@ type GetTransactionsParams struct {
 	State *[]GetTransactionsParamsState `form:"state,omitempty" json:"state,omitempty"`
 }
 
+// GetTransactionsParamsFrom0 defines parameters for GetTransactions.
+type GetTransactionsParamsFrom0 = time.Time
+
+// GetTransactionsParamsFrom1 defines parameters for GetTransactions.
+type GetTransactionsParamsFrom1 = openapi_types.Date
+
+// GetTransactionsParamsTo0 defines parameters for GetTransactions.
+type GetTransactionsParamsTo0 = time.Time
+
+// GetTransactionsParamsTo1 defines parameters for GetTransactions.
+type GetTransactionsParamsTo1 = openapi_types.Date
+
 // GetTransactionsParamsState defines parameters for GetTransactions.
 type GetTransactionsParamsState string
 
@@ -7761,8 +7729,16 @@ type GetFailedWebhookEventsParams struct {
 	// The default value is the current date and time at which you are calling the endpoint.
 	//
 	// Provided in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format.
-	CreatedBefore *string `form:"created_before,omitempty" json:"created_before,omitempty"`
+	CreatedBefore *struct {
+		union json.RawMessage
+	} `form:"created_before,omitempty" json:"created_before,omitempty"`
 }
+
+// GetFailedWebhookEventsParamsCreatedBefore0 defines parameters for GetFailedWebhookEvents.
+type GetFailedWebhookEventsParamsCreatedBefore0 = time.Time
+
+// GetFailedWebhookEventsParamsCreatedBefore1 defines parameters for GetFailedWebhookEvents.
+type GetFailedWebhookEventsParamsCreatedBefore1 = openapi_types.Date
 
 // ValidateAccountNameJSONRequestBody defines body for ValidateAccountName for application/json ContentType.
 type ValidateAccountNameJSONRequestBody = ValidateAccountNameRequest
@@ -19683,7 +19659,7 @@ func NewGetCardsRequest(server string, params *GetCardsParams) (*http.Request, e
 
 		if params.CreatedAfter != nil {
 
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "created_after", *params.CreatedAfter, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: "date-time"}); err != nil {
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "created_after", *params.CreatedAfter, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "", Format: ""}); err != nil {
 				return nil, err
 			} else {
 				for _, qp := range strings.Split(queryFrag, "&") {
@@ -19695,7 +19671,7 @@ func NewGetCardsRequest(server string, params *GetCardsParams) (*http.Request, e
 
 		if params.CreatedBefore != nil {
 
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "created_before", *params.CreatedBefore, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: "date-time"}); err != nil {
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "created_before", *params.CreatedBefore, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "", Format: ""}); err != nil {
 				return nil, err
 			} else {
 				for _, qp := range strings.Split(queryFrag, "&") {
@@ -23512,7 +23488,7 @@ func NewGetTransactionsRequest(server string, params *GetTransactionsParams) (*h
 
 		if params.From != nil {
 
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "from", *params.From, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: "date-time or date"}); err != nil {
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "from", *params.From, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "", Format: ""}); err != nil {
 				return nil, err
 			} else {
 				for _, qp := range strings.Split(queryFrag, "&") {
@@ -23524,7 +23500,7 @@ func NewGetTransactionsRequest(server string, params *GetTransactionsParams) (*h
 
 		if params.To != nil {
 
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "to", *params.To, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: "date-time or date"}); err != nil {
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "to", *params.To, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "", Format: ""}); err != nil {
 				return nil, err
 			} else {
 				for _, qp := range strings.Split(queryFrag, "&") {
@@ -24000,7 +23976,7 @@ func NewGetFailedWebhookEventsRequest(server string, webhookId openapi_types.UUI
 
 		if params.CreatedBefore != nil {
 
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "created_before", *params.CreatedBefore, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: "date-time or date"}); err != nil {
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "created_before", *params.CreatedBefore, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "", Format: ""}); err != nil {
 				return nil, err
 			} else {
 				for _, qp := range strings.Split(queryFrag, "&") {
@@ -28681,7 +28657,7 @@ type GetAccountingCategoriesResponse struct {
 		// Omitted when no further pages exist.
 		// Keep paginating as long as the response contains `next_page_token`, even when a page is empty.
 		//
-		// Example: MjAyNi0wMS0wMVQwOToxMzoxNS40MDZaN2RhNTFjZGY0LTZiYjctNDRkNi04OWU1LTc2OWEzZGYxZDc5ZA
+		// Examples: MjAyNi0wMS0wMVQwOToxMzoxNS40MDZaN2RhNTFjZGY0LTZiYjctNDRkNi04OWU1LTc2OWEzZGYxZDc5ZA
 		NextPageToken *NextPageToken `json:"next_page_token,omitempty"`
 	}
 	// JSON400 the response for an HTTP 400 `application/json` response
@@ -28725,7 +28701,7 @@ func (r GetAccountingCategoriesResponse) GetJSON200() *struct {
 	// Omitted when no further pages exist.
 	// Keep paginating as long as the response contains `next_page_token`, even when a page is empty.
 	//
-	// Example: MjAyNi0wMS0wMVQwOToxMzoxNS40MDZaN2RhNTFjZGY0LTZiYjctNDRkNi04OWU1LTc2OWEzZGYxZDc5ZA
+	// Examples: MjAyNi0wMS0wMVQwOToxMzoxNS40MDZaN2RhNTFjZGY0LTZiYjctNDRkNi04OWU1LTc2OWEzZGYxZDc5ZA
 	NextPageToken *NextPageToken `json:"next_page_token,omitempty"`
 } {
 	return r.JSON200
@@ -29715,7 +29691,7 @@ type SearchCashflowResponse struct {
 	// JSON403 the response for an HTTP 403 `application/json` response
 	JSON403 *ForbiddenAnalytics
 	// JSON422 the response for an HTTP 422 `application/json` response
-	JSON422 *UnprocessableEntityAnalyticsNotEnabled
+	JSON422 *UnprocessableContentAnalyticsNotEnabled
 	// JSON429 the response for an HTTP 429 `application/json` response
 	JSON429 *TooManyRequestsV2
 	// JSONDefault the response for an HTTP default `application/json` response
@@ -29757,7 +29733,7 @@ func (r SearchCashflowResponse) GetJSON403() *ForbiddenAnalytics {
 }
 
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
-func (r SearchCashflowResponse) GetJSON422() *UnprocessableEntityAnalyticsNotEnabled {
+func (r SearchCashflowResponse) GetJSON422() *UnprocessableContentAnalyticsNotEnabled {
 	return r.JSON422
 }
 
@@ -29848,7 +29824,7 @@ type SearchIncomeBreakdownResponse struct {
 	// JSON403 the response for an HTTP 403 `application/json` response
 	JSON403 *ForbiddenAnalytics
 	// JSON422 the response for an HTTP 422 `application/json` response
-	JSON422 *UnprocessableEntityAnalyticsNotEnabled
+	JSON422 *UnprocessableContentAnalyticsNotEnabled
 	// JSON429 the response for an HTTP 429 `application/json` response
 	JSON429 *TooManyRequestsV2
 	// JSONDefault the response for an HTTP default `application/json` response
@@ -29890,7 +29866,7 @@ func (r SearchIncomeBreakdownResponse) GetJSON403() *ForbiddenAnalytics {
 }
 
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
-func (r SearchIncomeBreakdownResponse) GetJSON422() *UnprocessableEntityAnalyticsNotEnabled {
+func (r SearchIncomeBreakdownResponse) GetJSON422() *UnprocessableContentAnalyticsNotEnabled {
 	return r.JSON422
 }
 
@@ -29981,7 +29957,7 @@ type SearchIncomeResponse struct {
 	// JSON403 the response for an HTTP 403 `application/json` response
 	JSON403 *ForbiddenAnalytics
 	// JSON422 the response for an HTTP 422 `application/json` response
-	JSON422 *UnprocessableEntityAnalyticsNotEnabled
+	JSON422 *UnprocessableContentAnalyticsNotEnabled
 	// JSON429 the response for an HTTP 429 `application/json` response
 	JSON429 *TooManyRequestsV2
 	// JSONDefault the response for an HTTP default `application/json` response
@@ -30023,7 +29999,7 @@ func (r SearchIncomeResponse) GetJSON403() *ForbiddenAnalytics {
 }
 
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
-func (r SearchIncomeResponse) GetJSON422() *UnprocessableEntityAnalyticsNotEnabled {
+func (r SearchIncomeResponse) GetJSON422() *UnprocessableContentAnalyticsNotEnabled {
 	return r.JSON422
 }
 
@@ -30114,7 +30090,7 @@ type SearchSpendingBreakdownResponse struct {
 	// JSON403 the response for an HTTP 403 `application/json` response
 	JSON403 *ForbiddenAnalytics
 	// JSON422 the response for an HTTP 422 `application/json` response
-	JSON422 *UnprocessableEntityAnalyticsNotEnabled
+	JSON422 *UnprocessableContentAnalyticsNotEnabled
 	// JSON429 the response for an HTTP 429 `application/json` response
 	JSON429 *TooManyRequestsV2
 	// JSONDefault the response for an HTTP default `application/json` response
@@ -30156,7 +30132,7 @@ func (r SearchSpendingBreakdownResponse) GetJSON403() *ForbiddenAnalytics {
 }
 
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
-func (r SearchSpendingBreakdownResponse) GetJSON422() *UnprocessableEntityAnalyticsNotEnabled {
+func (r SearchSpendingBreakdownResponse) GetJSON422() *UnprocessableContentAnalyticsNotEnabled {
 	return r.JSON422
 }
 
@@ -30247,7 +30223,7 @@ type SearchSpendingResponse struct {
 	// JSON403 the response for an HTTP 403 `application/json` response
 	JSON403 *ForbiddenAnalytics
 	// JSON422 the response for an HTTP 422 `application/json` response
-	JSON422 *UnprocessableEntityAnalyticsNotEnabled
+	JSON422 *UnprocessableContentAnalyticsNotEnabled
 	// JSON429 the response for an HTTP 429 `application/json` response
 	JSON429 *TooManyRequestsV2
 	// JSONDefault the response for an HTTP default `application/json` response
@@ -30289,7 +30265,7 @@ func (r SearchSpendingResponse) GetJSON403() *ForbiddenAnalytics {
 }
 
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
-func (r SearchSpendingResponse) GetJSON422() *UnprocessableEntityAnalyticsNotEnabled {
+func (r SearchSpendingResponse) GetJSON422() *UnprocessableContentAnalyticsNotEnabled {
 	return r.JSON422
 }
 
@@ -30380,7 +30356,7 @@ type SearchTotalWealthBreakdownResponse struct {
 	// JSON403 the response for an HTTP 403 `application/json` response
 	JSON403 *ForbiddenAnalytics
 	// JSON422 the response for an HTTP 422 `application/json` response
-	JSON422 *UnprocessableEntityAnalyticsNotEnabled
+	JSON422 *UnprocessableContentAnalyticsNotEnabled
 	// JSON429 the response for an HTTP 429 `application/json` response
 	JSON429 *TooManyRequestsV2
 	// JSONDefault the response for an HTTP default `application/json` response
@@ -30422,7 +30398,7 @@ func (r SearchTotalWealthBreakdownResponse) GetJSON403() *ForbiddenAnalytics {
 }
 
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
-func (r SearchTotalWealthBreakdownResponse) GetJSON422() *UnprocessableEntityAnalyticsNotEnabled {
+func (r SearchTotalWealthBreakdownResponse) GetJSON422() *UnprocessableContentAnalyticsNotEnabled {
 	return r.JSON422
 }
 
@@ -30513,7 +30489,7 @@ type SearchTotalWealthResponse struct {
 	// JSON403 the response for an HTTP 403 `application/json` response
 	JSON403 *ForbiddenAnalytics
 	// JSON422 the response for an HTTP 422 `application/json` response
-	JSON422 *UnprocessableEntityAnalyticsNotEnabled
+	JSON422 *UnprocessableContentAnalyticsNotEnabled
 	// JSON429 the response for an HTTP 429 `application/json` response
 	JSON429 *TooManyRequestsV2
 	// JSONDefault the response for an HTTP default `application/json` response
@@ -30555,7 +30531,7 @@ func (r SearchTotalWealthResponse) GetJSON403() *ForbiddenAnalytics {
 }
 
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
-func (r SearchTotalWealthResponse) GetJSON422() *UnprocessableEntityAnalyticsNotEnabled {
+func (r SearchTotalWealthResponse) GetJSON422() *UnprocessableContentAnalyticsNotEnabled {
 	return r.JSON422
 }
 
@@ -30622,7 +30598,7 @@ type GetCardInvitationsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
-	JSON200 *[]CardInvitationsResponse
+	JSON200 *CardInvitationsResponse
 	// JSON400 the response for an HTTP 400 `application/json` response
 	JSON400 *Error
 	// JSON401 the response for an HTTP 401 `application/json` response
@@ -30640,7 +30616,7 @@ type GetCardInvitationsResponse struct {
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r GetCardInvitationsResponse) GetJSON200() *[]CardInvitationsResponse {
+func (r GetCardInvitationsResponse) GetJSON200() *CardInvitationsResponse {
 	return r.JSON200
 }
 
@@ -32688,7 +32664,7 @@ type AddCounterpartyResponse struct {
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *Error
 	// JSON422 the response for an HTTP 422 `application/json` response
-	JSON422 *CounterpartyError
+	JSON422 *UnprocessableContentCounterparty
 	// JSONDefault the response for an HTTP default `application/json` response
 	JSONDefault *UnexpectedError
 	// Headers200 the parsed response headers for an HTTP 200 response
@@ -32719,7 +32695,7 @@ func (r AddCounterpartyResponse) GetJSON404() *Error {
 }
 
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
-func (r AddCounterpartyResponse) GetJSON422() *CounterpartyError {
+func (r AddCounterpartyResponse) GetJSON422() *UnprocessableContentCounterparty {
 	return r.JSON422
 }
 
@@ -32910,7 +32886,7 @@ type GetDepartmentsResponse struct {
 		// Omitted when no further pages exist.
 		// Keep paginating as long as the response contains `next_page_token`, even when a page is empty.
 		//
-		// Example: MjAyNi0wMS0wMVQwOToxMzoxNS40MDZaN2RhNTFjZGY0LTZiYjctNDRkNi04OWU1LTc2OWEzZGYxZDc5ZA
+		// Examples: MjAyNi0wMS0wMVQwOToxMzoxNS40MDZaN2RhNTFjZGY0LTZiYjctNDRkNi04OWU1LTc2OWEzZGYxZDc5ZA
 		NextPageToken *NextPageToken `json:"next_page_token,omitempty"`
 	}
 	// JSON400 the response for an HTTP 400 `application/json` response
@@ -32941,7 +32917,7 @@ func (r GetDepartmentsResponse) GetJSON200() *struct {
 	// Omitted when no further pages exist.
 	// Keep paginating as long as the response contains `next_page_token`, even when a page is empty.
 	//
-	// Example: MjAyNi0wMS0wMVQwOToxMzoxNS40MDZaN2RhNTFjZGY0LTZiYjctNDRkNi04OWU1LTc2OWEzZGYxZDc5ZA
+	// Examples: MjAyNi0wMS0wMVQwOToxMzoxNS40MDZaN2RhNTFjZGY0LTZiYjctNDRkNi04OWU1LTc2OWEzZGYxZDc5ZA
 	NextPageToken *NextPageToken `json:"next_page_token,omitempty"`
 } {
 	return r.JSON200
@@ -33970,7 +33946,7 @@ type GetLabelGroupsResponse struct {
 		// Omitted when no further pages exist.
 		// Keep paginating as long as the response contains `next_page_token`, even when a page is empty.
 		//
-		// Example: MjAyNi0wMS0wMVQwOToxMzoxNS40MDZaN2RhNTFjZGY0LTZiYjctNDRkNi04OWU1LTc2OWEzZGYxZDc5ZA
+		// Examples: MjAyNi0wMS0wMVQwOToxMzoxNS40MDZaN2RhNTFjZGY0LTZiYjctNDRkNi04OWU1LTc2OWEzZGYxZDc5ZA
 		NextPageToken *NextPageToken `json:"next_page_token,omitempty"`
 	}
 	// JSON400 the response for an HTTP 400 `application/json` response
@@ -34014,7 +33990,7 @@ func (r GetLabelGroupsResponse) GetJSON200() *struct {
 	// Omitted when no further pages exist.
 	// Keep paginating as long as the response contains `next_page_token`, even when a page is empty.
 	//
-	// Example: MjAyNi0wMS0wMVQwOToxMzoxNS40MDZaN2RhNTFjZGY0LTZiYjctNDRkNi04OWU1LTc2OWEzZGYxZDc5ZA
+	// Examples: MjAyNi0wMS0wMVQwOToxMzoxNS40MDZaN2RhNTFjZGY0LTZiYjctNDRkNi04OWU1LTc2OWEzZGYxZDc5ZA
 	NextPageToken *NextPageToken `json:"next_page_token,omitempty"`
 } {
 	return r.JSON200
@@ -34823,7 +34799,7 @@ type GetLabelsResponse struct {
 		// Omitted when no further pages exist.
 		// Keep paginating as long as the response contains `next_page_token`, even when a page is empty.
 		//
-		// Example: MjAyNi0wMS0wMVQwOToxMzoxNS40MDZaN2RhNTFjZGY0LTZiYjctNDRkNi04OWU1LTc2OWEzZGYxZDc5ZA
+		// Examples: MjAyNi0wMS0wMVQwOToxMzoxNS40MDZaN2RhNTFjZGY0LTZiYjctNDRkNi04OWU1LTc2OWEzZGYxZDc5ZA
 		NextPageToken *NextPageToken `json:"next_page_token,omitempty"`
 	}
 	// JSON400 the response for an HTTP 400 `application/json` response
@@ -34867,7 +34843,7 @@ func (r GetLabelsResponse) GetJSON200() *struct {
 	// Omitted when no further pages exist.
 	// Keep paginating as long as the response contains `next_page_token`, even when a page is empty.
 	//
-	// Example: MjAyNi0wMS0wMVQwOToxMzoxNS40MDZaN2RhNTFjZGY0LTZiYjctNDRkNi04OWU1LTc2OWEzZGYxZDc5ZA
+	// Examples: MjAyNi0wMS0wMVQwOToxMzoxNS40MDZaN2RhNTFjZGY0LTZiYjctNDRkNi04OWU1LTc2OWEzZGYxZDc5ZA
 	NextPageToken *NextPageToken `json:"next_page_token,omitempty"`
 } {
 	return r.JSON200
@@ -38419,7 +38395,7 @@ type GetTaxRatesResponse struct {
 		// Omitted when no further pages exist.
 		// Keep paginating as long as the response contains `next_page_token`, even when a page is empty.
 		//
-		// Example: MjAyNi0wMS0wMVQwOToxMzoxNS40MDZaN2RhNTFjZGY0LTZiYjctNDRkNi04OWU1LTc2OWEzZGYxZDc5ZA
+		// Examples: MjAyNi0wMS0wMVQwOToxMzoxNS40MDZaN2RhNTFjZGY0LTZiYjctNDRkNi04OWU1LTc2OWEzZGYxZDc5ZA
 		NextPageToken *NextPageToken    `json:"next_page_token,omitempty"`
 		TaxRates      []TaxRateResponse `json:"tax_rates"`
 	}
@@ -38461,7 +38437,7 @@ func (r GetTaxRatesResponse) GetJSON200() *struct {
 	// Omitted when no further pages exist.
 	// Keep paginating as long as the response contains `next_page_token`, even when a page is empty.
 	//
-	// Example: MjAyNi0wMS0wMVQwOToxMzoxNS40MDZaN2RhNTFjZGY0LTZiYjctNDRkNi04OWU1LTc2OWEzZGYxZDc5ZA
+	// Examples: MjAyNi0wMS0wMVQwOToxMzoxNS40MDZaN2RhNTFjZGY0LTZiYjctNDRkNi04OWU1LTc2OWEzZGYxZDc5ZA
 	NextPageToken *NextPageToken    `json:"next_page_token,omitempty"`
 	TaxRates      []TaxRateResponse `json:"tax_rates"`
 } {
@@ -47009,7 +46985,7 @@ func ParseGetAccountingCategoriesResponse(rsp *http.Response) (*GetAccountingCat
 			// Omitted when no further pages exist.
 			// Keep paginating as long as the response contains `next_page_token`, even when a page is empty.
 			//
-			// Example: MjAyNi0wMS0wMVQwOToxMzoxNS40MDZaN2RhNTFjZGY0LTZiYjctNDRkNi04OWU1LTc2OWEzZGYxZDc5ZA
+			// Examples: MjAyNi0wMS0wMVQwOToxMzoxNS40MDZaN2RhNTFjZGY0LTZiYjctNDRkNi04OWU1LTc2OWEzZGYxZDc5ZA
 			NextPageToken *NextPageToken `json:"next_page_token,omitempty"`
 		}
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
@@ -48160,7 +48136,7 @@ func ParseSearchCashflowResponse(rsp *http.Response) (*SearchCashflowResponse, e
 		response.JSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
-		var dest UnprocessableEntityAnalyticsNotEnabled
+		var dest UnprocessableContentAnalyticsNotEnabled
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -48308,7 +48284,7 @@ func ParseSearchIncomeBreakdownResponse(rsp *http.Response) (*SearchIncomeBreakd
 		response.JSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
-		var dest UnprocessableEntityAnalyticsNotEnabled
+		var dest UnprocessableContentAnalyticsNotEnabled
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -48456,7 +48432,7 @@ func ParseSearchIncomeResponse(rsp *http.Response) (*SearchIncomeResponse, error
 		response.JSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
-		var dest UnprocessableEntityAnalyticsNotEnabled
+		var dest UnprocessableContentAnalyticsNotEnabled
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -48604,7 +48580,7 @@ func ParseSearchSpendingBreakdownResponse(rsp *http.Response) (*SearchSpendingBr
 		response.JSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
-		var dest UnprocessableEntityAnalyticsNotEnabled
+		var dest UnprocessableContentAnalyticsNotEnabled
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -48752,7 +48728,7 @@ func ParseSearchSpendingResponse(rsp *http.Response) (*SearchSpendingResponse, e
 		response.JSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
-		var dest UnprocessableEntityAnalyticsNotEnabled
+		var dest UnprocessableContentAnalyticsNotEnabled
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -48900,7 +48876,7 @@ func ParseSearchTotalWealthBreakdownResponse(rsp *http.Response) (*SearchTotalWe
 		response.JSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
-		var dest UnprocessableEntityAnalyticsNotEnabled
+		var dest UnprocessableContentAnalyticsNotEnabled
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -49048,7 +49024,7 @@ func ParseSearchTotalWealthResponse(rsp *http.Response) (*SearchTotalWealthRespo
 		response.JSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
-		var dest UnprocessableEntityAnalyticsNotEnabled
+		var dest UnprocessableContentAnalyticsNotEnabled
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -49168,7 +49144,7 @@ func ParseGetCardInvitationsResponse(rsp *http.Response) (*GetCardInvitationsRes
 
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest []CardInvitationsResponse
+		var dest CardInvitationsResponse
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -51298,7 +51274,7 @@ func ParseAddCounterpartyResponse(rsp *http.Response) (*AddCounterpartyResponse,
 		response.JSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
-		var dest CounterpartyError
+		var dest UnprocessableContentCounterparty
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -51499,7 +51475,7 @@ func ParseGetDepartmentsResponse(rsp *http.Response) (*GetDepartmentsResponse, e
 			// Omitted when no further pages exist.
 			// Keep paginating as long as the response contains `next_page_token`, even when a page is empty.
 			//
-			// Example: MjAyNi0wMS0wMVQwOToxMzoxNS40MDZaN2RhNTFjZGY0LTZiYjctNDRkNi04OWU1LTc2OWEzZGYxZDc5ZA
+			// Examples: MjAyNi0wMS0wMVQwOToxMzoxNS40MDZaN2RhNTFjZGY0LTZiYjctNDRkNi04OWU1LTc2OWEzZGYxZDc5ZA
 			NextPageToken *NextPageToken `json:"next_page_token,omitempty"`
 		}
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
@@ -52567,7 +52543,7 @@ func ParseGetLabelGroupsResponse(rsp *http.Response) (*GetLabelGroupsResponse, e
 			// Omitted when no further pages exist.
 			// Keep paginating as long as the response contains `next_page_token`, even when a page is empty.
 			//
-			// Example: MjAyNi0wMS0wMVQwOToxMzoxNS40MDZaN2RhNTFjZGY0LTZiYjctNDRkNi04OWU1LTc2OWEzZGYxZDc5ZA
+			// Examples: MjAyNi0wMS0wMVQwOToxMzoxNS40MDZaN2RhNTFjZGY0LTZiYjctNDRkNi04OWU1LTc2OWEzZGYxZDc5ZA
 			NextPageToken *NextPageToken `json:"next_page_token,omitempty"`
 		}
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
@@ -53530,7 +53506,7 @@ func ParseGetLabelsResponse(rsp *http.Response) (*GetLabelsResponse, error) {
 			// Omitted when no further pages exist.
 			// Keep paginating as long as the response contains `next_page_token`, even when a page is empty.
 			//
-			// Example: MjAyNi0wMS0wMVQwOToxMzoxNS40MDZaN2RhNTFjZGY0LTZiYjctNDRkNi04OWU1LTc2OWEzZGYxZDc5ZA
+			// Examples: MjAyNi0wMS0wMVQwOToxMzoxNS40MDZaN2RhNTFjZGY0LTZiYjctNDRkNi04OWU1LTc2OWEzZGYxZDc5ZA
 			NextPageToken *NextPageToken `json:"next_page_token,omitempty"`
 		}
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
@@ -57364,7 +57340,7 @@ func ParseGetTaxRatesResponse(rsp *http.Response) (*GetTaxRatesResponse, error) 
 			// Omitted when no further pages exist.
 			// Keep paginating as long as the response contains `next_page_token`, even when a page is empty.
 			//
-			// Example: MjAyNi0wMS0wMVQwOToxMzoxNS40MDZaN2RhNTFjZGY0LTZiYjctNDRkNi04OWU1LTc2OWEzZGYxZDc5ZA
+			// Examples: MjAyNi0wMS0wMVQwOToxMzoxNS40MDZaN2RhNTFjZGY0LTZiYjctNDRkNi04OWU1LTc2OWEzZGYxZDc5ZA
 			NextPageToken *NextPageToken    `json:"next_page_token,omitempty"`
 			TaxRates      []TaxRateResponse `json:"tax_rates"`
 		}

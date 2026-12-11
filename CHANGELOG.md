@@ -2,6 +2,17 @@
 
 All notable changes per release. Versions follow [semver](https://semver.org).
 
+## v0.7.0, 2026-12-11
+
+- Remove the types `CardInvitationSpendingPeriod`, `CardMerchantControls`, `CardSpendingPeriod`, `CounterpartyError`, `CounterpartyErrorParams` and `UnprocessableEntityAnalyticsNotEnabled`. Use the new `UnprocessableContentAnalyticsNotEnabled` and `UnprocessableContentCounterparty` instead.
+- Change `GetCardInvitationsResponse.JSON200` and `GetJSON200` from `*[]CardInvitationsResponse` to `*CardInvitationsResponse`.
+- Change `GetCardsParams.CreatedAfter` and `CreatedBefore`, `GetFailedWebhookEventsParams.CreatedBefore`, and `GetTransactionsParams.From` and `To` from `*time.Time` or `*string` to union structs. The new types `GetCardsParamsCreatedAfter0`, `GetCardsParamsCreatedAfter1`, `GetCardsParamsCreatedBefore0`, `GetCardsParamsCreatedBefore1`, `GetFailedWebhookEventsParamsCreatedBefore0`, `GetFailedWebhookEventsParamsCreatedBefore1`, `GetTransactionsParamsFrom0`, `GetTransactionsParamsFrom1`, `GetTransactionsParamsTo0` and `GetTransactionsParamsTo1` hold the variants.
+- Change `MccControls` in `UpdateCardJSONBody`, `UpdateCardJSONRequestBody`, `UpdateCardInvitationJSONBody` and `UpdateCardInvitationJSONRequestBody` from `*MccControlsSchema` to `*NullableMccControlsSchema`.
+- Change `CounterpartyError.Params` to an anonymous struct with a `CounterpartyId` field.
+- Add the constant `UpdateDraftPaymentRequestChargeBearerLessThannil` with value `"<nil>"`, which `Valid` accepts. It comes from the upstream spec.
+- Change generated doc comments from `Example:` to `Examples:`.
+- Require Go 1.26.12 in `go.mod`, which fixes three `net/http` vulnerabilities (GO-2026-7049, GO-2026-7051, GO-2026-7052) reported by govulncheck. Update the development image to the same Go version.
+
 ## v0.6.0, 2026-12-09
 
 - Add the Suppliers endpoints. `Client` and `ClientWithResponses` gain `GetSuppliers`, `GetSupplier`, `CreateSupplier`, `UpdateSupplier`, `ArchiveSupplier`, `SearchSuppliers`, `ReplaceSupplierRecipients` and `GetSupplierConfiguration`, with `WithBody` and `WithResponse` variants such as `CreateSupplierWithBody` and `GetSuppliersWithResponse`.

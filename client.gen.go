@@ -7,6 +7,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"encoding/xml"
 	"errors"
 	"fmt"
 	"io"
@@ -790,6 +791,117 @@ func (e CreateCounterpartyRequestRoute) Valid() bool {
 	case CreateCounterpartyRequestRouteFedwire:
 		return true
 	case CreateCounterpartyRequestRouteSwift:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CreateTransactionsStatementRequestFilterDirection.
+const (
+	CreateTransactionsStatementRequestFilterDirectionIn        CreateTransactionsStatementRequestFilterDirection = "in"
+	CreateTransactionsStatementRequestFilterDirectionOut       CreateTransactionsStatementRequestFilterDirection = "out"
+	CreateTransactionsStatementRequestFilterDirectionStrictIn  CreateTransactionsStatementRequestFilterDirection = "strict_in"
+	CreateTransactionsStatementRequestFilterDirectionStrictOut CreateTransactionsStatementRequestFilterDirection = "strict_out"
+)
+
+// Valid indicates whether the value is a known member of the CreateTransactionsStatementRequestFilterDirection enum.
+func (e CreateTransactionsStatementRequestFilterDirection) Valid() bool {
+	switch e {
+	case CreateTransactionsStatementRequestFilterDirectionIn:
+		return true
+	case CreateTransactionsStatementRequestFilterDirectionOut:
+		return true
+	case CreateTransactionsStatementRequestFilterDirectionStrictIn:
+		return true
+	case CreateTransactionsStatementRequestFilterDirectionStrictOut:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CreateTransactionsStatementRequestFilterExpenseState.
+const (
+	CreateTransactionsStatementRequestFilterExpenseStateApproved        CreateTransactionsStatementRequestFilterExpenseState = "approved"
+	CreateTransactionsStatementRequestFilterExpenseStateAwaitingReview  CreateTransactionsStatementRequestFilterExpenseState = "awaiting_review"
+	CreateTransactionsStatementRequestFilterExpenseStateMissingInfo     CreateTransactionsStatementRequestFilterExpenseState = "missing_info"
+	CreateTransactionsStatementRequestFilterExpenseStateRefundRequested CreateTransactionsStatementRequestFilterExpenseState = "refund_requested"
+	CreateTransactionsStatementRequestFilterExpenseStateRefunded        CreateTransactionsStatementRequestFilterExpenseState = "refunded"
+	CreateTransactionsStatementRequestFilterExpenseStateRejected        CreateTransactionsStatementRequestFilterExpenseState = "rejected"
+)
+
+// Valid indicates whether the value is a known member of the CreateTransactionsStatementRequestFilterExpenseState enum.
+func (e CreateTransactionsStatementRequestFilterExpenseState) Valid() bool {
+	switch e {
+	case CreateTransactionsStatementRequestFilterExpenseStateApproved:
+		return true
+	case CreateTransactionsStatementRequestFilterExpenseStateAwaitingReview:
+		return true
+	case CreateTransactionsStatementRequestFilterExpenseStateMissingInfo:
+		return true
+	case CreateTransactionsStatementRequestFilterExpenseStateRefundRequested:
+		return true
+	case CreateTransactionsStatementRequestFilterExpenseStateRefunded:
+		return true
+	case CreateTransactionsStatementRequestFilterExpenseStateRejected:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CreateTransactionsStatementRequestFilterTransactionState.
+const (
+	CreateTransactionsStatementRequestFilterTransactionStateCancelled CreateTransactionsStatementRequestFilterTransactionState = "cancelled"
+	CreateTransactionsStatementRequestFilterTransactionStateCompleted CreateTransactionsStatementRequestFilterTransactionState = "completed"
+	CreateTransactionsStatementRequestFilterTransactionStateCreated   CreateTransactionsStatementRequestFilterTransactionState = "created"
+	CreateTransactionsStatementRequestFilterTransactionStateDeclined  CreateTransactionsStatementRequestFilterTransactionState = "declined"
+	CreateTransactionsStatementRequestFilterTransactionStateDeleted   CreateTransactionsStatementRequestFilterTransactionState = "deleted"
+	CreateTransactionsStatementRequestFilterTransactionStateFailed    CreateTransactionsStatementRequestFilterTransactionState = "failed"
+	CreateTransactionsStatementRequestFilterTransactionStatePending   CreateTransactionsStatementRequestFilterTransactionState = "pending"
+	CreateTransactionsStatementRequestFilterTransactionStateRecorded  CreateTransactionsStatementRequestFilterTransactionState = "recorded"
+	CreateTransactionsStatementRequestFilterTransactionStateReverted  CreateTransactionsStatementRequestFilterTransactionState = "reverted"
+)
+
+// Valid indicates whether the value is a known member of the CreateTransactionsStatementRequestFilterTransactionState enum.
+func (e CreateTransactionsStatementRequestFilterTransactionState) Valid() bool {
+	switch e {
+	case CreateTransactionsStatementRequestFilterTransactionStateCancelled:
+		return true
+	case CreateTransactionsStatementRequestFilterTransactionStateCompleted:
+		return true
+	case CreateTransactionsStatementRequestFilterTransactionStateCreated:
+		return true
+	case CreateTransactionsStatementRequestFilterTransactionStateDeclined:
+		return true
+	case CreateTransactionsStatementRequestFilterTransactionStateDeleted:
+		return true
+	case CreateTransactionsStatementRequestFilterTransactionStateFailed:
+		return true
+	case CreateTransactionsStatementRequestFilterTransactionStatePending:
+		return true
+	case CreateTransactionsStatementRequestFilterTransactionStateRecorded:
+		return true
+	case CreateTransactionsStatementRequestFilterTransactionStateReverted:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CreateTransactionsStatementRequestFormat.
+const (
+	CreateTransactionsStatementRequestFormatCsv CreateTransactionsStatementRequestFormat = "csv"
+	CreateTransactionsStatementRequestFormatPdf CreateTransactionsStatementRequestFormat = "pdf"
+)
+
+// Valid indicates whether the value is a known member of the CreateTransactionsStatementRequestFormat enum.
+func (e CreateTransactionsStatementRequestFormat) Valid() bool {
+	switch e {
+	case CreateTransactionsStatementRequestFormatCsv:
+		return true
+	case CreateTransactionsStatementRequestFormatPdf:
 		return true
 	default:
 		return false
@@ -4138,6 +4250,52 @@ type CountryCodeCard = string
 // Typically 3 letters, though in some cases, card networks might provide it as a 2-letter code.
 type CountryCodeMerchant = string
 
+// CreateAccountStatementRequest Request to generate an account statement.
+type CreateAccountStatementRequest struct {
+	// AccountIds IDs of the accounts to include in the statement.
+	// Must not be empty.
+	// XML and TXT statements support current accounts only; statements for other account types return a `400 validation_error`.
+	AccountIds []openapi_types.UUID `json:"account_ids"`
+
+	// ExternalActionId Client-supplied reference identifying the generation context of this statement.
+	// Returned in statement responses so you can correlate the statement with your own context.
+	ExternalActionId *ExternalActionId `json:"external_action_id,omitempty"`
+
+	// Format Format of the generated statement.
+	// Defaults to `pdf`.
+	//
+	// | Value | Description |
+	// | ----- | ----------- |
+	// | **`pdf`** | PDF file. |
+	// | **`csv`** | CSV file. |
+	// | **`txt`** | MT940 file. |
+	// | **`xml`** | CAMT.053 file. |
+	//
+	// New formats may be added.
+	Format *string `json:"format,omitempty"`
+
+	// From Inclusive start date of the period, in `YYYY-MM-DD` format, interpreted in UTC.
+	// Must be today or earlier.
+	From StatementPeriodFrom `json:"from"`
+
+	// Iso20022Type CAMT.053 version of the generated file.
+	// Required when `format` is `xml`.
+	// | Value | Description |
+	// | ----- | ----------- |
+	// | **`camt_053_v02`** | CAMT.053 version 02. |
+	// | **`camt_053_v08`** | CAMT.053 version 08. |
+	// | **`camt_053_v12`** | CAMT.053 version 12. |
+	//
+	// Additional values may be added.
+	// For other formats, it must be omitted.
+	// Invalid combinations return a `400 validation_error`.
+	Iso20022Type *string `json:"iso20022_type,omitempty"`
+
+	// To Exclusive end date of the period, in `YYYY-MM-DD` format, interpreted in UTC.
+	// Must be later than `from`; equal bounds are rejected, and dates later than tomorrow are rejected.
+	To StatementPeriodTo `json:"to"`
+}
+
 // CreateAccountingCategoryRequest The accounting category to create.
 type CreateAccountingCategoryRequest struct {
 	// Code The code name for the accounting category.
@@ -4420,6 +4578,29 @@ type CreatePayoutLinkRequest struct {
 	TransferReasonCode *TransferReasonCode `json:"transfer_reason_code,omitempty"`
 }
 
+// CreateSingleTransactionStatementRequest Request to generate a statement for a single transaction.
+type CreateSingleTransactionStatementRequest struct {
+	// ExternalActionId Client-supplied reference identifying the generation context of this statement.
+	// Returned in statement responses so you can correlate the statement with your own context.
+	ExternalActionId *ExternalActionId `json:"external_action_id,omitempty"`
+
+	// Format Format of the generated statement.
+	// Defaults to `pdf`.
+	//
+	// | Value | Description |
+	// | ----- | ----------- |
+	// | **`pdf`** | PDF file. |
+	//
+	// Additional values may be added.
+	Format *string `json:"format,omitempty"`
+
+	// TransactionId ID of the transaction.
+	//
+	// To find it, first [retrieve the transactions](https://developer.revolut.com/docs/api/business#get-transactions) of the business.
+	// For crypto transactions, wait until the transaction is completed before requesting a statement.
+	TransactionId openapi_types.UUID `json:"transaction_id"`
+}
+
 // CreateSupplierRequest The details of the supplier to create.
 type CreateSupplierRequest struct {
 	// Currency The currency to set for the supplier.
@@ -4475,6 +4656,97 @@ type CreateTaxRateRequest struct {
 	// Percentage The tax rate percentage applied to the taxable amount. For example, `23` for 23%.
 	Percentage float64 `json:"percentage"`
 }
+
+// CreateTransactionsStatementRequest Request to generate a transaction statement.
+type CreateTransactionsStatementRequest struct {
+	// ExternalActionId Client-supplied reference identifying the generation context of this statement.
+	// Returned in statement responses so you can correlate the statement with your own context.
+	ExternalActionId *ExternalActionId `json:"external_action_id,omitempty"`
+
+	// Filter Optional filters for the transactions to include.
+	//
+	// Filters are combined with AND.
+	// Multiple values within a filter are combined with OR: a transaction matching any of the provided values is included.
+	// When you provide an amount bound (`amount_gte` or `amount_lte`), you must provide exactly one currency.
+	Filter *struct {
+		// AccountId Account IDs to include. Omit it or provide an empty array to include all accounts you can access.
+		AccountId *[]openapi_types.UUID `json:"account_id,omitempty"`
+
+		// AmountGte Inclusive minimum transaction or bill amount, in the currency's major unit, as a decimal string.
+		// If `amount_lte` is provided, this value must be less than or equal to it.
+		// Provide the bound as a positive amount.
+		// To search for outgoing transactions, combine with `direction: "out"`.
+		// For example, to find spending above 10.00 GBP, use `amount_gte: "10.01"` and `direction: "out"`.
+		AmountGte *string `json:"amount_gte,omitempty"`
+
+		// AmountLte Inclusive maximum transaction or bill amount, in the currency's major unit, as a decimal string.
+		// Provide the bound as a positive amount.
+		// To search for outgoing transactions, combine with `direction: "out"`.
+		// For example, to find spending of up to 100.00 GBP, use `amount_lte: "100.00"` and `direction: "out"`.
+		AmountLte *string `json:"amount_lte,omitempty"`
+
+		// CardId Card IDs to include. Omit it or provide an empty array to include all cards.
+		CardId *[]openapi_types.UUID `json:"card_id,omitempty"`
+
+		// CounterpartyId Counterparty IDs to include. Omit it or provide an empty array to include all counterparties.
+		CounterpartyId *[]openapi_types.UUID `json:"counterparty_id,omitempty"`
+
+		// Currency Three-letter [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency codes.
+		// Exactly one currency is required when an amount bound is provided.
+		Currency *[]string `json:"currency,omitempty"`
+
+		// Direction Direction of the transactions to include. The `strict_` values exclude transfers between the business's own accounts.
+		Direction *CreateTransactionsStatementRequestFilterDirection `json:"direction,omitempty"`
+
+		// ExpenseState Restricts the statement to transactions with the given expense states.
+		ExpenseState *[]CreateTransactionsStatementRequestFilterExpenseState `json:"expense_state,omitempty"`
+
+		// SearchText Free-text transaction search.
+		SearchText *string `json:"search_text,omitempty"`
+
+		// TeamMemberId IDs of the team members whose transactions to include, as registered identity IDs from the Team Members API.
+		TeamMemberId *[]openapi_types.UUID `json:"team_member_id,omitempty"`
+
+		// TransactionState Restricts the statement to transactions in the given states.
+		// To include only completed transactions, omit the field or pass an empty array.
+		TransactionState *[]CreateTransactionsStatementRequestFilterTransactionState `json:"transaction_state,omitempty"`
+	} `json:"filter,omitempty"`
+
+	// Format Format of the generated statement.
+	// Defaults to `pdf`.
+	//
+	// | Value | Description |
+	// | ----- | ----------- |
+	// | **`pdf`** | PDF file. |
+	// | **`csv`** | CSV file. |
+	Format *CreateTransactionsStatementRequestFormat `json:"format,omitempty"`
+
+	// From Inclusive start date of the period, in `YYYY-MM-DD` format, interpreted in UTC.
+	// Must be today or earlier.
+	From StatementPeriodFrom `json:"from"`
+
+	// To Exclusive end date of the period, in `YYYY-MM-DD` format, interpreted in UTC.
+	// Must be later than `from`; equal bounds are rejected, and dates later than tomorrow are rejected.
+	To StatementPeriodTo `json:"to"`
+}
+
+// CreateTransactionsStatementRequestFilterDirection Direction of the transactions to include. The `strict_` values exclude transfers between the business's own accounts.
+type CreateTransactionsStatementRequestFilterDirection string
+
+// CreateTransactionsStatementRequestFilterExpenseState defines model for CreateTransactionsStatementRequest.Filter.ExpenseState.
+type CreateTransactionsStatementRequestFilterExpenseState string
+
+// CreateTransactionsStatementRequestFilterTransactionState defines model for CreateTransactionsStatementRequest.Filter.TransactionState.
+type CreateTransactionsStatementRequestFilterTransactionState string
+
+// CreateTransactionsStatementRequestFormat Format of the generated statement.
+// Defaults to `pdf`.
+//
+// | Value | Description |
+// | ----- | ----------- |
+// | **`pdf`** | PDF file. |
+// | **`csv`** | CSV file. |
+type CreateTransactionsStatementRequestFormat string
 
 // CreateWebhookRequest defines model for CreateWebhookRequest.
 type CreateWebhookRequest struct {
@@ -4844,6 +5116,10 @@ type ExpenseTransactionType string
 
 // Expenses defines model for Expenses.
 type Expenses = []Expense
+
+// ExternalActionId Client-supplied reference identifying the generation context of this statement.
+// Returned in statement responses so you can correlate the statement with your own context.
+type ExternalActionId = string
 
 // Fee defines model for Fee.
 type Fee struct {
@@ -5894,6 +6170,84 @@ type SpendingPeriodSchema0 = interface{}
 // SpendingPeriodSchema1 defines model for SpendingPeriodSchema.1.
 type SpendingPeriodSchema1 = interface{}
 
+// Statement A statement created through the Business API and owned by the authenticated business.
+type Statement struct {
+	// CreatedAt Date and time when the statement request was created, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format.
+	CreatedAt StatementCreatedAt `json:"created_at"`
+
+	// ExternalActionId Client-supplied reference identifying the generation context of this statement.
+	// Returned in statement responses so you can correlate the statement with your own context.
+	ExternalActionId *ExternalActionId `json:"external_action_id,omitempty"`
+
+	// Format File format of the generated statement.
+	// Known values include `pdf`, `csv`, `txt`, `xml`, and `zip` - clients must tolerate additional values.
+	Format string `json:"format"`
+
+	// From Inclusive start of the statement period, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. Present only for statement types that have a period.
+	From *time.Time `json:"from,omitempty"`
+
+	// GenerationUserId ID of the user whose context was used to generate the statement.
+	GenerationUserId openapi_types.UUID `json:"generation_user_id"`
+
+	// Id Unique identifier of the statement.
+	Id openapi_types.UUID `json:"id"`
+
+	// Location Relative download path of the generated file. Present only when the statement is `completed`.
+	Location *string `json:"location,omitempty"`
+
+	// Status Current status of the statement.
+	// Known values include `pending`, `completed`, `expired`, and `failed` - clients must tolerate additional values.
+	// A `completed` statement is `expired` when its generated file is no longer available for download.
+	Status string `json:"status"`
+
+	// To Exclusive end of the statement period, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. Present only for statement types that have a period.
+	To *time.Time `json:"to,omitempty"`
+
+	// Type Statement type, for example `transactions`, `accounts`, or `single_transaction`.
+	// Clients must tolerate additional values.
+	Type string `json:"type"`
+
+	// UpdatedAt Date and time when the statement was last updated, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format.
+	UpdatedAt time.Time `json:"updated_at"`
+}
+
+// StatementCreatedAt Date and time when the statement request was created, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format.
+type StatementCreatedAt = time.Time
+
+// StatementCreationResponse Acknowledgement of a statement creation request. The statement is created in the `pending` state.
+type StatementCreationResponse struct {
+	// CreatedAt Date and time when the statement request was created, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format.
+	CreatedAt StatementCreatedAt `json:"created_at"`
+
+	// ExternalActionId Client-supplied reference identifying the generation context of this statement.
+	// Returned in statement responses so you can correlate the statement with your own context.
+	ExternalActionId *ExternalActionId `json:"external_action_id,omitempty"`
+
+	// Format File format of the generated statement.
+	// Matches the requested format, or the default format of the statement type when no format was requested.
+	// Clients must tolerate additional values.
+	Format string `json:"format"`
+
+	// Id Unique identifier of the statement. Use it to check the statement status and download the generated file.
+	Id openapi_types.UUID `json:"id"`
+
+	// Message Human-readable message describing the statement status and the next step to take.
+	Message string `json:"message"`
+
+	// Status Current status of the statement.
+	// On acceptance, this is `pending`.
+	// Known values include `pending`, `completed`, `expired`, and `failed` - clients must tolerate additional values.
+	Status string `json:"status"`
+}
+
+// StatementPeriodFrom Inclusive start date of the period, in `YYYY-MM-DD` format, interpreted in UTC.
+// Must be today or earlier.
+type StatementPeriodFrom = openapi_types.Date
+
+// StatementPeriodTo Exclusive end date of the period, in `YYYY-MM-DD` format, interpreted in UTC.
+// Must be later than `from`; equal bounds are rejected, and dates later than tomorrow are rejected.
+type StatementPeriodTo = openapi_types.Date
+
 // SupplierConfigurationResponse The supplier creation configuration for your business.
 type SupplierConfigurationResponse struct {
 	// AvailableCurrencies The currencies that your business can use for suppliers.
@@ -6792,6 +7146,9 @@ type WebhookSigningSecretRotateRequest struct {
 // Webhooks defines model for Webhooks.
 type Webhooks = []WebhookV2Basic
 
+// IdempotencyKey defines model for Idempotency-Key.
+type IdempotencyKey = openapi_types.UUID
+
 // PageTokenParameter An opaque cursor of up to 4096 characters, taken from `next_page_token` in a previous response.
 // Used for pagination when the total number of results exceeds the maximum number per page.
 //
@@ -6808,11 +7165,20 @@ type PageTokenParameter = PageToken
 // BadRequestAnalytics An error response.
 type BadRequestAnalytics = ErrorV2
 
+// ConflictIdempotencyKeyInUse An error response.
+type ConflictIdempotencyKeyInUse = ErrorV2
+
 // Forbidden defines model for Forbidden.
 type Forbidden = Error
 
 // ForbiddenAnalytics An error response.
 type ForbiddenAnalytics = ErrorV2
+
+// ForbiddenStatementsRead An error response.
+type ForbiddenStatementsRead = ErrorV2
+
+// ForbiddenStatementsWrite An error response.
+type ForbiddenStatementsWrite = ErrorV2
 
 // ForbiddenSuppliersRead defines model for ForbiddenSuppliersRead.
 type ForbiddenSuppliersRead = Error
@@ -6867,6 +7233,9 @@ type UnprocessableContentCounterparty struct {
 		CounterpartyId *openapi_types.UUID `json:"counterparty_id,omitempty"`
 	} `json:"params,omitempty"`
 }
+
+// UnprocessableContentStatementsBadState An error response.
+type UnprocessableContentStatementsBadState = ErrorV2
 
 // GetAccountingCategoriesParams defines parameters for GetAccountingCategories.
 type GetAccountingCategoriesParams struct {
@@ -7527,6 +7896,51 @@ type SimulateTransferStateUpdateParamsAction string
 // SimulateTransferStateUpdate200JSONResponseBodyState defines parameters for SimulateTransferStateUpdate.
 type SimulateTransferStateUpdate200JSONResponseBodyState string
 
+// CreateAccountStatementParams defines parameters for CreateAccountStatement.
+type CreateAccountStatementParams struct {
+	// IdempotencyKey A UUID that uniquely identifies this creation request.
+	// If you retry the same request, reuse the same value: the originally saved response is returned again.
+	// Replay is guaranteed up to 24 hours, but can be longer in some cases.
+	// Using the same value with a different request body is rejected.
+	//
+	// :::note
+	// The key is scoped to your business and the endpoint, and it is shared across all of your business's API keys.
+	// - The same value used on the same endpoint with a different API key of your business returns the original response.
+	// - The same value used on a different endpoint is treated as a different request.
+	// :::
+	IdempotencyKey IdempotencyKey `json:"Idempotency-Key"`
+}
+
+// CreateSingleTransactionStatementParams defines parameters for CreateSingleTransactionStatement.
+type CreateSingleTransactionStatementParams struct {
+	// IdempotencyKey A UUID that uniquely identifies this creation request.
+	// If you retry the same request, reuse the same value: the originally saved response is returned again.
+	// Replay is guaranteed up to 24 hours, but can be longer in some cases.
+	// Using the same value with a different request body is rejected.
+	//
+	// :::note
+	// The key is scoped to your business and the endpoint, and it is shared across all of your business's API keys.
+	// - The same value used on the same endpoint with a different API key of your business returns the original response.
+	// - The same value used on a different endpoint is treated as a different request.
+	// :::
+	IdempotencyKey IdempotencyKey `json:"Idempotency-Key"`
+}
+
+// CreateTransactionsStatementParams defines parameters for CreateTransactionsStatement.
+type CreateTransactionsStatementParams struct {
+	// IdempotencyKey A UUID that uniquely identifies this creation request.
+	// If you retry the same request, reuse the same value: the originally saved response is returned again.
+	// Replay is guaranteed up to 24 hours, but can be longer in some cases.
+	// Using the same value with a different request body is rejected.
+	//
+	// :::note
+	// The key is scoped to your business and the endpoint, and it is shared across all of your business's API keys.
+	// - The same value used on the same endpoint with a different API key of your business returns the original response.
+	// - The same value used on a different endpoint is treated as a different request.
+	// :::
+	IdempotencyKey IdempotencyKey `json:"Idempotency-Key"`
+}
+
 // GetSuppliersParams defines parameters for GetSuppliers.
 type GetSuppliersParams struct {
 	// Limit The page size, that is, the maximum number of suppliers to return per page.
@@ -7634,7 +8048,7 @@ type UpdateTeamMemberRoleJSONBody struct {
 	// RoleId The ID of the role to assign to the team member.
 	//
 	// For default roles (such as `Owner`, `Admin`, `Member`), the ID is the same as the role name.
-	// For custom roles, use the UUID returned by the [`GET /roles` operation](#get-roles).
+	// For custom roles, use the UUID returned by the [`GET /roles` operation](https://developer.revolut.com/docs/api/business#get-roles).
 	RoleId string `json:"role_id"`
 }
 
@@ -7841,6 +8255,15 @@ type CreatePayoutLinkJSONRequestBody = CreatePayoutLinkRequest
 
 // SimulateTopUpJSONRequestBody defines body for SimulateTopUp for application/json ContentType.
 type SimulateTopUpJSONRequestBody SimulateTopUpJSONBody
+
+// CreateAccountStatementJSONRequestBody defines body for CreateAccountStatement for application/json ContentType.
+type CreateAccountStatementJSONRequestBody = CreateAccountStatementRequest
+
+// CreateSingleTransactionStatementJSONRequestBody defines body for CreateSingleTransactionStatement for application/json ContentType.
+type CreateSingleTransactionStatementJSONRequestBody = CreateSingleTransactionStatementRequest
+
+// CreateTransactionsStatementJSONRequestBody defines body for CreateTransactionsStatement for application/json ContentType.
+type CreateTransactionsStatementJSONRequestBody = CreateTransactionsStatementRequest
 
 // CreateSupplierJSONRequestBody defines body for CreateSupplier for application/json ContentType.
 type CreateSupplierJSONRequestBody = CreateSupplierRequest
@@ -11239,7 +11662,7 @@ type ClientInterface interface {
 	// You can add payments to drafts created with the API or via the Revolut Business app.
 	// :::
 	//
-	// The payment uses the same shape as the payments in the [create payment draft](#create-payment-draft) request.
+	// The payment uses the same shape as the payments in the [create payment draft](https://developer.revolut.com/docs/api/business#create-payment-draft) request.
 	//
 	// For more information, see the guides: [Payment drafts](https://developer.revolut.com/docs/guides/manage-accounts/transfers/payment-drafts).
 	//
@@ -11265,7 +11688,7 @@ type ClientInterface interface {
 	// You can add payments to drafts created with the API or via the Revolut Business app.
 	// :::
 	//
-	// The payment uses the same shape as the payments in the [create payment draft](#create-payment-draft) request.
+	// The payment uses the same shape as the payments in the [create payment draft](https://developer.revolut.com/docs/api/business#create-payment-draft) request.
 	//
 	// For more information, see the guides: [Payment drafts](https://developer.revolut.com/docs/guides/manage-accounts/transfers/payment-drafts).
 	//
@@ -11584,6 +12007,197 @@ type ClientInterface interface {
 	//
 	// Corresponds with POST /sandbox/transactions/{id}/{action} (the `SimulateTransferStateUpdate` operationId).
 	SimulateTransferStateUpdate(ctx context.Context, id openapi_types.UUID, action SimulateTransferStateUpdateParamsAction, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateAccountStatementWithBody Create an account statement
+	//
+	// Request an account statement for one or more accounts of the business, in PDF, CSV, MT940 (`txt`), or CAMT.053 (`xml`) format.
+	//
+	// When `format` is `xml`, `iso20022_type` is required.
+	//
+	// Statement generation is asynchronous: the response returns a `pending` statement, and the file becomes available for download once the statement is `completed`.
+	//
+	// For more information, see the guide: [Statements](https://developer.revolut.com/docs/guides/manage-accounts/statements).
+	//
+	// ### Required API key permissions
+	// To call this endpoint, your API key must have the following permissions (scopes):
+	//
+	// | Product | Resource | Permission | Mapped scope |
+	// |---------|----------|-------------|--------------|
+	// | **Statements** | Statements | Write | `statements:write` |
+	//
+	// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /statements/accounts (the `CreateAccountStatement` operationId).
+	CreateAccountStatementWithBody(ctx context.Context, params *CreateAccountStatementParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateAccountStatement Create an account statement
+	//
+	// Request an account statement for one or more accounts of the business, in PDF, CSV, MT940 (`txt`), or CAMT.053 (`xml`) format.
+	//
+	// When `format` is `xml`, `iso20022_type` is required.
+	//
+	// Statement generation is asynchronous: the response returns a `pending` statement, and the file becomes available for download once the statement is `completed`.
+	//
+	// For more information, see the guide: [Statements](https://developer.revolut.com/docs/guides/manage-accounts/statements).
+	//
+	// ### Required API key permissions
+	// To call this endpoint, your API key must have the following permissions (scopes):
+	//
+	// | Product | Resource | Permission | Mapped scope |
+	// |---------|----------|-------------|--------------|
+	// | **Statements** | Statements | Write | `statements:write` |
+	//
+	// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /statements/accounts (the `CreateAccountStatement` operationId).
+	CreateAccountStatement(ctx context.Context, params *CreateAccountStatementParams, body CreateAccountStatementJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateSingleTransactionStatementWithBody Create a single-transaction statement
+	//
+	// Request a statement for a single transaction of the business.
+	//
+	// :::tip
+	// To find the transaction ID, first [retrieve the transactions](https://developer.revolut.com/docs/api/business#get-transactions) of the business.
+	// :::
+	//
+	// Statement generation is asynchronous: the response returns a `pending` statement, and the file becomes available for download once the statement is `completed`.
+	//
+	// For more information, see the guide: [Statements](https://developer.revolut.com/docs/guides/manage-accounts/statements).
+	//
+	// ### Required API key permissions
+	// To call this endpoint, your API key must have the following permissions (scopes):
+	//
+	// | Product | Resource | Permission | Mapped scope |
+	// |---------|----------|-------------|--------------|
+	// | **Statements** | Statements | Write | `statements:write` |
+	//
+	// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /statements/single-transaction (the `CreateSingleTransactionStatement` operationId).
+	CreateSingleTransactionStatementWithBody(ctx context.Context, params *CreateSingleTransactionStatementParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateSingleTransactionStatement Create a single-transaction statement
+	//
+	// Request a statement for a single transaction of the business.
+	//
+	// :::tip
+	// To find the transaction ID, first [retrieve the transactions](https://developer.revolut.com/docs/api/business#get-transactions) of the business.
+	// :::
+	//
+	// Statement generation is asynchronous: the response returns a `pending` statement, and the file becomes available for download once the statement is `completed`.
+	//
+	// For more information, see the guide: [Statements](https://developer.revolut.com/docs/guides/manage-accounts/statements).
+	//
+	// ### Required API key permissions
+	// To call this endpoint, your API key must have the following permissions (scopes):
+	//
+	// | Product | Resource | Permission | Mapped scope |
+	// |---------|----------|-------------|--------------|
+	// | **Statements** | Statements | Write | `statements:write` |
+	//
+	// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /statements/single-transaction (the `CreateSingleTransactionStatement` operationId).
+	CreateSingleTransactionStatement(ctx context.Context, params *CreateSingleTransactionStatementParams, body CreateSingleTransactionStatementJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateTransactionsStatementWithBody Create a transactions statement
+	//
+	// Request a transaction statement covering the transactions of the business for the requested period.
+	// The transactions can be filtered using the `filter` request body parameter.
+	//
+	// Statement generation is asynchronous: the response returns a `pending` statement, and the file becomes available for download once the statement is `completed`.
+	//
+	// For more information, see the guide: [Statements](https://developer.revolut.com/docs/guides/manage-accounts/statements).
+	//
+	// ### Required API key permissions
+	// To call this endpoint, your API key must have the following permissions (scopes):
+	//
+	// | Product | Resource | Permission | Mapped scope |
+	// |---------|----------|-------------|--------------|
+	// | **Statements** | Statements | Write | `statements:write` |
+	//
+	// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /statements/transactions (the `CreateTransactionsStatement` operationId).
+	CreateTransactionsStatementWithBody(ctx context.Context, params *CreateTransactionsStatementParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateTransactionsStatement Create a transactions statement
+	//
+	// Request a transaction statement covering the transactions of the business for the requested period.
+	// The transactions can be filtered using the `filter` request body parameter.
+	//
+	// Statement generation is asynchronous: the response returns a `pending` statement, and the file becomes available for download once the statement is `completed`.
+	//
+	// For more information, see the guide: [Statements](https://developer.revolut.com/docs/guides/manage-accounts/statements).
+	//
+	// ### Required API key permissions
+	// To call this endpoint, your API key must have the following permissions (scopes):
+	//
+	// | Product | Resource | Permission | Mapped scope |
+	// |---------|----------|-------------|--------------|
+	// | **Statements** | Statements | Write | `statements:write` |
+	//
+	// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /statements/transactions (the `CreateTransactionsStatement` operationId).
+	CreateTransactionsStatement(ctx context.Context, params *CreateTransactionsStatementParams, body CreateTransactionsStatementJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetStatement Retrieve a statement
+	//
+	// Get the status and details of a previously requested statement.
+	//
+	// A statement can be `pending`, `completed`, `expired`, or `failed`. A `completed` statement has a file available for download. An `expired` statement is not a failure: its generated file is no longer available for download. A `failed` statement is terminal.
+	//
+	// For more information, see the guide: [Statements](https://developer.revolut.com/docs/guides/manage-accounts/statements).
+	//
+	// ### Required API key permissions
+	// To call this endpoint, your API key must have the following permissions (scopes):
+	//
+	// | Product | Resource | Permission | Mapped scope |
+	// |---------|----------|-------------|--------------|
+	// | **Statements** | Statements | Read | `statements:read` |
+	//
+	// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+	//
+	// Corresponds with GET /statements/{id} (the `GetStatement` operationId).
+	GetStatement(ctx context.Context, id openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetStatementContent Download a statement file
+	//
+	// Download the generated file of a completed statement.
+	//
+	// The response is a binary stream containing the file in the format selected when the statement was created, so the file extension and content type match that format, for example `application/pdf`, `text/csv`, or `application/xml`.
+	// If a download is interrupted, discard the partial content and retry the same request with a bounded backoff; do not request a new statement.
+	//
+	// :::tip
+	// To check the file format without downloading it, retrieve the statement with [Retrieve a statement](https://developer.revolut.com/docs/api/business#get-statement) and check its `format` field.
+	// :::
+	//
+	// For more information, see the guide: [Statements](https://developer.revolut.com/docs/guides/manage-accounts/statements).
+	//
+	// ### Required API key permissions
+	// To call this endpoint, your API key must have the following permissions (scopes):
+	//
+	// | Product | Resource | Permission | Mapped scope |
+	// |---------|----------|-------------|--------------|
+	// | **Statements** | Statements | Read | `statements:read` |
+	//
+	// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+	//
+	// Corresponds with GET /statements/{id}/content (the `GetStatementContent` operationId).
+	GetStatementContent(ctx context.Context, id openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetSuppliers Retrieve a list of suppliers
 	//
@@ -12395,7 +13009,7 @@ type ClientInterface interface {
 	//
 	// Suspend a specific team member, preventing them from accessing the business.
 	//
-	// To restore access, use the [Unsuspend a team member](#unsuspend-team-member) operation.
+	// To restore access, use the [Unsuspend a team member](https://developer.revolut.com/docs/api/business#unsuspend-team-member) operation.
 	//
 	// :::note
 	// You cannot suspend the business owner.
@@ -12417,7 +13031,7 @@ type ClientInterface interface {
 
 	// UnsuspendTeamMember Unsuspend a team member
 	//
-	// Unsuspend a [suspended](#suspend-team-member) team member, restoring their access to the business.
+	// Unsuspend a [suspended](https://developer.revolut.com/docs/api/business#suspend-team-member) team member, restoring their access to the business.
 	//
 	// :::note
 	// You cannot unsuspend the business owner (the owner cannot be suspended).
@@ -16480,7 +17094,7 @@ func (c *Client) UpdatePaymentDraft(ctx context.Context, paymentDraftId openapi_
 // You can add payments to drafts created with the API or via the Revolut Business app.
 // :::
 //
-// The payment uses the same shape as the payments in the [create payment draft](#create-payment-draft) request.
+// The payment uses the same shape as the payments in the [create payment draft](https://developer.revolut.com/docs/api/business#create-payment-draft) request.
 //
 // For more information, see the guides: [Payment drafts](https://developer.revolut.com/docs/guides/manage-accounts/transfers/payment-drafts).
 //
@@ -16516,7 +17130,7 @@ func (c *Client) AddPaymentDraftPaymentWithBody(ctx context.Context, paymentDraf
 // You can add payments to drafts created with the API or via the Revolut Business app.
 // :::
 //
-// The payment uses the same shape as the payments in the [create payment draft](#create-payment-draft) request.
+// The payment uses the same shape as the payments in the [create payment draft](https://developer.revolut.com/docs/api/business#create-payment-draft) request.
 //
 // For more information, see the guides: [Payment drafts](https://developer.revolut.com/docs/guides/manage-accounts/transfers/payment-drafts).
 //
@@ -16966,6 +17580,277 @@ func (c *Client) SimulateTopUp(ctx context.Context, body SimulateTopUpJSONReques
 // Corresponds with POST /sandbox/transactions/{id}/{action} (the `SimulateTransferStateUpdate` operationId).
 func (c *Client) SimulateTransferStateUpdate(ctx context.Context, id openapi_types.UUID, action SimulateTransferStateUpdateParamsAction, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewSimulateTransferStateUpdateRequest(c.Server, id, action)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateAccountStatementWithBody Create an account statement
+//
+// Request an account statement for one or more accounts of the business, in PDF, CSV, MT940 (`txt`), or CAMT.053 (`xml`) format.
+//
+// When `format` is `xml`, `iso20022_type` is required.
+//
+// Statement generation is asynchronous: the response returns a `pending` statement, and the file becomes available for download once the statement is `completed`.
+//
+// For more information, see the guide: [Statements](https://developer.revolut.com/docs/guides/manage-accounts/statements).
+//
+// ### Required API key permissions
+// To call this endpoint, your API key must have the following permissions (scopes):
+//
+// | Product | Resource | Permission | Mapped scope |
+// |---------|----------|-------------|--------------|
+// | **Statements** | Statements | Write | `statements:write` |
+//
+// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /statements/accounts (the `CreateAccountStatement` operationId).
+func (c *Client) CreateAccountStatementWithBody(ctx context.Context, params *CreateAccountStatementParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateAccountStatementRequestWithBody(c.Server, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateAccountStatement Create an account statement
+//
+// Request an account statement for one or more accounts of the business, in PDF, CSV, MT940 (`txt`), or CAMT.053 (`xml`) format.
+//
+// When `format` is `xml`, `iso20022_type` is required.
+//
+// Statement generation is asynchronous: the response returns a `pending` statement, and the file becomes available for download once the statement is `completed`.
+//
+// For more information, see the guide: [Statements](https://developer.revolut.com/docs/guides/manage-accounts/statements).
+//
+// ### Required API key permissions
+// To call this endpoint, your API key must have the following permissions (scopes):
+//
+// | Product | Resource | Permission | Mapped scope |
+// |---------|----------|-------------|--------------|
+// | **Statements** | Statements | Write | `statements:write` |
+//
+// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /statements/accounts (the `CreateAccountStatement` operationId).
+func (c *Client) CreateAccountStatement(ctx context.Context, params *CreateAccountStatementParams, body CreateAccountStatementJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateAccountStatementRequest(c.Server, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateSingleTransactionStatementWithBody Create a single-transaction statement
+//
+// Request a statement for a single transaction of the business.
+//
+// :::tip
+// To find the transaction ID, first [retrieve the transactions](https://developer.revolut.com/docs/api/business#get-transactions) of the business.
+// :::
+//
+// Statement generation is asynchronous: the response returns a `pending` statement, and the file becomes available for download once the statement is `completed`.
+//
+// For more information, see the guide: [Statements](https://developer.revolut.com/docs/guides/manage-accounts/statements).
+//
+// ### Required API key permissions
+// To call this endpoint, your API key must have the following permissions (scopes):
+//
+// | Product | Resource | Permission | Mapped scope |
+// |---------|----------|-------------|--------------|
+// | **Statements** | Statements | Write | `statements:write` |
+//
+// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /statements/single-transaction (the `CreateSingleTransactionStatement` operationId).
+func (c *Client) CreateSingleTransactionStatementWithBody(ctx context.Context, params *CreateSingleTransactionStatementParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateSingleTransactionStatementRequestWithBody(c.Server, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateSingleTransactionStatement Create a single-transaction statement
+//
+// Request a statement for a single transaction of the business.
+//
+// :::tip
+// To find the transaction ID, first [retrieve the transactions](https://developer.revolut.com/docs/api/business#get-transactions) of the business.
+// :::
+//
+// Statement generation is asynchronous: the response returns a `pending` statement, and the file becomes available for download once the statement is `completed`.
+//
+// For more information, see the guide: [Statements](https://developer.revolut.com/docs/guides/manage-accounts/statements).
+//
+// ### Required API key permissions
+// To call this endpoint, your API key must have the following permissions (scopes):
+//
+// | Product | Resource | Permission | Mapped scope |
+// |---------|----------|-------------|--------------|
+// | **Statements** | Statements | Write | `statements:write` |
+//
+// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /statements/single-transaction (the `CreateSingleTransactionStatement` operationId).
+func (c *Client) CreateSingleTransactionStatement(ctx context.Context, params *CreateSingleTransactionStatementParams, body CreateSingleTransactionStatementJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateSingleTransactionStatementRequest(c.Server, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateTransactionsStatementWithBody Create a transactions statement
+//
+// Request a transaction statement covering the transactions of the business for the requested period.
+// The transactions can be filtered using the `filter` request body parameter.
+//
+// Statement generation is asynchronous: the response returns a `pending` statement, and the file becomes available for download once the statement is `completed`.
+//
+// For more information, see the guide: [Statements](https://developer.revolut.com/docs/guides/manage-accounts/statements).
+//
+// ### Required API key permissions
+// To call this endpoint, your API key must have the following permissions (scopes):
+//
+// | Product | Resource | Permission | Mapped scope |
+// |---------|----------|-------------|--------------|
+// | **Statements** | Statements | Write | `statements:write` |
+//
+// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /statements/transactions (the `CreateTransactionsStatement` operationId).
+func (c *Client) CreateTransactionsStatementWithBody(ctx context.Context, params *CreateTransactionsStatementParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateTransactionsStatementRequestWithBody(c.Server, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateTransactionsStatement Create a transactions statement
+//
+// Request a transaction statement covering the transactions of the business for the requested period.
+// The transactions can be filtered using the `filter` request body parameter.
+//
+// Statement generation is asynchronous: the response returns a `pending` statement, and the file becomes available for download once the statement is `completed`.
+//
+// For more information, see the guide: [Statements](https://developer.revolut.com/docs/guides/manage-accounts/statements).
+//
+// ### Required API key permissions
+// To call this endpoint, your API key must have the following permissions (scopes):
+//
+// | Product | Resource | Permission | Mapped scope |
+// |---------|----------|-------------|--------------|
+// | **Statements** | Statements | Write | `statements:write` |
+//
+// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /statements/transactions (the `CreateTransactionsStatement` operationId).
+func (c *Client) CreateTransactionsStatement(ctx context.Context, params *CreateTransactionsStatementParams, body CreateTransactionsStatementJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateTransactionsStatementRequest(c.Server, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetStatement Retrieve a statement
+//
+// Get the status and details of a previously requested statement.
+//
+// A statement can be `pending`, `completed`, `expired`, or `failed`. A `completed` statement has a file available for download. An `expired` statement is not a failure: its generated file is no longer available for download. A `failed` statement is terminal.
+//
+// For more information, see the guide: [Statements](https://developer.revolut.com/docs/guides/manage-accounts/statements).
+//
+// ### Required API key permissions
+// To call this endpoint, your API key must have the following permissions (scopes):
+//
+// | Product | Resource | Permission | Mapped scope |
+// |---------|----------|-------------|--------------|
+// | **Statements** | Statements | Read | `statements:read` |
+//
+// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+//
+// Corresponds with GET /statements/{id} (the `GetStatement` operationId).
+func (c *Client) GetStatement(ctx context.Context, id openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetStatementRequest(c.Server, id)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetStatementContent Download a statement file
+//
+// Download the generated file of a completed statement.
+//
+// The response is a binary stream containing the file in the format selected when the statement was created, so the file extension and content type match that format, for example `application/pdf`, `text/csv`, or `application/xml`.
+// If a download is interrupted, discard the partial content and retry the same request with a bounded backoff; do not request a new statement.
+//
+// :::tip
+// To check the file format without downloading it, retrieve the statement with [Retrieve a statement](https://developer.revolut.com/docs/api/business#get-statement) and check its `format` field.
+// :::
+//
+// For more information, see the guide: [Statements](https://developer.revolut.com/docs/guides/manage-accounts/statements).
+//
+// ### Required API key permissions
+// To call this endpoint, your API key must have the following permissions (scopes):
+//
+// | Product | Resource | Permission | Mapped scope |
+// |---------|----------|-------------|--------------|
+// | **Statements** | Statements | Read | `statements:read` |
+//
+// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+//
+// Corresponds with GET /statements/{id}/content (the `GetStatementContent` operationId).
+func (c *Client) GetStatementContent(ctx context.Context, id openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetStatementContentRequest(c.Server, id)
 	if err != nil {
 		return nil, err
 	}
@@ -18116,7 +19001,7 @@ func (c *Client) UpdateTeamMemberRole(ctx context.Context, teamMemberId openapi_
 //
 // Suspend a specific team member, preventing them from accessing the business.
 //
-// To restore access, use the [Unsuspend a team member](#unsuspend-team-member) operation.
+// To restore access, use the [Unsuspend a team member](https://developer.revolut.com/docs/api/business#unsuspend-team-member) operation.
 //
 // :::note
 // You cannot suspend the business owner.
@@ -18148,7 +19033,7 @@ func (c *Client) SuspendTeamMember(ctx context.Context, teamMemberId openapi_typ
 
 // UnsuspendTeamMember Unsuspend a team member
 //
-// Unsuspend a [suspended](#suspend-team-member) team member, restoring their access to the business.
+// Unsuspend a [suspended](https://developer.revolut.com/docs/api/business#suspend-team-member) team member, restoring their access to the business.
 //
 // :::note
 // You cannot unsuspend the business owner (the owner cannot be suspended).
@@ -22287,6 +23172,233 @@ func NewSimulateTransferStateUpdateRequest(server string, id openapi_types.UUID,
 	}
 
 	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewCreateAccountStatementRequest calls the generic CreateAccountStatement builder with application/json body
+func NewCreateAccountStatementRequest(server string, params *CreateAccountStatementParams, body CreateAccountStatementJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewCreateAccountStatementRequestWithBody(server, params, "application/json", bodyReader)
+}
+
+// NewCreateAccountStatementRequestWithBody constructs an http.Request for the CreateAccountStatement method, with any body, and a specified content type
+func NewCreateAccountStatementRequestWithBody(server string, params *CreateAccountStatementParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/statements/accounts")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Idempotency-Key", params.IdempotencyKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: "uuid"})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("Idempotency-Key", headerParam0)
+
+	}
+
+	return req, nil
+}
+
+// NewCreateSingleTransactionStatementRequest calls the generic CreateSingleTransactionStatement builder with application/json body
+func NewCreateSingleTransactionStatementRequest(server string, params *CreateSingleTransactionStatementParams, body CreateSingleTransactionStatementJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewCreateSingleTransactionStatementRequestWithBody(server, params, "application/json", bodyReader)
+}
+
+// NewCreateSingleTransactionStatementRequestWithBody constructs an http.Request for the CreateSingleTransactionStatement method, with any body, and a specified content type
+func NewCreateSingleTransactionStatementRequestWithBody(server string, params *CreateSingleTransactionStatementParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/statements/single-transaction")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Idempotency-Key", params.IdempotencyKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: "uuid"})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("Idempotency-Key", headerParam0)
+
+	}
+
+	return req, nil
+}
+
+// NewCreateTransactionsStatementRequest calls the generic CreateTransactionsStatement builder with application/json body
+func NewCreateTransactionsStatementRequest(server string, params *CreateTransactionsStatementParams, body CreateTransactionsStatementJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewCreateTransactionsStatementRequestWithBody(server, params, "application/json", bodyReader)
+}
+
+// NewCreateTransactionsStatementRequestWithBody constructs an http.Request for the CreateTransactionsStatement method, with any body, and a specified content type
+func NewCreateTransactionsStatementRequestWithBody(server string, params *CreateTransactionsStatementParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/statements/transactions")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Idempotency-Key", params.IdempotencyKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: "uuid"})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("Idempotency-Key", headerParam0)
+
+	}
+
+	return req, nil
+}
+
+// NewGetStatementRequest constructs an http.Request for the GetStatement method
+func NewGetStatementRequest(server string, id openapi_types.UUID) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/statements/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetStatementContentRequest constructs an http.Request for the GetStatementContent method
+func NewGetStatementContentRequest(server string, id openapi_types.UUID) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/statements/%s/content", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
 	if err != nil {
 		return nil, err
 	}
@@ -26831,7 +27943,7 @@ type ClientWithResponsesInterface interface {
 	// You can add payments to drafts created with the API or via the Revolut Business app.
 	// :::
 	//
-	// The payment uses the same shape as the payments in the [create payment draft](#create-payment-draft) request.
+	// The payment uses the same shape as the payments in the [create payment draft](https://developer.revolut.com/docs/api/business#create-payment-draft) request.
 	//
 	// For more information, see the guides: [Payment drafts](https://developer.revolut.com/docs/guides/manage-accounts/transfers/payment-drafts).
 	//
@@ -26857,7 +27969,7 @@ type ClientWithResponsesInterface interface {
 	// You can add payments to drafts created with the API or via the Revolut Business app.
 	// :::
 	//
-	// The payment uses the same shape as the payments in the [create payment draft](#create-payment-draft) request.
+	// The payment uses the same shape as the payments in the [create payment draft](https://developer.revolut.com/docs/api/business#create-payment-draft) request.
 	//
 	// For more information, see the guides: [Payment drafts](https://developer.revolut.com/docs/guides/manage-accounts/transfers/payment-drafts).
 	//
@@ -27190,6 +28302,201 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with POST /sandbox/transactions/{id}/{action} (the `SimulateTransferStateUpdate` operationId).
 	SimulateTransferStateUpdateWithResponse(ctx context.Context, id openapi_types.UUID, action SimulateTransferStateUpdateParamsAction, reqEditors ...RequestEditorFn) (*SimulateTransferStateUpdateResponse, error)
+
+	// CreateAccountStatementWithBodyWithResponse Create an account statement
+	//
+	// Request an account statement for one or more accounts of the business, in PDF, CSV, MT940 (`txt`), or CAMT.053 (`xml`) format.
+	//
+	// When `format` is `xml`, `iso20022_type` is required.
+	//
+	// Statement generation is asynchronous: the response returns a `pending` statement, and the file becomes available for download once the statement is `completed`.
+	//
+	// For more information, see the guide: [Statements](https://developer.revolut.com/docs/guides/manage-accounts/statements).
+	//
+	// ### Required API key permissions
+	// To call this endpoint, your API key must have the following permissions (scopes):
+	//
+	// | Product | Resource | Permission | Mapped scope |
+	// |---------|----------|-------------|--------------|
+	// | **Statements** | Statements | Write | `statements:write` |
+	//
+	// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /statements/accounts (the `CreateAccountStatement` operationId).
+	CreateAccountStatementWithBodyWithResponse(ctx context.Context, params *CreateAccountStatementParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateAccountStatementResponse, error)
+
+	// CreateAccountStatementWithResponse Create an account statement
+	//
+	// Request an account statement for one or more accounts of the business, in PDF, CSV, MT940 (`txt`), or CAMT.053 (`xml`) format.
+	//
+	// When `format` is `xml`, `iso20022_type` is required.
+	//
+	// Statement generation is asynchronous: the response returns a `pending` statement, and the file becomes available for download once the statement is `completed`.
+	//
+	// For more information, see the guide: [Statements](https://developer.revolut.com/docs/guides/manage-accounts/statements).
+	//
+	// ### Required API key permissions
+	// To call this endpoint, your API key must have the following permissions (scopes):
+	//
+	// | Product | Resource | Permission | Mapped scope |
+	// |---------|----------|-------------|--------------|
+	// | **Statements** | Statements | Write | `statements:write` |
+	//
+	// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /statements/accounts (the `CreateAccountStatement` operationId).
+	CreateAccountStatementWithResponse(ctx context.Context, params *CreateAccountStatementParams, body CreateAccountStatementJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateAccountStatementResponse, error)
+
+	// CreateSingleTransactionStatementWithBodyWithResponse Create a single-transaction statement
+	//
+	// Request a statement for a single transaction of the business.
+	//
+	// :::tip
+	// To find the transaction ID, first [retrieve the transactions](https://developer.revolut.com/docs/api/business#get-transactions) of the business.
+	// :::
+	//
+	// Statement generation is asynchronous: the response returns a `pending` statement, and the file becomes available for download once the statement is `completed`.
+	//
+	// For more information, see the guide: [Statements](https://developer.revolut.com/docs/guides/manage-accounts/statements).
+	//
+	// ### Required API key permissions
+	// To call this endpoint, your API key must have the following permissions (scopes):
+	//
+	// | Product | Resource | Permission | Mapped scope |
+	// |---------|----------|-------------|--------------|
+	// | **Statements** | Statements | Write | `statements:write` |
+	//
+	// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /statements/single-transaction (the `CreateSingleTransactionStatement` operationId).
+	CreateSingleTransactionStatementWithBodyWithResponse(ctx context.Context, params *CreateSingleTransactionStatementParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateSingleTransactionStatementResponse, error)
+
+	// CreateSingleTransactionStatementWithResponse Create a single-transaction statement
+	//
+	// Request a statement for a single transaction of the business.
+	//
+	// :::tip
+	// To find the transaction ID, first [retrieve the transactions](https://developer.revolut.com/docs/api/business#get-transactions) of the business.
+	// :::
+	//
+	// Statement generation is asynchronous: the response returns a `pending` statement, and the file becomes available for download once the statement is `completed`.
+	//
+	// For more information, see the guide: [Statements](https://developer.revolut.com/docs/guides/manage-accounts/statements).
+	//
+	// ### Required API key permissions
+	// To call this endpoint, your API key must have the following permissions (scopes):
+	//
+	// | Product | Resource | Permission | Mapped scope |
+	// |---------|----------|-------------|--------------|
+	// | **Statements** | Statements | Write | `statements:write` |
+	//
+	// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /statements/single-transaction (the `CreateSingleTransactionStatement` operationId).
+	CreateSingleTransactionStatementWithResponse(ctx context.Context, params *CreateSingleTransactionStatementParams, body CreateSingleTransactionStatementJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateSingleTransactionStatementResponse, error)
+
+	// CreateTransactionsStatementWithBodyWithResponse Create a transactions statement
+	//
+	// Request a transaction statement covering the transactions of the business for the requested period.
+	// The transactions can be filtered using the `filter` request body parameter.
+	//
+	// Statement generation is asynchronous: the response returns a `pending` statement, and the file becomes available for download once the statement is `completed`.
+	//
+	// For more information, see the guide: [Statements](https://developer.revolut.com/docs/guides/manage-accounts/statements).
+	//
+	// ### Required API key permissions
+	// To call this endpoint, your API key must have the following permissions (scopes):
+	//
+	// | Product | Resource | Permission | Mapped scope |
+	// |---------|----------|-------------|--------------|
+	// | **Statements** | Statements | Write | `statements:write` |
+	//
+	// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /statements/transactions (the `CreateTransactionsStatement` operationId).
+	CreateTransactionsStatementWithBodyWithResponse(ctx context.Context, params *CreateTransactionsStatementParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateTransactionsStatementResponse, error)
+
+	// CreateTransactionsStatementWithResponse Create a transactions statement
+	//
+	// Request a transaction statement covering the transactions of the business for the requested period.
+	// The transactions can be filtered using the `filter` request body parameter.
+	//
+	// Statement generation is asynchronous: the response returns a `pending` statement, and the file becomes available for download once the statement is `completed`.
+	//
+	// For more information, see the guide: [Statements](https://developer.revolut.com/docs/guides/manage-accounts/statements).
+	//
+	// ### Required API key permissions
+	// To call this endpoint, your API key must have the following permissions (scopes):
+	//
+	// | Product | Resource | Permission | Mapped scope |
+	// |---------|----------|-------------|--------------|
+	// | **Statements** | Statements | Write | `statements:write` |
+	//
+	// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /statements/transactions (the `CreateTransactionsStatement` operationId).
+	CreateTransactionsStatementWithResponse(ctx context.Context, params *CreateTransactionsStatementParams, body CreateTransactionsStatementJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateTransactionsStatementResponse, error)
+
+	// GetStatementWithResponse Retrieve a statement
+	//
+	// Get the status and details of a previously requested statement.
+	//
+	// A statement can be `pending`, `completed`, `expired`, or `failed`. A `completed` statement has a file available for download. An `expired` statement is not a failure: its generated file is no longer available for download. A `failed` statement is terminal.
+	//
+	// For more information, see the guide: [Statements](https://developer.revolut.com/docs/guides/manage-accounts/statements).
+	//
+	// ### Required API key permissions
+	// To call this endpoint, your API key must have the following permissions (scopes):
+	//
+	// | Product | Resource | Permission | Mapped scope |
+	// |---------|----------|-------------|--------------|
+	// | **Statements** | Statements | Read | `statements:read` |
+	//
+	// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /statements/{id} (the `GetStatement` operationId).
+	GetStatementWithResponse(ctx context.Context, id openapi_types.UUID, reqEditors ...RequestEditorFn) (*GetStatementResponse, error)
+
+	// GetStatementContentWithResponse Download a statement file
+	//
+	// Download the generated file of a completed statement.
+	//
+	// The response is a binary stream containing the file in the format selected when the statement was created, so the file extension and content type match that format, for example `application/pdf`, `text/csv`, or `application/xml`.
+	// If a download is interrupted, discard the partial content and retry the same request with a bounded backoff; do not request a new statement.
+	//
+	// :::tip
+	// To check the file format without downloading it, retrieve the statement with [Retrieve a statement](https://developer.revolut.com/docs/api/business#get-statement) and check its `format` field.
+	// :::
+	//
+	// For more information, see the guide: [Statements](https://developer.revolut.com/docs/guides/manage-accounts/statements).
+	//
+	// ### Required API key permissions
+	// To call this endpoint, your API key must have the following permissions (scopes):
+	//
+	// | Product | Resource | Permission | Mapped scope |
+	// |---------|----------|-------------|--------------|
+	// | **Statements** | Statements | Read | `statements:read` |
+	//
+	// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /statements/{id}/content (the `GetStatementContent` operationId).
+	GetStatementContentWithResponse(ctx context.Context, id openapi_types.UUID, reqEditors ...RequestEditorFn) (*GetStatementContentResponse, error)
 
 	// GetSuppliersWithResponse Retrieve a list of suppliers
 	//
@@ -28025,7 +29332,7 @@ type ClientWithResponsesInterface interface {
 	//
 	// Suspend a specific team member, preventing them from accessing the business.
 	//
-	// To restore access, use the [Unsuspend a team member](#unsuspend-team-member) operation.
+	// To restore access, use the [Unsuspend a team member](https://developer.revolut.com/docs/api/business#unsuspend-team-member) operation.
 	//
 	// :::note
 	// You cannot suspend the business owner.
@@ -28049,7 +29356,7 @@ type ClientWithResponsesInterface interface {
 
 	// UnsuspendTeamMemberWithResponse Unsuspend a team member
 	//
-	// Unsuspend a [suspended](#suspend-team-member) team member, restoring their access to the business.
+	// Unsuspend a [suspended](https://developer.revolut.com/docs/api/business#suspend-team-member) team member, restoring their access to the business.
 	//
 	// :::note
 	// You cannot unsuspend the business owner (the owner cannot be suspended).
@@ -37008,6 +38315,777 @@ func (r SimulateTransferStateUpdateResponse) ContentType() string {
 	return ""
 }
 
+// CreateAccountStatementResponse202Headers the declared response headers of an HTTP 202 response for CreateAccountStatement
+type CreateAccountStatementResponse202Headers struct {
+	RequestId  *string
+	RetryAfter *int
+}
+
+// CreateAccountStatementResponse400Headers the declared response headers of an HTTP 400 response for CreateAccountStatement
+type CreateAccountStatementResponse400Headers struct {
+	RequestId *string
+}
+
+// CreateAccountStatementResponse401Headers the declared response headers of an HTTP 401 response for CreateAccountStatement
+type CreateAccountStatementResponse401Headers struct {
+	RequestId *string
+}
+
+// CreateAccountStatementResponse403Headers the declared response headers of an HTTP 403 response for CreateAccountStatement
+type CreateAccountStatementResponse403Headers struct {
+	RequestId *string
+}
+
+// CreateAccountStatementResponse404Headers the declared response headers of an HTTP 404 response for CreateAccountStatement
+type CreateAccountStatementResponse404Headers struct {
+	RequestId *string
+}
+
+// CreateAccountStatementResponse409Headers the declared response headers of an HTTP 409 response for CreateAccountStatement
+type CreateAccountStatementResponse409Headers struct {
+	RequestId  *string
+	RetryAfter *int
+}
+
+// CreateAccountStatementResponse422Headers the declared response headers of an HTTP 422 response for CreateAccountStatement
+type CreateAccountStatementResponse422Headers struct {
+	RequestId *string
+}
+
+// CreateAccountStatementResponse429Headers the declared response headers of an HTTP 429 response for CreateAccountStatement
+type CreateAccountStatementResponse429Headers struct {
+	RequestId  *string
+	RetryAfter *int
+}
+
+// CreateAccountStatementResponseDefaultHeaders the declared response headers of an HTTP default response for CreateAccountStatement
+type CreateAccountStatementResponseDefaultHeaders struct {
+	RequestId *string
+}
+
+type CreateAccountStatementResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON202 the response for an HTTP 202 `application/json` response
+	JSON202 *StatementCreationResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorV2
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *UnauthorizedV2
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ForbiddenStatementsWrite
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorV2
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *ConflictIdempotencyKeyInUse
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *UnprocessableContentStatementsBadState
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *TooManyRequestsV2
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *UnexpectedErrorV2
+	// Headers202 the parsed response headers for an HTTP 202 response
+	Headers202 *CreateAccountStatementResponse202Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *CreateAccountStatementResponse400Headers
+	// Headers401 the parsed response headers for an HTTP 401 response
+	Headers401 *CreateAccountStatementResponse401Headers
+	// Headers403 the parsed response headers for an HTTP 403 response
+	Headers403 *CreateAccountStatementResponse403Headers
+	// Headers404 the parsed response headers for an HTTP 404 response
+	Headers404 *CreateAccountStatementResponse404Headers
+	// Headers409 the parsed response headers for an HTTP 409 response
+	Headers409 *CreateAccountStatementResponse409Headers
+	// Headers422 the parsed response headers for an HTTP 422 response
+	Headers422 *CreateAccountStatementResponse422Headers
+	// Headers429 the parsed response headers for an HTTP 429 response
+	Headers429 *CreateAccountStatementResponse429Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *CreateAccountStatementResponseDefaultHeaders
+}
+
+// GetJSON202 returns the response for an HTTP 202 `application/json` response
+func (r CreateAccountStatementResponse) GetJSON202() *StatementCreationResponse {
+	return r.JSON202
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r CreateAccountStatementResponse) GetJSON400() *ErrorV2 {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r CreateAccountStatementResponse) GetJSON401() *UnauthorizedV2 {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r CreateAccountStatementResponse) GetJSON403() *ForbiddenStatementsWrite {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r CreateAccountStatementResponse) GetJSON404() *ErrorV2 {
+	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r CreateAccountStatementResponse) GetJSON409() *ConflictIdempotencyKeyInUse {
+	return r.JSON409
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r CreateAccountStatementResponse) GetJSON422() *UnprocessableContentStatementsBadState {
+	return r.JSON422
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r CreateAccountStatementResponse) GetJSON429() *TooManyRequestsV2 {
+	return r.JSON429
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r CreateAccountStatementResponse) GetJSONDefault() *UnexpectedErrorV2 {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r CreateAccountStatementResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r CreateAccountStatementResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CreateAccountStatementResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CreateAccountStatementResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+// CreateSingleTransactionStatementResponse202Headers the declared response headers of an HTTP 202 response for CreateSingleTransactionStatement
+type CreateSingleTransactionStatementResponse202Headers struct {
+	RequestId  *string
+	RetryAfter *int
+}
+
+// CreateSingleTransactionStatementResponse400Headers the declared response headers of an HTTP 400 response for CreateSingleTransactionStatement
+type CreateSingleTransactionStatementResponse400Headers struct {
+	RequestId *string
+}
+
+// CreateSingleTransactionStatementResponse401Headers the declared response headers of an HTTP 401 response for CreateSingleTransactionStatement
+type CreateSingleTransactionStatementResponse401Headers struct {
+	RequestId *string
+}
+
+// CreateSingleTransactionStatementResponse403Headers the declared response headers of an HTTP 403 response for CreateSingleTransactionStatement
+type CreateSingleTransactionStatementResponse403Headers struct {
+	RequestId *string
+}
+
+// CreateSingleTransactionStatementResponse404Headers the declared response headers of an HTTP 404 response for CreateSingleTransactionStatement
+type CreateSingleTransactionStatementResponse404Headers struct {
+	RequestId *string
+}
+
+// CreateSingleTransactionStatementResponse409Headers the declared response headers of an HTTP 409 response for CreateSingleTransactionStatement
+type CreateSingleTransactionStatementResponse409Headers struct {
+	RequestId  *string
+	RetryAfter *int
+}
+
+// CreateSingleTransactionStatementResponse422Headers the declared response headers of an HTTP 422 response for CreateSingleTransactionStatement
+type CreateSingleTransactionStatementResponse422Headers struct {
+	RequestId *string
+}
+
+// CreateSingleTransactionStatementResponse429Headers the declared response headers of an HTTP 429 response for CreateSingleTransactionStatement
+type CreateSingleTransactionStatementResponse429Headers struct {
+	RequestId  *string
+	RetryAfter *int
+}
+
+// CreateSingleTransactionStatementResponseDefaultHeaders the declared response headers of an HTTP default response for CreateSingleTransactionStatement
+type CreateSingleTransactionStatementResponseDefaultHeaders struct {
+	RequestId *string
+}
+
+type CreateSingleTransactionStatementResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON202 the response for an HTTP 202 `application/json` response
+	JSON202 *StatementCreationResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorV2
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *UnauthorizedV2
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ForbiddenStatementsWrite
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorV2
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *ConflictIdempotencyKeyInUse
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *UnprocessableContentStatementsBadState
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *TooManyRequestsV2
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *UnexpectedErrorV2
+	// Headers202 the parsed response headers for an HTTP 202 response
+	Headers202 *CreateSingleTransactionStatementResponse202Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *CreateSingleTransactionStatementResponse400Headers
+	// Headers401 the parsed response headers for an HTTP 401 response
+	Headers401 *CreateSingleTransactionStatementResponse401Headers
+	// Headers403 the parsed response headers for an HTTP 403 response
+	Headers403 *CreateSingleTransactionStatementResponse403Headers
+	// Headers404 the parsed response headers for an HTTP 404 response
+	Headers404 *CreateSingleTransactionStatementResponse404Headers
+	// Headers409 the parsed response headers for an HTTP 409 response
+	Headers409 *CreateSingleTransactionStatementResponse409Headers
+	// Headers422 the parsed response headers for an HTTP 422 response
+	Headers422 *CreateSingleTransactionStatementResponse422Headers
+	// Headers429 the parsed response headers for an HTTP 429 response
+	Headers429 *CreateSingleTransactionStatementResponse429Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *CreateSingleTransactionStatementResponseDefaultHeaders
+}
+
+// GetJSON202 returns the response for an HTTP 202 `application/json` response
+func (r CreateSingleTransactionStatementResponse) GetJSON202() *StatementCreationResponse {
+	return r.JSON202
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r CreateSingleTransactionStatementResponse) GetJSON400() *ErrorV2 {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r CreateSingleTransactionStatementResponse) GetJSON401() *UnauthorizedV2 {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r CreateSingleTransactionStatementResponse) GetJSON403() *ForbiddenStatementsWrite {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r CreateSingleTransactionStatementResponse) GetJSON404() *ErrorV2 {
+	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r CreateSingleTransactionStatementResponse) GetJSON409() *ConflictIdempotencyKeyInUse {
+	return r.JSON409
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r CreateSingleTransactionStatementResponse) GetJSON422() *UnprocessableContentStatementsBadState {
+	return r.JSON422
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r CreateSingleTransactionStatementResponse) GetJSON429() *TooManyRequestsV2 {
+	return r.JSON429
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r CreateSingleTransactionStatementResponse) GetJSONDefault() *UnexpectedErrorV2 {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r CreateSingleTransactionStatementResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r CreateSingleTransactionStatementResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CreateSingleTransactionStatementResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CreateSingleTransactionStatementResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+// CreateTransactionsStatementResponse202Headers the declared response headers of an HTTP 202 response for CreateTransactionsStatement
+type CreateTransactionsStatementResponse202Headers struct {
+	RequestId  *string
+	RetryAfter *int
+}
+
+// CreateTransactionsStatementResponse400Headers the declared response headers of an HTTP 400 response for CreateTransactionsStatement
+type CreateTransactionsStatementResponse400Headers struct {
+	RequestId *string
+}
+
+// CreateTransactionsStatementResponse401Headers the declared response headers of an HTTP 401 response for CreateTransactionsStatement
+type CreateTransactionsStatementResponse401Headers struct {
+	RequestId *string
+}
+
+// CreateTransactionsStatementResponse403Headers the declared response headers of an HTTP 403 response for CreateTransactionsStatement
+type CreateTransactionsStatementResponse403Headers struct {
+	RequestId *string
+}
+
+// CreateTransactionsStatementResponse404Headers the declared response headers of an HTTP 404 response for CreateTransactionsStatement
+type CreateTransactionsStatementResponse404Headers struct {
+	RequestId *string
+}
+
+// CreateTransactionsStatementResponse409Headers the declared response headers of an HTTP 409 response for CreateTransactionsStatement
+type CreateTransactionsStatementResponse409Headers struct {
+	RequestId  *string
+	RetryAfter *int
+}
+
+// CreateTransactionsStatementResponse422Headers the declared response headers of an HTTP 422 response for CreateTransactionsStatement
+type CreateTransactionsStatementResponse422Headers struct {
+	RequestId *string
+}
+
+// CreateTransactionsStatementResponse429Headers the declared response headers of an HTTP 429 response for CreateTransactionsStatement
+type CreateTransactionsStatementResponse429Headers struct {
+	RequestId  *string
+	RetryAfter *int
+}
+
+// CreateTransactionsStatementResponseDefaultHeaders the declared response headers of an HTTP default response for CreateTransactionsStatement
+type CreateTransactionsStatementResponseDefaultHeaders struct {
+	RequestId *string
+}
+
+type CreateTransactionsStatementResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON202 the response for an HTTP 202 `application/json` response
+	JSON202 *StatementCreationResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorV2
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *UnauthorizedV2
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ForbiddenStatementsWrite
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorV2
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *ConflictIdempotencyKeyInUse
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *UnprocessableContentStatementsBadState
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *TooManyRequestsV2
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *UnexpectedErrorV2
+	// Headers202 the parsed response headers for an HTTP 202 response
+	Headers202 *CreateTransactionsStatementResponse202Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *CreateTransactionsStatementResponse400Headers
+	// Headers401 the parsed response headers for an HTTP 401 response
+	Headers401 *CreateTransactionsStatementResponse401Headers
+	// Headers403 the parsed response headers for an HTTP 403 response
+	Headers403 *CreateTransactionsStatementResponse403Headers
+	// Headers404 the parsed response headers for an HTTP 404 response
+	Headers404 *CreateTransactionsStatementResponse404Headers
+	// Headers409 the parsed response headers for an HTTP 409 response
+	Headers409 *CreateTransactionsStatementResponse409Headers
+	// Headers422 the parsed response headers for an HTTP 422 response
+	Headers422 *CreateTransactionsStatementResponse422Headers
+	// Headers429 the parsed response headers for an HTTP 429 response
+	Headers429 *CreateTransactionsStatementResponse429Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *CreateTransactionsStatementResponseDefaultHeaders
+}
+
+// GetJSON202 returns the response for an HTTP 202 `application/json` response
+func (r CreateTransactionsStatementResponse) GetJSON202() *StatementCreationResponse {
+	return r.JSON202
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r CreateTransactionsStatementResponse) GetJSON400() *ErrorV2 {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r CreateTransactionsStatementResponse) GetJSON401() *UnauthorizedV2 {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r CreateTransactionsStatementResponse) GetJSON403() *ForbiddenStatementsWrite {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r CreateTransactionsStatementResponse) GetJSON404() *ErrorV2 {
+	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r CreateTransactionsStatementResponse) GetJSON409() *ConflictIdempotencyKeyInUse {
+	return r.JSON409
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r CreateTransactionsStatementResponse) GetJSON422() *UnprocessableContentStatementsBadState {
+	return r.JSON422
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r CreateTransactionsStatementResponse) GetJSON429() *TooManyRequestsV2 {
+	return r.JSON429
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r CreateTransactionsStatementResponse) GetJSONDefault() *UnexpectedErrorV2 {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r CreateTransactionsStatementResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r CreateTransactionsStatementResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CreateTransactionsStatementResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CreateTransactionsStatementResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+// GetStatementResponse200Headers the declared response headers of an HTTP 200 response for GetStatement
+type GetStatementResponse200Headers struct {
+	RequestId *string
+}
+
+// GetStatementResponse400Headers the declared response headers of an HTTP 400 response for GetStatement
+type GetStatementResponse400Headers struct {
+	RequestId *string
+}
+
+// GetStatementResponse401Headers the declared response headers of an HTTP 401 response for GetStatement
+type GetStatementResponse401Headers struct {
+	RequestId *string
+}
+
+// GetStatementResponse403Headers the declared response headers of an HTTP 403 response for GetStatement
+type GetStatementResponse403Headers struct {
+	RequestId *string
+}
+
+// GetStatementResponse404Headers the declared response headers of an HTTP 404 response for GetStatement
+type GetStatementResponse404Headers struct {
+	RequestId *string
+}
+
+// GetStatementResponse429Headers the declared response headers of an HTTP 429 response for GetStatement
+type GetStatementResponse429Headers struct {
+	RequestId  *string
+	RetryAfter *int
+}
+
+// GetStatementResponseDefaultHeaders the declared response headers of an HTTP default response for GetStatement
+type GetStatementResponseDefaultHeaders struct {
+	RequestId *string
+}
+
+type GetStatementResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *Statement
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorV2
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *UnauthorizedV2
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ForbiddenStatementsRead
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorV2
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *TooManyRequestsV2
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *UnexpectedErrorV2
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *GetStatementResponse200Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *GetStatementResponse400Headers
+	// Headers401 the parsed response headers for an HTTP 401 response
+	Headers401 *GetStatementResponse401Headers
+	// Headers403 the parsed response headers for an HTTP 403 response
+	Headers403 *GetStatementResponse403Headers
+	// Headers404 the parsed response headers for an HTTP 404 response
+	Headers404 *GetStatementResponse404Headers
+	// Headers429 the parsed response headers for an HTTP 429 response
+	Headers429 *GetStatementResponse429Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *GetStatementResponseDefaultHeaders
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetStatementResponse) GetJSON200() *Statement {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r GetStatementResponse) GetJSON400() *ErrorV2 {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r GetStatementResponse) GetJSON401() *UnauthorizedV2 {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r GetStatementResponse) GetJSON403() *ForbiddenStatementsRead {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r GetStatementResponse) GetJSON404() *ErrorV2 {
+	return r.JSON404
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r GetStatementResponse) GetJSON429() *TooManyRequestsV2 {
+	return r.JSON429
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r GetStatementResponse) GetJSONDefault() *UnexpectedErrorV2 {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r GetStatementResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetStatementResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetStatementResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetStatementResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+// GetStatementContentResponse200Headers the declared response headers of an HTTP 200 response for GetStatementContent
+type GetStatementContentResponse200Headers struct {
+	CacheControl       *string
+	ContentDisposition *string
+	RequestId          *string
+}
+
+// GetStatementContentResponse400Headers the declared response headers of an HTTP 400 response for GetStatementContent
+type GetStatementContentResponse400Headers struct {
+	RequestId *string
+}
+
+// GetStatementContentResponse401Headers the declared response headers of an HTTP 401 response for GetStatementContent
+type GetStatementContentResponse401Headers struct {
+	RequestId *string
+}
+
+// GetStatementContentResponse403Headers the declared response headers of an HTTP 403 response for GetStatementContent
+type GetStatementContentResponse403Headers struct {
+	RequestId *string
+}
+
+// GetStatementContentResponse404Headers the declared response headers of an HTTP 404 response for GetStatementContent
+type GetStatementContentResponse404Headers struct {
+	RequestId *string
+}
+
+// GetStatementContentResponse422Headers the declared response headers of an HTTP 422 response for GetStatementContent
+type GetStatementContentResponse422Headers struct {
+	RequestId *string
+}
+
+// GetStatementContentResponse429Headers the declared response headers of an HTTP 429 response for GetStatementContent
+type GetStatementContentResponse429Headers struct {
+	RequestId  *string
+	RetryAfter *int
+}
+
+// GetStatementContentResponseDefaultHeaders the declared response headers of an HTTP default response for GetStatementContent
+type GetStatementContentResponseDefaultHeaders struct {
+	RequestId *string
+}
+
+type GetStatementContentResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// XML200 the response for an HTTP 200 `application/xml` response
+	XML200 *openapi_types.File
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorV2
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *UnauthorizedV2
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ForbiddenStatementsRead
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorV2
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *ErrorV2
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *TooManyRequestsV2
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *UnexpectedErrorV2
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *GetStatementContentResponse200Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *GetStatementContentResponse400Headers
+	// Headers401 the parsed response headers for an HTTP 401 response
+	Headers401 *GetStatementContentResponse401Headers
+	// Headers403 the parsed response headers for an HTTP 403 response
+	Headers403 *GetStatementContentResponse403Headers
+	// Headers404 the parsed response headers for an HTTP 404 response
+	Headers404 *GetStatementContentResponse404Headers
+	// Headers422 the parsed response headers for an HTTP 422 response
+	Headers422 *GetStatementContentResponse422Headers
+	// Headers429 the parsed response headers for an HTTP 429 response
+	Headers429 *GetStatementContentResponse429Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *GetStatementContentResponseDefaultHeaders
+}
+
+// GetXML200 returns the response for an HTTP 200 `application/xml` response
+func (r GetStatementContentResponse) GetXML200() *openapi_types.File {
+	return r.XML200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r GetStatementContentResponse) GetJSON400() *ErrorV2 {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r GetStatementContentResponse) GetJSON401() *UnauthorizedV2 {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r GetStatementContentResponse) GetJSON403() *ForbiddenStatementsRead {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r GetStatementContentResponse) GetJSON404() *ErrorV2 {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r GetStatementContentResponse) GetJSON422() *ErrorV2 {
+	return r.JSON422
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r GetStatementContentResponse) GetJSON429() *TooManyRequestsV2 {
+	return r.JSON429
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r GetStatementContentResponse) GetJSONDefault() *UnexpectedErrorV2 {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r GetStatementContentResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetStatementContentResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetStatementContentResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetStatementContentResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 // GetSuppliersResponse200Headers the declared response headers of an HTTP 200 response for GetSuppliers
 type GetSuppliersResponse200Headers struct {
 	RequestId *string
@@ -44771,7 +46849,7 @@ func (c *ClientWithResponses) UpdatePaymentDraftWithResponse(ctx context.Context
 // You can add payments to drafts created with the API or via the Revolut Business app.
 // :::
 //
-// The payment uses the same shape as the payments in the [create payment draft](#create-payment-draft) request.
+// The payment uses the same shape as the payments in the [create payment draft](https://developer.revolut.com/docs/api/business#create-payment-draft) request.
 //
 // For more information, see the guides: [Payment drafts](https://developer.revolut.com/docs/guides/manage-accounts/transfers/payment-drafts).
 //
@@ -44803,7 +46881,7 @@ func (c *ClientWithResponses) AddPaymentDraftPaymentWithBodyWithResponse(ctx con
 // You can add payments to drafts created with the API or via the Revolut Business app.
 // :::
 //
-// The payment uses the same shape as the payments in the [create payment draft](#create-payment-draft) request.
+// The payment uses the same shape as the payments in the [create payment draft](https://developer.revolut.com/docs/api/business#create-payment-draft) request.
 //
 // For more information, see the guides: [Payment drafts](https://developer.revolut.com/docs/guides/manage-accounts/transfers/payment-drafts).
 //
@@ -45219,6 +47297,249 @@ func (c *ClientWithResponses) SimulateTransferStateUpdateWithResponse(ctx contex
 		return nil, err
 	}
 	return ParseSimulateTransferStateUpdateResponse(rsp)
+}
+
+// CreateAccountStatementWithBodyWithResponse Create an account statement
+//
+// Request an account statement for one or more accounts of the business, in PDF, CSV, MT940 (`txt`), or CAMT.053 (`xml`) format.
+//
+// When `format` is `xml`, `iso20022_type` is required.
+//
+// Statement generation is asynchronous: the response returns a `pending` statement, and the file becomes available for download once the statement is `completed`.
+//
+// For more information, see the guide: [Statements](https://developer.revolut.com/docs/guides/manage-accounts/statements).
+//
+// ### Required API key permissions
+// To call this endpoint, your API key must have the following permissions (scopes):
+//
+// | Product | Resource | Permission | Mapped scope |
+// |---------|----------|-------------|--------------|
+// | **Statements** | Statements | Write | `statements:write` |
+//
+// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /statements/accounts (the `CreateAccountStatement` operationId).
+func (c *ClientWithResponses) CreateAccountStatementWithBodyWithResponse(ctx context.Context, params *CreateAccountStatementParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateAccountStatementResponse, error) {
+	rsp, err := c.CreateAccountStatementWithBody(ctx, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateAccountStatementResponse(rsp)
+}
+
+// CreateAccountStatementWithResponse Create an account statement
+//
+// Request an account statement for one or more accounts of the business, in PDF, CSV, MT940 (`txt`), or CAMT.053 (`xml`) format.
+//
+// When `format` is `xml`, `iso20022_type` is required.
+//
+// Statement generation is asynchronous: the response returns a `pending` statement, and the file becomes available for download once the statement is `completed`.
+//
+// For more information, see the guide: [Statements](https://developer.revolut.com/docs/guides/manage-accounts/statements).
+//
+// ### Required API key permissions
+// To call this endpoint, your API key must have the following permissions (scopes):
+//
+// | Product | Resource | Permission | Mapped scope |
+// |---------|----------|-------------|--------------|
+// | **Statements** | Statements | Write | `statements:write` |
+//
+// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /statements/accounts (the `CreateAccountStatement` operationId).
+func (c *ClientWithResponses) CreateAccountStatementWithResponse(ctx context.Context, params *CreateAccountStatementParams, body CreateAccountStatementJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateAccountStatementResponse, error) {
+	rsp, err := c.CreateAccountStatement(ctx, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateAccountStatementResponse(rsp)
+}
+
+// CreateSingleTransactionStatementWithBodyWithResponse Create a single-transaction statement
+//
+// Request a statement for a single transaction of the business.
+//
+// :::tip
+// To find the transaction ID, first [retrieve the transactions](https://developer.revolut.com/docs/api/business#get-transactions) of the business.
+// :::
+//
+// Statement generation is asynchronous: the response returns a `pending` statement, and the file becomes available for download once the statement is `completed`.
+//
+// For more information, see the guide: [Statements](https://developer.revolut.com/docs/guides/manage-accounts/statements).
+//
+// ### Required API key permissions
+// To call this endpoint, your API key must have the following permissions (scopes):
+//
+// | Product | Resource | Permission | Mapped scope |
+// |---------|----------|-------------|--------------|
+// | **Statements** | Statements | Write | `statements:write` |
+//
+// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /statements/single-transaction (the `CreateSingleTransactionStatement` operationId).
+func (c *ClientWithResponses) CreateSingleTransactionStatementWithBodyWithResponse(ctx context.Context, params *CreateSingleTransactionStatementParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateSingleTransactionStatementResponse, error) {
+	rsp, err := c.CreateSingleTransactionStatementWithBody(ctx, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateSingleTransactionStatementResponse(rsp)
+}
+
+// CreateSingleTransactionStatementWithResponse Create a single-transaction statement
+//
+// Request a statement for a single transaction of the business.
+//
+// :::tip
+// To find the transaction ID, first [retrieve the transactions](https://developer.revolut.com/docs/api/business#get-transactions) of the business.
+// :::
+//
+// Statement generation is asynchronous: the response returns a `pending` statement, and the file becomes available for download once the statement is `completed`.
+//
+// For more information, see the guide: [Statements](https://developer.revolut.com/docs/guides/manage-accounts/statements).
+//
+// ### Required API key permissions
+// To call this endpoint, your API key must have the following permissions (scopes):
+//
+// | Product | Resource | Permission | Mapped scope |
+// |---------|----------|-------------|--------------|
+// | **Statements** | Statements | Write | `statements:write` |
+//
+// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /statements/single-transaction (the `CreateSingleTransactionStatement` operationId).
+func (c *ClientWithResponses) CreateSingleTransactionStatementWithResponse(ctx context.Context, params *CreateSingleTransactionStatementParams, body CreateSingleTransactionStatementJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateSingleTransactionStatementResponse, error) {
+	rsp, err := c.CreateSingleTransactionStatement(ctx, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateSingleTransactionStatementResponse(rsp)
+}
+
+// CreateTransactionsStatementWithBodyWithResponse Create a transactions statement
+//
+// Request a transaction statement covering the transactions of the business for the requested period.
+// The transactions can be filtered using the `filter` request body parameter.
+//
+// Statement generation is asynchronous: the response returns a `pending` statement, and the file becomes available for download once the statement is `completed`.
+//
+// For more information, see the guide: [Statements](https://developer.revolut.com/docs/guides/manage-accounts/statements).
+//
+// ### Required API key permissions
+// To call this endpoint, your API key must have the following permissions (scopes):
+//
+// | Product | Resource | Permission | Mapped scope |
+// |---------|----------|-------------|--------------|
+// | **Statements** | Statements | Write | `statements:write` |
+//
+// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /statements/transactions (the `CreateTransactionsStatement` operationId).
+func (c *ClientWithResponses) CreateTransactionsStatementWithBodyWithResponse(ctx context.Context, params *CreateTransactionsStatementParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateTransactionsStatementResponse, error) {
+	rsp, err := c.CreateTransactionsStatementWithBody(ctx, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateTransactionsStatementResponse(rsp)
+}
+
+// CreateTransactionsStatementWithResponse Create a transactions statement
+//
+// Request a transaction statement covering the transactions of the business for the requested period.
+// The transactions can be filtered using the `filter` request body parameter.
+//
+// Statement generation is asynchronous: the response returns a `pending` statement, and the file becomes available for download once the statement is `completed`.
+//
+// For more information, see the guide: [Statements](https://developer.revolut.com/docs/guides/manage-accounts/statements).
+//
+// ### Required API key permissions
+// To call this endpoint, your API key must have the following permissions (scopes):
+//
+// | Product | Resource | Permission | Mapped scope |
+// |---------|----------|-------------|--------------|
+// | **Statements** | Statements | Write | `statements:write` |
+//
+// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /statements/transactions (the `CreateTransactionsStatement` operationId).
+func (c *ClientWithResponses) CreateTransactionsStatementWithResponse(ctx context.Context, params *CreateTransactionsStatementParams, body CreateTransactionsStatementJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateTransactionsStatementResponse, error) {
+	rsp, err := c.CreateTransactionsStatement(ctx, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateTransactionsStatementResponse(rsp)
+}
+
+// GetStatementWithResponse Retrieve a statement
+//
+// Get the status and details of a previously requested statement.
+//
+// A statement can be `pending`, `completed`, `expired`, or `failed`. A `completed` statement has a file available for download. An `expired` statement is not a failure: its generated file is no longer available for download. A `failed` statement is terminal.
+//
+// For more information, see the guide: [Statements](https://developer.revolut.com/docs/guides/manage-accounts/statements).
+//
+// ### Required API key permissions
+// To call this endpoint, your API key must have the following permissions (scopes):
+//
+// | Product | Resource | Permission | Mapped scope |
+// |---------|----------|-------------|--------------|
+// | **Statements** | Statements | Read | `statements:read` |
+//
+// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /statements/{id} (the `GetStatement` operationId).
+func (c *ClientWithResponses) GetStatementWithResponse(ctx context.Context, id openapi_types.UUID, reqEditors ...RequestEditorFn) (*GetStatementResponse, error) {
+	rsp, err := c.GetStatement(ctx, id, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetStatementResponse(rsp)
+}
+
+// GetStatementContentWithResponse Download a statement file
+//
+// Download the generated file of a completed statement.
+//
+// The response is a binary stream containing the file in the format selected when the statement was created, so the file extension and content type match that format, for example `application/pdf`, `text/csv`, or `application/xml`.
+// If a download is interrupted, discard the partial content and retry the same request with a bounded backoff; do not request a new statement.
+//
+// :::tip
+// To check the file format without downloading it, retrieve the statement with [Retrieve a statement](https://developer.revolut.com/docs/api/business#get-statement) and check its `format` field.
+// :::
+//
+// For more information, see the guide: [Statements](https://developer.revolut.com/docs/guides/manage-accounts/statements).
+//
+// ### Required API key permissions
+// To call this endpoint, your API key must have the following permissions (scopes):
+//
+// | Product | Resource | Permission | Mapped scope |
+// |---------|----------|-------------|--------------|
+// | **Statements** | Statements | Read | `statements:read` |
+//
+// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /statements/{id}/content (the `GetStatementContent` operationId).
+func (c *ClientWithResponses) GetStatementContentWithResponse(ctx context.Context, id openapi_types.UUID, reqEditors ...RequestEditorFn) (*GetStatementContentResponse, error) {
+	rsp, err := c.GetStatementContent(ctx, id, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetStatementContentResponse(rsp)
 }
 
 // GetSuppliersWithResponse Retrieve a list of suppliers
@@ -46253,7 +48574,7 @@ func (c *ClientWithResponses) UpdateTeamMemberRoleWithResponse(ctx context.Conte
 //
 // Suspend a specific team member, preventing them from accessing the business.
 //
-// To restore access, use the [Unsuspend a team member](#unsuspend-team-member) operation.
+// To restore access, use the [Unsuspend a team member](https://developer.revolut.com/docs/api/business#unsuspend-team-member) operation.
 //
 // :::note
 // You cannot suspend the business owner.
@@ -46283,7 +48604,7 @@ func (c *ClientWithResponses) SuspendTeamMemberWithResponse(ctx context.Context,
 
 // UnsuspendTeamMemberWithResponse Unsuspend a team member
 //
-// Unsuspend a [suspended](#suspend-team-member) team member, restoring their access to the business.
+// Unsuspend a [suspended](https://developer.revolut.com/docs/api/business#suspend-team-member) team member, restoring their access to the business.
 //
 // :::note
 // You cannot unsuspend the business owner (the owner cannot be suspended).
@@ -55778,6 +58099,924 @@ func ParseSimulateTransferStateUpdateResponse(rsp *http.Response) (*SimulateTran
 		response.Headers200 = &headers
 	case true:
 		var headers SimulateTransferStateUpdateResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
+	}
+
+	return response, nil
+}
+
+// ParseCreateAccountStatementResponse parses an HTTP response from a CreateAccountStatementWithResponse call
+func ParseCreateAccountStatementResponse(rsp *http.Response) (*CreateAccountStatementResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CreateAccountStatementResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 202:
+		var dest StatementCreationResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON202 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthorizedV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ForbiddenStatementsWrite
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ConflictIdempotencyKeyInUse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest UnprocessableContentStatementsBadState
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest TooManyRequestsV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest UnexpectedErrorV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 202:
+		var headers CreateAccountStatementResponse202Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers202 = &headers
+	case rsp.StatusCode == 400:
+		var headers CreateAccountStatementResponse400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
+	case rsp.StatusCode == 401:
+		var headers CreateAccountStatementResponse401Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers401 = &headers
+	case rsp.StatusCode == 403:
+		var headers CreateAccountStatementResponse403Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers403 = &headers
+	case rsp.StatusCode == 404:
+		var headers CreateAccountStatementResponse404Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers404 = &headers
+	case rsp.StatusCode == 409:
+		var headers CreateAccountStatementResponse409Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers409 = &headers
+	case rsp.StatusCode == 422:
+		var headers CreateAccountStatementResponse422Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers422 = &headers
+	case rsp.StatusCode == 429:
+		var headers CreateAccountStatementResponse429Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers429 = &headers
+	case true:
+		var headers CreateAccountStatementResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
+	}
+
+	return response, nil
+}
+
+// ParseCreateSingleTransactionStatementResponse parses an HTTP response from a CreateSingleTransactionStatementWithResponse call
+func ParseCreateSingleTransactionStatementResponse(rsp *http.Response) (*CreateSingleTransactionStatementResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CreateSingleTransactionStatementResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 202:
+		var dest StatementCreationResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON202 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthorizedV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ForbiddenStatementsWrite
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ConflictIdempotencyKeyInUse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest UnprocessableContentStatementsBadState
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest TooManyRequestsV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest UnexpectedErrorV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 202:
+		var headers CreateSingleTransactionStatementResponse202Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers202 = &headers
+	case rsp.StatusCode == 400:
+		var headers CreateSingleTransactionStatementResponse400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
+	case rsp.StatusCode == 401:
+		var headers CreateSingleTransactionStatementResponse401Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers401 = &headers
+	case rsp.StatusCode == 403:
+		var headers CreateSingleTransactionStatementResponse403Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers403 = &headers
+	case rsp.StatusCode == 404:
+		var headers CreateSingleTransactionStatementResponse404Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers404 = &headers
+	case rsp.StatusCode == 409:
+		var headers CreateSingleTransactionStatementResponse409Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers409 = &headers
+	case rsp.StatusCode == 422:
+		var headers CreateSingleTransactionStatementResponse422Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers422 = &headers
+	case rsp.StatusCode == 429:
+		var headers CreateSingleTransactionStatementResponse429Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers429 = &headers
+	case true:
+		var headers CreateSingleTransactionStatementResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
+	}
+
+	return response, nil
+}
+
+// ParseCreateTransactionsStatementResponse parses an HTTP response from a CreateTransactionsStatementWithResponse call
+func ParseCreateTransactionsStatementResponse(rsp *http.Response) (*CreateTransactionsStatementResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CreateTransactionsStatementResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 202:
+		var dest StatementCreationResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON202 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthorizedV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ForbiddenStatementsWrite
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ConflictIdempotencyKeyInUse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest UnprocessableContentStatementsBadState
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest TooManyRequestsV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest UnexpectedErrorV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 202:
+		var headers CreateTransactionsStatementResponse202Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers202 = &headers
+	case rsp.StatusCode == 400:
+		var headers CreateTransactionsStatementResponse400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
+	case rsp.StatusCode == 401:
+		var headers CreateTransactionsStatementResponse401Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers401 = &headers
+	case rsp.StatusCode == 403:
+		var headers CreateTransactionsStatementResponse403Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers403 = &headers
+	case rsp.StatusCode == 404:
+		var headers CreateTransactionsStatementResponse404Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers404 = &headers
+	case rsp.StatusCode == 409:
+		var headers CreateTransactionsStatementResponse409Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers409 = &headers
+	case rsp.StatusCode == 422:
+		var headers CreateTransactionsStatementResponse422Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers422 = &headers
+	case rsp.StatusCode == 429:
+		var headers CreateTransactionsStatementResponse429Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers429 = &headers
+	case true:
+		var headers CreateTransactionsStatementResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
+	}
+
+	return response, nil
+}
+
+// ParseGetStatementResponse parses an HTTP response from a GetStatementWithResponse call
+func ParseGetStatementResponse(rsp *http.Response) (*GetStatementResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetStatementResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest Statement
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthorizedV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ForbiddenStatementsRead
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest TooManyRequestsV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest UnexpectedErrorV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 200:
+		var headers GetStatementResponse200Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers200 = &headers
+	case rsp.StatusCode == 400:
+		var headers GetStatementResponse400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
+	case rsp.StatusCode == 401:
+		var headers GetStatementResponse401Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers401 = &headers
+	case rsp.StatusCode == 403:
+		var headers GetStatementResponse403Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers403 = &headers
+	case rsp.StatusCode == 404:
+		var headers GetStatementResponse404Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers404 = &headers
+	case rsp.StatusCode == 429:
+		var headers GetStatementResponse429Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers429 = &headers
+	case true:
+		var headers GetStatementResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
+	}
+
+	return response, nil
+}
+
+// ParseGetStatementContentResponse parses an HTTP response from a GetStatementContentWithResponse call
+func ParseGetStatementContentResponse(rsp *http.Response) (*GetStatementContentResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetStatementContentResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "xml") && rsp.StatusCode == 200:
+		var dest openapi_types.File
+		if err := xml.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.XML200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthorizedV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ForbiddenStatementsRead
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest TooManyRequestsV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest UnexpectedErrorV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	case rsp.StatusCode == 200:
+		// Content-type (text/plain) unsupported
+
+	}
+
+	switch {
+	case rsp.StatusCode == 200:
+		var headers GetStatementContentResponse200Headers
+		if values := rsp.Header.Values("Cache-Control"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Cache-Control", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.CacheControl = &value
+		}
+		if values := rsp.Header.Values("Content-Disposition"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Content-Disposition", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.ContentDisposition = &value
+		}
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers200 = &headers
+	case rsp.StatusCode == 400:
+		var headers GetStatementContentResponse400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
+	case rsp.StatusCode == 401:
+		var headers GetStatementContentResponse401Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers401 = &headers
+	case rsp.StatusCode == 403:
+		var headers GetStatementContentResponse403Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers403 = &headers
+	case rsp.StatusCode == 404:
+		var headers GetStatementContentResponse404Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers404 = &headers
+	case rsp.StatusCode == 422:
+		var headers GetStatementContentResponse422Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers422 = &headers
+	case rsp.StatusCode == 429:
+		var headers GetStatementContentResponse429Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers429 = &headers
+	case true:
+		var headers GetStatementContentResponseDefaultHeaders
 		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
 			var value string
 			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {

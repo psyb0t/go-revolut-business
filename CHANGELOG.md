@@ -2,6 +2,15 @@
 
 All notable changes per release. Versions follow [semver](https://semver.org).
 
+## v0.8.0, 2026-12-15
+
+- Add the Statements endpoints. `Client` and `ClientWithResponses` gain `CreateAccountStatement`, `CreateTransactionsStatement`, `CreateSingleTransactionStatement`, `GetStatement` and `GetStatementContent`, with `WithBody` and `WithResponse` variants such as `CreateAccountStatementWithBody` and `GetStatementContentWithResponse`.
+- Add the request and response types `CreateAccountStatementRequest`, `CreateTransactionsStatementRequest`, `CreateSingleTransactionStatementRequest`, `StatementCreationResponse`, `Statement`, `StatementCreatedAt`, `StatementPeriodFrom` and `StatementPeriodTo`, plus the params types `CreateAccountStatementParams`, `CreateTransactionsStatementParams` and `CreateSingleTransactionStatementParams`.
+- Add the enums `CreateTransactionsStatementRequestFormat`, `CreateTransactionsStatementRequestFilterDirection`, `CreateTransactionsStatementRequestFilterExpenseState` and `CreateTransactionsStatementRequestFilterTransactionState`, with `Valid` methods.
+- Add the shared types `IdempotencyKey` and `ExternalActionId`, and the error types `ForbiddenStatementsRead`, `ForbiddenStatementsWrite`, `ConflictIdempotencyKeyInUse` and `UnprocessableContentStatementsBadState`.
+- Add 8 new methods to `ClientInterface` and 8 to `ClientWithResponsesInterface`. Code that implements or mocks these interfaces must add them to keep compiling.
+- No existing exported identifiers were removed.
+
 ## v0.7.0, 2026-12-11
 
 - Remove the types `CardInvitationSpendingPeriod`, `CardMerchantControls`, `CardSpendingPeriod`, `CounterpartyError`, `CounterpartyErrorParams` and `UnprocessableEntityAnalyticsNotEnabled`. Use the new `UnprocessableContentAnalyticsNotEnabled` and `UnprocessableContentCounterparty` instead.

@@ -2,6 +2,13 @@
 
 All notable changes per release. Versions follow [semver](https://semver.org).
 
+## v0.8.1, 2026-12-18
+
+- Add the type `PaymentScheme` (an alias for `string`) and the optional field `TransactionPaymentRequest.PaymentScheme`. Set it to `sepa_instant` or `sepa` to choose how a SEPA transfer is routed. Revolut returns error `108832` if the transfer is not a SEPA transfer.
+- Update doc comments on the transfer quote request type to say it excludes `payment_scheme`, so the quoted delivery time can differ when you set a scheme.
+- Add supplier guide links to several doc comments.
+- No existing exported identifiers were removed or changed.
+
 ## v0.8.0, 2026-12-15
 
 - Add the Statements endpoints. `Client` and `ClientWithResponses` gain `CreateAccountStatement`, `CreateTransactionsStatement`, `CreateSingleTransactionStatement`, `GetStatement` and `GetStatementContent`, with `WithBody` and `WithResponse` variants such as `CreateAccountStatementWithBody` and `GetStatementContentWithResponse`.

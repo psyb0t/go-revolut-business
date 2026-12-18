@@ -5665,6 +5665,24 @@ type PaymentRequirementsResponse struct {
 	Fields []PaymentRequirementsField `json:"fields"`
 }
 
+// PaymentScheme The payment scheme used to route the transfer.
+// Possible values are:
+//
+// | Value | Description |
+// | --- | --- |
+// | **`sepa_instant`** | Routes the transfer via SEPA Instant. If SEPA Instant is not available for the transfer, the transaction fails. |
+// | **`sepa`** | Routes the transfer via regular SEPA. Use this value to force a regular SEPA transfer, for example, when SEPA Instant transfers are failing. |
+//
+// New payment schemes may be added.
+//
+// :::note
+//   - This field is only applicable to SEPA transfers (EUR payments between SEPA countries). If you provide it for a transfer that is not a SEPA transfer, the request returns error `108832`.
+//     To proceed, remove this field from your request and try again.
+//   - If you don't provide this field for a SEPA transfer, the transfer is first attempted via SEPA Instant. If SEPA Instant is not possible, the transfer is processed as a regular SEPA transfer.
+//
+// :::
+type PaymentScheme = string
+
 // PaymentState Indicates the state of the transaction.
 type PaymentState string
 
@@ -6757,6 +6775,23 @@ type TransactionPaymentRequest struct {
 	//
 	// Examples: a1b2c3d4-e5f6-7890-abcd-ef1234567890
 	NameValidationId *openapi_types.UUID `json:"name_validation_id,omitempty"`
+
+	// PaymentScheme The payment scheme used to route the transfer.
+	// Possible values are:
+	//
+	// | Value | Description |
+	// | --- | --- |
+	// | **`sepa_instant`** | Routes the transfer via SEPA Instant. If SEPA Instant is not available for the transfer, the transaction fails. |
+	// | **`sepa`** | Routes the transfer via regular SEPA. Use this value to force a regular SEPA transfer, for example, when SEPA Instant transfers are failing. |
+	//
+	// New payment schemes may be added.
+	//
+	// :::note
+	// - This field is only applicable to SEPA transfers (EUR payments between SEPA countries). If you provide it for a transfer that is not a SEPA transfer, the request returns error `108832`.
+	//   To proceed, remove this field from your request and try again.
+	// - If you don't provide this field for a SEPA transfer, the transfer is first attempted via SEPA Instant. If SEPA Instant is not possible, the transfer is processed as a regular SEPA transfer.
+	// :::
+	PaymentScheme *PaymentScheme `json:"payment_scheme,omitempty"`
 
 	// Receiver The details of the transfer recipient.
 	//
@@ -11421,7 +11456,11 @@ type ClientInterface interface {
 	// Get a non-binding estimate of fees, the exchange rate, and the expected delivery time for a potential [transfer](https://developer.revolut.com/docs/api/business#create-payment).
 	// No money is moved and no resource is created.
 	//
-	// The request mirrors the [`/pay` endpoint](https://developer.revolut.com/docs/api/business#create-payment) that is used to initiate a transfer, but it excludes irrelevant fields that do not affect pricing or delivery time, such as the request ID or reference.
+	// The request mirrors the [`/pay` endpoint](https://developer.revolut.com/docs/api/business#create-payment) that is used to initiate a transfer (except for the `payment_scheme` parameter), but it excludes irrelevant fields that do not affect pricing or delivery time, such as the request ID or reference.
+	//
+	// :::info
+	// For SEPA transfers, the quote assumes that the payment scheme is selected automatically. If you explicitly specify a `payment_scheme` when making the transfer, the delivery time might differ from the estimate. For more information, see the `payment_scheme` request parameter in [Create a transfer](https://developer.revolut.com/docs/api/business#create-payment).
+	// :::
 	//
 	// If the counterparty has multiple payment methods available, for example, 2 accounts, or 1 account and 1 card, you **must specify the account or card** to which you want to transfer the money (`receiver.account_id` or `receiver.card_id` respectively).
 	// Note that in a single request, you can specify either an account or a card, but not both.
@@ -11452,7 +11491,11 @@ type ClientInterface interface {
 	// Get a non-binding estimate of fees, the exchange rate, and the expected delivery time for a potential [transfer](https://developer.revolut.com/docs/api/business#create-payment).
 	// No money is moved and no resource is created.
 	//
-	// The request mirrors the [`/pay` endpoint](https://developer.revolut.com/docs/api/business#create-payment) that is used to initiate a transfer, but it excludes irrelevant fields that do not affect pricing or delivery time, such as the request ID or reference.
+	// The request mirrors the [`/pay` endpoint](https://developer.revolut.com/docs/api/business#create-payment) that is used to initiate a transfer (except for the `payment_scheme` parameter), but it excludes irrelevant fields that do not affect pricing or delivery time, such as the request ID or reference.
+	//
+	// :::info
+	// For SEPA transfers, the quote assumes that the payment scheme is selected automatically. If you explicitly specify a `payment_scheme` when making the transfer, the delivery time might differ from the estimate. For more information, see the `payment_scheme` request parameter in [Create a transfer](https://developer.revolut.com/docs/api/business#create-payment).
+	// :::
 	//
 	// If the counterparty has multiple payment methods available, for example, 2 accounts, or 1 account and 1 card, you **must specify the account or card** to which you want to transfer the money (`receiver.account_id` or `receiver.card_id` respectively).
 	// Note that in a single request, you can specify either an account or a card, but not both.
@@ -12222,6 +12265,8 @@ type ClientInterface interface {
 	// Each supplier appears once in the results, and normal pagination applies.
 	// :::
 	//
+	// For more information, see the guide: [Manage suppliers](https://developer.revolut.com/docs/guides/manage-accounts/accounting/manage-suppliers).
+	//
 	// ### Required API key permissions
 	// To call this endpoint, your API key must have the following permissions (scopes):
 	//
@@ -12244,6 +12289,8 @@ type ClientInterface interface {
 	// The key is stored and honoured for at least 24 hours; the retention period can be longer.
 	// - Each key can be used to create only one supplier. Reusing a previously used key returns a `409` error, regardless of the request payload.
 	// - Failed requests do not consume the key, so you can safely retry a failed request with the same key.
+	//
+	// For more information, see the guide: [Manage suppliers](https://developer.revolut.com/docs/guides/manage-accounts/accounting/manage-suppliers).
 	//
 	// ### Required API key permissions
 	// To call this endpoint, your API key must have the following permissions (scopes):
@@ -12270,6 +12317,8 @@ type ClientInterface interface {
 	// - Each key can be used to create only one supplier. Reusing a previously used key returns a `409` error, regardless of the request payload.
 	// - Failed requests do not consume the key, so you can safely retry a failed request with the same key.
 	//
+	// For more information, see the guide: [Manage suppliers](https://developer.revolut.com/docs/guides/manage-accounts/accounting/manage-suppliers).
+	//
 	// ### Required API key permissions
 	// To call this endpoint, your API key must have the following permissions (scopes):
 	//
@@ -12290,6 +12339,8 @@ type ClientInterface interface {
 	//
 	// The response tells you whether suppliers that you create must have a currency set (`currency_required`), and which currencies your business can use (`available_currencies`).
 	// A currency is required for some accounting integrations, such as NetSuite, QuickBooks Online, Zoho Books, and Visma eAccounting.
+	//
+	// For more information, see the guide: [Manage suppliers](https://developer.revolut.com/docs/guides/manage-accounts/accounting/manage-suppliers).
 	//
 	// ### Required API key permissions
 	// To call this endpoint, your API key must have the following permissions (scopes):
@@ -12316,6 +12367,8 @@ type ClientInterface interface {
 	// The supplier search is read-only.
 	// The search request is safe to retry and does not require an `Idempotency-Key`.
 	// :::
+	//
+	// For more information, see the guide: [Manage suppliers](https://developer.revolut.com/docs/guides/manage-accounts/accounting/manage-suppliers).
 	//
 	// ### Required API key permissions
 	// To call this endpoint, your API key must have the following permissions (scopes):
@@ -12345,6 +12398,8 @@ type ClientInterface interface {
 	// The search request is safe to retry and does not require an `Idempotency-Key`.
 	// :::
 	//
+	// For more information, see the guide: [Manage suppliers](https://developer.revolut.com/docs/guides/manage-accounts/accounting/manage-suppliers).
+	//
 	// ### Required API key permissions
 	// To call this endpoint, your API key must have the following permissions (scopes):
 	//
@@ -12373,6 +12428,8 @@ type ClientInterface interface {
 	//
 	// A successful response does not get any content in return.
 	//
+	// For more information, see the guide: [Manage suppliers](https://developer.revolut.com/docs/guides/manage-accounts/accounting/manage-suppliers).
+	//
 	// ### Required API key permissions
 	// To call this endpoint, your API key must have the following permissions (scopes):
 	//
@@ -12391,6 +12448,8 @@ type ClientInterface interface {
 	//
 	// Returns suppliers in `active` or `pending` state.
 	// Archived suppliers return a `404` error.
+	//
+	// For more information, see the guide: [Manage suppliers](https://developer.revolut.com/docs/guides/manage-accounts/accounting/manage-suppliers).
 	//
 	// ### Required API key permissions
 	// To call this endpoint, your API key must have the following permissions (scopes):
@@ -12424,6 +12483,8 @@ type ClientInterface interface {
 	//
 	// A successful response does not get any content in return.
 	// [Retrieve the supplier](https://developer.revolut.com/docs/api/business#get-supplier) to read its current details.
+	//
+	// For more information, see the guide: [Manage suppliers](https://developer.revolut.com/docs/guides/manage-accounts/accounting/manage-suppliers).
 	//
 	// ### Required API key permissions
 	// To call this endpoint, your API key must have the following permissions (scopes):
@@ -12460,6 +12521,8 @@ type ClientInterface interface {
 	// A successful response does not get any content in return.
 	// [Retrieve the supplier](https://developer.revolut.com/docs/api/business#get-supplier) to read its current details.
 	//
+	// For more information, see the guide: [Manage suppliers](https://developer.revolut.com/docs/guides/manage-accounts/accounting/manage-suppliers).
+	//
 	// ### Required API key permissions
 	// To call this endpoint, your API key must have the following permissions (scopes):
 	//
@@ -12495,6 +12558,8 @@ type ClientInterface interface {
 	// A successful response does not get any content in return.
 	// [Retrieve the supplier](https://developer.revolut.com/docs/api/business#get-supplier) to read its current details.
 	//
+	// For more information, see the guide: [Manage suppliers](https://developer.revolut.com/docs/guides/manage-accounts/accounting/manage-suppliers).
+	//
 	// ### Required API key permissions
 	// To call this endpoint, your API key must have the following permissions (scopes):
 	//
@@ -12520,6 +12585,8 @@ type ClientInterface interface {
 	//
 	// A successful response does not get any content in return.
 	//
+	// For more information, see the guide: [Manage suppliers](https://developer.revolut.com/docs/guides/manage-accounts/accounting/manage-suppliers).
+	//
 	// ### Required API key permissions
 	// To call this endpoint, your API key must have the following permissions (scopes):
 	//
@@ -12544,6 +12611,8 @@ type ClientInterface interface {
 	// - A request can contain at most 100 recipients. Duplicate recipients are deduplicated.
 	//
 	// A successful response does not get any content in return.
+	//
+	// For more information, see the guide: [Manage suppliers](https://developer.revolut.com/docs/guides/manage-accounts/accounting/manage-suppliers).
 	//
 	// ### Required API key permissions
 	// To call this endpoint, your API key must have the following permissions (scopes):
@@ -16763,7 +16832,11 @@ func (c *Client) GetPaymentRequirements(ctx context.Context, body GetPaymentRequ
 // Get a non-binding estimate of fees, the exchange rate, and the expected delivery time for a potential [transfer](https://developer.revolut.com/docs/api/business#create-payment).
 // No money is moved and no resource is created.
 //
-// The request mirrors the [`/pay` endpoint](https://developer.revolut.com/docs/api/business#create-payment) that is used to initiate a transfer, but it excludes irrelevant fields that do not affect pricing or delivery time, such as the request ID or reference.
+// The request mirrors the [`/pay` endpoint](https://developer.revolut.com/docs/api/business#create-payment) that is used to initiate a transfer (except for the `payment_scheme` parameter), but it excludes irrelevant fields that do not affect pricing or delivery time, such as the request ID or reference.
+//
+// :::info
+// For SEPA transfers, the quote assumes that the payment scheme is selected automatically. If you explicitly specify a `payment_scheme` when making the transfer, the delivery time might differ from the estimate. For more information, see the `payment_scheme` request parameter in [Create a transfer](https://developer.revolut.com/docs/api/business#create-payment).
+// :::
 //
 // If the counterparty has multiple payment methods available, for example, 2 accounts, or 1 account and 1 card, you **must specify the account or card** to which you want to transfer the money (`receiver.account_id` or `receiver.card_id` respectively).
 // Note that in a single request, you can specify either an account or a card, but not both.
@@ -16804,7 +16877,11 @@ func (c *Client) GetIndicativeQuoteWithBody(ctx context.Context, contentType str
 // Get a non-binding estimate of fees, the exchange rate, and the expected delivery time for a potential [transfer](https://developer.revolut.com/docs/api/business#create-payment).
 // No money is moved and no resource is created.
 //
-// The request mirrors the [`/pay` endpoint](https://developer.revolut.com/docs/api/business#create-payment) that is used to initiate a transfer, but it excludes irrelevant fields that do not affect pricing or delivery time, such as the request ID or reference.
+// The request mirrors the [`/pay` endpoint](https://developer.revolut.com/docs/api/business#create-payment) that is used to initiate a transfer (except for the `payment_scheme` parameter), but it excludes irrelevant fields that do not affect pricing or delivery time, such as the request ID or reference.
+//
+// :::info
+// For SEPA transfers, the quote assumes that the payment scheme is selected automatically. If you explicitly specify a `payment_scheme` when making the transfer, the delivery time might differ from the estimate. For more information, see the `payment_scheme` request parameter in [Create a transfer](https://developer.revolut.com/docs/api/business#create-payment).
+// :::
 //
 // If the counterparty has multiple payment methods available, for example, 2 accounts, or 1 account and 1 card, you **must specify the account or card** to which you want to transfer the money (`receiver.account_id` or `receiver.card_id` respectively).
 // Note that in a single request, you can specify either an account or a card, but not both.
@@ -17884,6 +17961,8 @@ func (c *Client) GetStatementContent(ctx context.Context, id openapi_types.UUID,
 // Each supplier appears once in the results, and normal pagination applies.
 // :::
 //
+// For more information, see the guide: [Manage suppliers](https://developer.revolut.com/docs/guides/manage-accounts/accounting/manage-suppliers).
+//
 // ### Required API key permissions
 // To call this endpoint, your API key must have the following permissions (scopes):
 //
@@ -17916,6 +17995,8 @@ func (c *Client) GetSuppliers(ctx context.Context, params *GetSuppliersParams, r
 // The key is stored and honoured for at least 24 hours; the retention period can be longer.
 // - Each key can be used to create only one supplier. Reusing a previously used key returns a `409` error, regardless of the request payload.
 // - Failed requests do not consume the key, so you can safely retry a failed request with the same key.
+//
+// For more information, see the guide: [Manage suppliers](https://developer.revolut.com/docs/guides/manage-accounts/accounting/manage-suppliers).
 //
 // ### Required API key permissions
 // To call this endpoint, your API key must have the following permissions (scopes):
@@ -17952,6 +18033,8 @@ func (c *Client) CreateSupplierWithBody(ctx context.Context, params *CreateSuppl
 // - Each key can be used to create only one supplier. Reusing a previously used key returns a `409` error, regardless of the request payload.
 // - Failed requests do not consume the key, so you can safely retry a failed request with the same key.
 //
+// For more information, see the guide: [Manage suppliers](https://developer.revolut.com/docs/guides/manage-accounts/accounting/manage-suppliers).
+//
 // ### Required API key permissions
 // To call this endpoint, your API key must have the following permissions (scopes):
 //
@@ -17982,6 +18065,8 @@ func (c *Client) CreateSupplier(ctx context.Context, params *CreateSupplierParam
 //
 // The response tells you whether suppliers that you create must have a currency set (`currency_required`), and which currencies your business can use (`available_currencies`).
 // A currency is required for some accounting integrations, such as NetSuite, QuickBooks Online, Zoho Books, and Visma eAccounting.
+//
+// For more information, see the guide: [Manage suppliers](https://developer.revolut.com/docs/guides/manage-accounts/accounting/manage-suppliers).
 //
 // ### Required API key permissions
 // To call this endpoint, your API key must have the following permissions (scopes):
@@ -18018,6 +18103,8 @@ func (c *Client) GetSupplierConfiguration(ctx context.Context, reqEditors ...Req
 // The supplier search is read-only.
 // The search request is safe to retry and does not require an `Idempotency-Key`.
 // :::
+//
+// For more information, see the guide: [Manage suppliers](https://developer.revolut.com/docs/guides/manage-accounts/accounting/manage-suppliers).
 //
 // ### Required API key permissions
 // To call this endpoint, your API key must have the following permissions (scopes):
@@ -18057,6 +18144,8 @@ func (c *Client) SearchSuppliersWithBody(ctx context.Context, contentType string
 // The search request is safe to retry and does not require an `Idempotency-Key`.
 // :::
 //
+// For more information, see the guide: [Manage suppliers](https://developer.revolut.com/docs/guides/manage-accounts/accounting/manage-suppliers).
+//
 // ### Required API key permissions
 // To call this endpoint, your API key must have the following permissions (scopes):
 //
@@ -18095,6 +18184,8 @@ func (c *Client) SearchSuppliers(ctx context.Context, body SearchSuppliersJSONRe
 //
 // A successful response does not get any content in return.
 //
+// For more information, see the guide: [Manage suppliers](https://developer.revolut.com/docs/guides/manage-accounts/accounting/manage-suppliers).
+//
 // ### Required API key permissions
 // To call this endpoint, your API key must have the following permissions (scopes):
 //
@@ -18123,6 +18214,8 @@ func (c *Client) ArchiveSupplier(ctx context.Context, id openapi_types.UUID, req
 //
 // Returns suppliers in `active` or `pending` state.
 // Archived suppliers return a `404` error.
+//
+// For more information, see the guide: [Manage suppliers](https://developer.revolut.com/docs/guides/manage-accounts/accounting/manage-suppliers).
 //
 // ### Required API key permissions
 // To call this endpoint, your API key must have the following permissions (scopes):
@@ -18166,6 +18259,8 @@ func (c *Client) GetSupplier(ctx context.Context, id openapi_types.UUID, reqEdit
 //
 // A successful response does not get any content in return.
 // [Retrieve the supplier](https://developer.revolut.com/docs/api/business#get-supplier) to read its current details.
+//
+// For more information, see the guide: [Manage suppliers](https://developer.revolut.com/docs/guides/manage-accounts/accounting/manage-suppliers).
 //
 // ### Required API key permissions
 // To call this endpoint, your API key must have the following permissions (scopes):
@@ -18212,6 +18307,8 @@ func (c *Client) UpdateSupplierWithBody(ctx context.Context, id openapi_types.UU
 // A successful response does not get any content in return.
 // [Retrieve the supplier](https://developer.revolut.com/docs/api/business#get-supplier) to read its current details.
 //
+// For more information, see the guide: [Manage suppliers](https://developer.revolut.com/docs/guides/manage-accounts/accounting/manage-suppliers).
+//
 // ### Required API key permissions
 // To call this endpoint, your API key must have the following permissions (scopes):
 //
@@ -18257,6 +18354,8 @@ func (c *Client) UpdateSupplier(ctx context.Context, id openapi_types.UUID, body
 // A successful response does not get any content in return.
 // [Retrieve the supplier](https://developer.revolut.com/docs/api/business#get-supplier) to read its current details.
 //
+// For more information, see the guide: [Manage suppliers](https://developer.revolut.com/docs/guides/manage-accounts/accounting/manage-suppliers).
+//
 // ### Required API key permissions
 // To call this endpoint, your API key must have the following permissions (scopes):
 //
@@ -18292,6 +18391,8 @@ func (c *Client) UpdateSupplierWithApplicationMergePatchPlusJSONBody(ctx context
 //
 // A successful response does not get any content in return.
 //
+// For more information, see the guide: [Manage suppliers](https://developer.revolut.com/docs/guides/manage-accounts/accounting/manage-suppliers).
+//
 // ### Required API key permissions
 // To call this endpoint, your API key must have the following permissions (scopes):
 //
@@ -18326,6 +18427,8 @@ func (c *Client) ReplaceSupplierRecipientsWithBody(ctx context.Context, id opena
 // - A request can contain at most 100 recipients. Duplicate recipients are deduplicated.
 //
 // A successful response does not get any content in return.
+//
+// For more information, see the guide: [Manage suppliers](https://developer.revolut.com/docs/guides/manage-accounts/accounting/manage-suppliers).
 //
 // ### Required API key permissions
 // To call this endpoint, your API key must have the following permissions (scopes):
@@ -27696,7 +27799,11 @@ type ClientWithResponsesInterface interface {
 	// Get a non-binding estimate of fees, the exchange rate, and the expected delivery time for a potential [transfer](https://developer.revolut.com/docs/api/business#create-payment).
 	// No money is moved and no resource is created.
 	//
-	// The request mirrors the [`/pay` endpoint](https://developer.revolut.com/docs/api/business#create-payment) that is used to initiate a transfer, but it excludes irrelevant fields that do not affect pricing or delivery time, such as the request ID or reference.
+	// The request mirrors the [`/pay` endpoint](https://developer.revolut.com/docs/api/business#create-payment) that is used to initiate a transfer (except for the `payment_scheme` parameter), but it excludes irrelevant fields that do not affect pricing or delivery time, such as the request ID or reference.
+	//
+	// :::info
+	// For SEPA transfers, the quote assumes that the payment scheme is selected automatically. If you explicitly specify a `payment_scheme` when making the transfer, the delivery time might differ from the estimate. For more information, see the `payment_scheme` request parameter in [Create a transfer](https://developer.revolut.com/docs/api/business#create-payment).
+	// :::
 	//
 	// If the counterparty has multiple payment methods available, for example, 2 accounts, or 1 account and 1 card, you **must specify the account or card** to which you want to transfer the money (`receiver.account_id` or `receiver.card_id` respectively).
 	// Note that in a single request, you can specify either an account or a card, but not both.
@@ -27727,7 +27834,11 @@ type ClientWithResponsesInterface interface {
 	// Get a non-binding estimate of fees, the exchange rate, and the expected delivery time for a potential [transfer](https://developer.revolut.com/docs/api/business#create-payment).
 	// No money is moved and no resource is created.
 	//
-	// The request mirrors the [`/pay` endpoint](https://developer.revolut.com/docs/api/business#create-payment) that is used to initiate a transfer, but it excludes irrelevant fields that do not affect pricing or delivery time, such as the request ID or reference.
+	// The request mirrors the [`/pay` endpoint](https://developer.revolut.com/docs/api/business#create-payment) that is used to initiate a transfer (except for the `payment_scheme` parameter), but it excludes irrelevant fields that do not affect pricing or delivery time, such as the request ID or reference.
+	//
+	// :::info
+	// For SEPA transfers, the quote assumes that the payment scheme is selected automatically. If you explicitly specify a `payment_scheme` when making the transfer, the delivery time might differ from the estimate. For more information, see the `payment_scheme` request parameter in [Create a transfer](https://developer.revolut.com/docs/api/business#create-payment).
+	// :::
 	//
 	// If the counterparty has multiple payment methods available, for example, 2 accounts, or 1 account and 1 card, you **must specify the account or card** to which you want to transfer the money (`receiver.account_id` or `receiver.card_id` respectively).
 	// Note that in a single request, you can specify either an account or a card, but not both.
@@ -28521,6 +28632,8 @@ type ClientWithResponsesInterface interface {
 	// Each supplier appears once in the results, and normal pagination applies.
 	// :::
 	//
+	// For more information, see the guide: [Manage suppliers](https://developer.revolut.com/docs/guides/manage-accounts/accounting/manage-suppliers).
+	//
 	// ### Required API key permissions
 	// To call this endpoint, your API key must have the following permissions (scopes):
 	//
@@ -28545,6 +28658,8 @@ type ClientWithResponsesInterface interface {
 	// The key is stored and honoured for at least 24 hours; the retention period can be longer.
 	// - Each key can be used to create only one supplier. Reusing a previously used key returns a `409` error, regardless of the request payload.
 	// - Failed requests do not consume the key, so you can safely retry a failed request with the same key.
+	//
+	// For more information, see the guide: [Manage suppliers](https://developer.revolut.com/docs/guides/manage-accounts/accounting/manage-suppliers).
 	//
 	// ### Required API key permissions
 	// To call this endpoint, your API key must have the following permissions (scopes):
@@ -28571,6 +28686,8 @@ type ClientWithResponsesInterface interface {
 	// - Each key can be used to create only one supplier. Reusing a previously used key returns a `409` error, regardless of the request payload.
 	// - Failed requests do not consume the key, so you can safely retry a failed request with the same key.
 	//
+	// For more information, see the guide: [Manage suppliers](https://developer.revolut.com/docs/guides/manage-accounts/accounting/manage-suppliers).
+	//
 	// ### Required API key permissions
 	// To call this endpoint, your API key must have the following permissions (scopes):
 	//
@@ -28591,6 +28708,8 @@ type ClientWithResponsesInterface interface {
 	//
 	// The response tells you whether suppliers that you create must have a currency set (`currency_required`), and which currencies your business can use (`available_currencies`).
 	// A currency is required for some accounting integrations, such as NetSuite, QuickBooks Online, Zoho Books, and Visma eAccounting.
+	//
+	// For more information, see the guide: [Manage suppliers](https://developer.revolut.com/docs/guides/manage-accounts/accounting/manage-suppliers).
 	//
 	// ### Required API key permissions
 	// To call this endpoint, your API key must have the following permissions (scopes):
@@ -28620,6 +28739,8 @@ type ClientWithResponsesInterface interface {
 	// The search request is safe to retry and does not require an `Idempotency-Key`.
 	// :::
 	//
+	// For more information, see the guide: [Manage suppliers](https://developer.revolut.com/docs/guides/manage-accounts/accounting/manage-suppliers).
+	//
 	// ### Required API key permissions
 	// To call this endpoint, your API key must have the following permissions (scopes):
 	//
@@ -28647,6 +28768,8 @@ type ClientWithResponsesInterface interface {
 	// The supplier search is read-only.
 	// The search request is safe to retry and does not require an `Idempotency-Key`.
 	// :::
+	//
+	// For more information, see the guide: [Manage suppliers](https://developer.revolut.com/docs/guides/manage-accounts/accounting/manage-suppliers).
 	//
 	// ### Required API key permissions
 	// To call this endpoint, your API key must have the following permissions (scopes):
@@ -28676,6 +28799,8 @@ type ClientWithResponsesInterface interface {
 	//
 	// A successful response does not get any content in return.
 	//
+	// For more information, see the guide: [Manage suppliers](https://developer.revolut.com/docs/guides/manage-accounts/accounting/manage-suppliers).
+	//
 	// ### Required API key permissions
 	// To call this endpoint, your API key must have the following permissions (scopes):
 	//
@@ -28696,6 +28821,8 @@ type ClientWithResponsesInterface interface {
 	//
 	// Returns suppliers in `active` or `pending` state.
 	// Archived suppliers return a `404` error.
+	//
+	// For more information, see the guide: [Manage suppliers](https://developer.revolut.com/docs/guides/manage-accounts/accounting/manage-suppliers).
 	//
 	// ### Required API key permissions
 	// To call this endpoint, your API key must have the following permissions (scopes):
@@ -28732,6 +28859,8 @@ type ClientWithResponsesInterface interface {
 	// A successful response does not get any content in return.
 	// [Retrieve the supplier](https://developer.revolut.com/docs/api/business#get-supplier) to read its current details.
 	//
+	// For more information, see the guide: [Manage suppliers](https://developer.revolut.com/docs/guides/manage-accounts/accounting/manage-suppliers).
+	//
 	// ### Required API key permissions
 	// To call this endpoint, your API key must have the following permissions (scopes):
 	//
@@ -28766,6 +28895,8 @@ type ClientWithResponsesInterface interface {
 	//
 	// A successful response does not get any content in return.
 	// [Retrieve the supplier](https://developer.revolut.com/docs/api/business#get-supplier) to read its current details.
+	//
+	// For more information, see the guide: [Manage suppliers](https://developer.revolut.com/docs/guides/manage-accounts/accounting/manage-suppliers).
 	//
 	// ### Required API key permissions
 	// To call this endpoint, your API key must have the following permissions (scopes):
@@ -28802,6 +28933,8 @@ type ClientWithResponsesInterface interface {
 	// A successful response does not get any content in return.
 	// [Retrieve the supplier](https://developer.revolut.com/docs/api/business#get-supplier) to read its current details.
 	//
+	// For more information, see the guide: [Manage suppliers](https://developer.revolut.com/docs/guides/manage-accounts/accounting/manage-suppliers).
+	//
 	// ### Required API key permissions
 	// To call this endpoint, your API key must have the following permissions (scopes):
 	//
@@ -28827,6 +28960,8 @@ type ClientWithResponsesInterface interface {
 	//
 	// A successful response does not get any content in return.
 	//
+	// For more information, see the guide: [Manage suppliers](https://developer.revolut.com/docs/guides/manage-accounts/accounting/manage-suppliers).
+	//
 	// ### Required API key permissions
 	// To call this endpoint, your API key must have the following permissions (scopes):
 	//
@@ -28851,6 +28986,8 @@ type ClientWithResponsesInterface interface {
 	// - A request can contain at most 100 recipients. Duplicate recipients are deduplicated.
 	//
 	// A successful response does not get any content in return.
+	//
+	// For more information, see the guide: [Manage suppliers](https://developer.revolut.com/docs/guides/manage-accounts/accounting/manage-suppliers).
 	//
 	// ### Required API key permissions
 	// To call this endpoint, your API key must have the following permissions (scopes):
@@ -46548,7 +46685,11 @@ func (c *ClientWithResponses) GetPaymentRequirementsWithResponse(ctx context.Con
 // Get a non-binding estimate of fees, the exchange rate, and the expected delivery time for a potential [transfer](https://developer.revolut.com/docs/api/business#create-payment).
 // No money is moved and no resource is created.
 //
-// The request mirrors the [`/pay` endpoint](https://developer.revolut.com/docs/api/business#create-payment) that is used to initiate a transfer, but it excludes irrelevant fields that do not affect pricing or delivery time, such as the request ID or reference.
+// The request mirrors the [`/pay` endpoint](https://developer.revolut.com/docs/api/business#create-payment) that is used to initiate a transfer (except for the `payment_scheme` parameter), but it excludes irrelevant fields that do not affect pricing or delivery time, such as the request ID or reference.
+//
+// :::info
+// For SEPA transfers, the quote assumes that the payment scheme is selected automatically. If you explicitly specify a `payment_scheme` when making the transfer, the delivery time might differ from the estimate. For more information, see the `payment_scheme` request parameter in [Create a transfer](https://developer.revolut.com/docs/api/business#create-payment).
+// :::
 //
 // If the counterparty has multiple payment methods available, for example, 2 accounts, or 1 account and 1 card, you **must specify the account or card** to which you want to transfer the money (`receiver.account_id` or `receiver.card_id` respectively).
 // Note that in a single request, you can specify either an account or a card, but not both.
@@ -46585,7 +46726,11 @@ func (c *ClientWithResponses) GetIndicativeQuoteWithBodyWithResponse(ctx context
 // Get a non-binding estimate of fees, the exchange rate, and the expected delivery time for a potential [transfer](https://developer.revolut.com/docs/api/business#create-payment).
 // No money is moved and no resource is created.
 //
-// The request mirrors the [`/pay` endpoint](https://developer.revolut.com/docs/api/business#create-payment) that is used to initiate a transfer, but it excludes irrelevant fields that do not affect pricing or delivery time, such as the request ID or reference.
+// The request mirrors the [`/pay` endpoint](https://developer.revolut.com/docs/api/business#create-payment) that is used to initiate a transfer (except for the `payment_scheme` parameter), but it excludes irrelevant fields that do not affect pricing or delivery time, such as the request ID or reference.
+//
+// :::info
+// For SEPA transfers, the quote assumes that the payment scheme is selected automatically. If you explicitly specify a `payment_scheme` when making the transfer, the delivery time might differ from the estimate. For more information, see the `payment_scheme` request parameter in [Create a transfer](https://developer.revolut.com/docs/api/business#create-payment).
+// :::
 //
 // If the counterparty has multiple payment methods available, for example, 2 accounts, or 1 account and 1 card, you **must specify the account or card** to which you want to transfer the money (`receiver.account_id` or `receiver.card_id` respectively).
 // Note that in a single request, you can specify either an account or a card, but not both.
@@ -47565,6 +47710,8 @@ func (c *ClientWithResponses) GetStatementContentWithResponse(ctx context.Contex
 // Each supplier appears once in the results, and normal pagination applies.
 // :::
 //
+// For more information, see the guide: [Manage suppliers](https://developer.revolut.com/docs/guides/manage-accounts/accounting/manage-suppliers).
+//
 // ### Required API key permissions
 // To call this endpoint, your API key must have the following permissions (scopes):
 //
@@ -47595,6 +47742,8 @@ func (c *ClientWithResponses) GetSuppliersWithResponse(ctx context.Context, para
 // The key is stored and honoured for at least 24 hours; the retention period can be longer.
 // - Each key can be used to create only one supplier. Reusing a previously used key returns a `409` error, regardless of the request payload.
 // - Failed requests do not consume the key, so you can safely retry a failed request with the same key.
+//
+// For more information, see the guide: [Manage suppliers](https://developer.revolut.com/docs/guides/manage-accounts/accounting/manage-suppliers).
 //
 // ### Required API key permissions
 // To call this endpoint, your API key must have the following permissions (scopes):
@@ -47627,6 +47776,8 @@ func (c *ClientWithResponses) CreateSupplierWithBodyWithResponse(ctx context.Con
 // - Each key can be used to create only one supplier. Reusing a previously used key returns a `409` error, regardless of the request payload.
 // - Failed requests do not consume the key, so you can safely retry a failed request with the same key.
 //
+// For more information, see the guide: [Manage suppliers](https://developer.revolut.com/docs/guides/manage-accounts/accounting/manage-suppliers).
+//
 // ### Required API key permissions
 // To call this endpoint, your API key must have the following permissions (scopes):
 //
@@ -47653,6 +47804,8 @@ func (c *ClientWithResponses) CreateSupplierWithResponse(ctx context.Context, pa
 //
 // The response tells you whether suppliers that you create must have a currency set (`currency_required`), and which currencies your business can use (`available_currencies`).
 // A currency is required for some accounting integrations, such as NetSuite, QuickBooks Online, Zoho Books, and Visma eAccounting.
+//
+// For more information, see the guide: [Manage suppliers](https://developer.revolut.com/docs/guides/manage-accounts/accounting/manage-suppliers).
 //
 // ### Required API key permissions
 // To call this endpoint, your API key must have the following permissions (scopes):
@@ -47688,6 +47841,8 @@ func (c *ClientWithResponses) GetSupplierConfigurationWithResponse(ctx context.C
 // The search request is safe to retry and does not require an `Idempotency-Key`.
 // :::
 //
+// For more information, see the guide: [Manage suppliers](https://developer.revolut.com/docs/guides/manage-accounts/accounting/manage-suppliers).
+//
 // ### Required API key permissions
 // To call this endpoint, your API key must have the following permissions (scopes):
 //
@@ -47721,6 +47876,8 @@ func (c *ClientWithResponses) SearchSuppliersWithBodyWithResponse(ctx context.Co
 // The supplier search is read-only.
 // The search request is safe to retry and does not require an `Idempotency-Key`.
 // :::
+//
+// For more information, see the guide: [Manage suppliers](https://developer.revolut.com/docs/guides/manage-accounts/accounting/manage-suppliers).
 //
 // ### Required API key permissions
 // To call this endpoint, your API key must have the following permissions (scopes):
@@ -47756,6 +47913,8 @@ func (c *ClientWithResponses) SearchSuppliersWithResponse(ctx context.Context, b
 //
 // A successful response does not get any content in return.
 //
+// For more information, see the guide: [Manage suppliers](https://developer.revolut.com/docs/guides/manage-accounts/accounting/manage-suppliers).
+//
 // ### Required API key permissions
 // To call this endpoint, your API key must have the following permissions (scopes):
 //
@@ -47782,6 +47941,8 @@ func (c *ClientWithResponses) ArchiveSupplierWithResponse(ctx context.Context, i
 //
 // Returns suppliers in `active` or `pending` state.
 // Archived suppliers return a `404` error.
+//
+// For more information, see the guide: [Manage suppliers](https://developer.revolut.com/docs/guides/manage-accounts/accounting/manage-suppliers).
 //
 // ### Required API key permissions
 // To call this endpoint, your API key must have the following permissions (scopes):
@@ -47824,6 +47985,8 @@ func (c *ClientWithResponses) GetSupplierWithResponse(ctx context.Context, id op
 // A successful response does not get any content in return.
 // [Retrieve the supplier](https://developer.revolut.com/docs/api/business#get-supplier) to read its current details.
 //
+// For more information, see the guide: [Manage suppliers](https://developer.revolut.com/docs/guides/manage-accounts/accounting/manage-suppliers).
+//
 // ### Required API key permissions
 // To call this endpoint, your API key must have the following permissions (scopes):
 //
@@ -47864,6 +48027,8 @@ func (c *ClientWithResponses) UpdateSupplierWithBodyWithResponse(ctx context.Con
 //
 // A successful response does not get any content in return.
 // [Retrieve the supplier](https://developer.revolut.com/docs/api/business#get-supplier) to read its current details.
+//
+// For more information, see the guide: [Manage suppliers](https://developer.revolut.com/docs/guides/manage-accounts/accounting/manage-suppliers).
 //
 // ### Required API key permissions
 // To call this endpoint, your API key must have the following permissions (scopes):
@@ -47906,6 +48071,8 @@ func (c *ClientWithResponses) UpdateSupplierWithResponse(ctx context.Context, id
 // A successful response does not get any content in return.
 // [Retrieve the supplier](https://developer.revolut.com/docs/api/business#get-supplier) to read its current details.
 //
+// For more information, see the guide: [Manage suppliers](https://developer.revolut.com/docs/guides/manage-accounts/accounting/manage-suppliers).
+//
 // ### Required API key permissions
 // To call this endpoint, your API key must have the following permissions (scopes):
 //
@@ -47937,6 +48104,8 @@ func (c *ClientWithResponses) UpdateSupplierWithApplicationMergePatchPlusJSONBod
 //
 // A successful response does not get any content in return.
 //
+// For more information, see the guide: [Manage suppliers](https://developer.revolut.com/docs/guides/manage-accounts/accounting/manage-suppliers).
+//
 // ### Required API key permissions
 // To call this endpoint, your API key must have the following permissions (scopes):
 //
@@ -47967,6 +48136,8 @@ func (c *ClientWithResponses) ReplaceSupplierRecipientsWithBodyWithResponse(ctx 
 // - A request can contain at most 100 recipients. Duplicate recipients are deduplicated.
 //
 // A successful response does not get any content in return.
+//
+// For more information, see the guide: [Manage suppliers](https://developer.revolut.com/docs/guides/manage-accounts/accounting/manage-suppliers).
 //
 // ### Required API key permissions
 // To call this endpoint, your API key must have the following permissions (scopes):

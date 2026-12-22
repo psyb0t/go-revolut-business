@@ -2,6 +2,18 @@
 
 All notable changes per release. Versions follow [semver](https://semver.org).
 
+## v0.9.0, 2026-12-22
+
+- Add the account management endpoints. `Client` and `ClientWithResponses` gain `CreateAccount`, `RenameAccount`, `SetDefaultAccount`, `EnableAccount`, `DisableAccount` and `CloseAccount`, with `WithBody` and `WithResponse` variants such as `CreateAccountWithBody` and `RenameAccountWithResponse`.
+- Add the request and response types `CreateAccountRequest`, `CreateAccountParams`, `CreateAccountJSONRequestBody`, `RenameAccountRequest`, `RenameAccountJSONRequestBody`, `CreateAccountResponse`, `RenameAccountResponse`, `SetDefaultAccountResponse`, `EnableAccountResponse`, `DisableAccountResponse` and `CloseAccountResponse`, plus the error types `ForbiddenAccountsRead` and `ForbiddenAccountsWrite`.
+- Add the fields `Account.BlockedBalance`, `Account.Closed`, `Account.CurrentBalance`, `Account.Default` and `Account.Restricted`.
+- Change `GetAccounts`, `GetAccountsWithResponse` and `NewGetAccountsRequest` to take a new `*GetAccountsParams` argument, which filters accounts by type. Pass `nil` to keep the old behavior.
+- Remove the types `AccountAccountType` and `AccountState`, their constants and `Valid` methods. `Account.AccountType` and `Account.State` are now `string`.
+- Remove the type `CurrencyItem`.
+- Add `JSON400`, `JSON401`, `JSON403` and `JSON429` fields (with `GetJSON...` and `Headers...` companions) to `GetAccountsResponse`, and `JSON401`, `JSON403`, `JSON404` and `JSON429` to `GetAccountResponse`. A 401 body now decodes into `JSON401` instead of `JSONDefault`. Add `JSON504` to `GetTransactionsResponse`.
+- Add 9 new methods to `ClientInterface` and `ClientWithResponsesInterface`. Code that implements or mocks these interfaces must add them to keep compiling.
+- Update `README.md`, the agent skill and the tests to call `GetAccountsWithResponse(ctx, nil)` and to read 401 errors from `JSON401`.
+
 ## v0.8.1, 2026-12-18
 
 - Add the type `PaymentScheme` (an alias for `string`) and the optional field `TransactionPaymentRequest.PaymentScheme`. Set it to `sepa_instant` or `sepa` to choose how a SEPA transfer is routed. Revolut returns error `108832` if the transfer is not a SEPA transfer.

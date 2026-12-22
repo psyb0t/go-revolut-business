@@ -20,57 +20,6 @@ import (
 	openapi_types "github.com/oapi-codegen/runtime/types"
 )
 
-// Defines values for AccountAccountType.
-const (
-	AccountAccountTypeBlocking AccountAccountType = "blocking"
-	AccountAccountTypeCredit   AccountAccountType = "credit"
-	AccountAccountTypeCurrent  AccountAccountType = "current"
-	AccountAccountTypeDebt     AccountAccountType = "debt"
-	AccountAccountTypeMerchant AccountAccountType = "merchant"
-	AccountAccountTypeOther    AccountAccountType = "other"
-	AccountAccountTypeSavings  AccountAccountType = "savings"
-)
-
-// Valid indicates whether the value is a known member of the AccountAccountType enum.
-func (e AccountAccountType) Valid() bool {
-	switch e {
-	case AccountAccountTypeBlocking:
-		return true
-	case AccountAccountTypeCredit:
-		return true
-	case AccountAccountTypeCurrent:
-		return true
-	case AccountAccountTypeDebt:
-		return true
-	case AccountAccountTypeMerchant:
-		return true
-	case AccountAccountTypeOther:
-		return true
-	case AccountAccountTypeSavings:
-		return true
-	default:
-		return false
-	}
-}
-
-// Defines values for AccountState.
-const (
-	AccountStateActive   AccountState = "active"
-	AccountStateInactive AccountState = "inactive"
-)
-
-// Valid indicates whether the value is a known member of the AccountState enum.
-func (e AccountState) Valid() bool {
-	switch e {
-	case AccountStateActive:
-		return true
-	case AccountStateInactive:
-		return true
-	default:
-		return false
-	}
-}
-
 // Defines values for AnalyticsAggregationCycle.
 const (
 	AnalyticsAggregationCycleDay     AnalyticsAggregationCycle = "day"
@@ -2024,9 +1973,11 @@ func (e GetTransactionsParamsState) Valid() bool {
 	}
 }
 
-// Account defines model for Account.
+// Account Basic details of a business account.
 type Account struct {
 	// AccountType The type of the account.
+	//
+	// Known values include:
 	//
 	// | Value | Description |
 	// | --- | --- |
@@ -2037,48 +1988,69 @@ type Account struct {
 	// | **`debt`** | Account holding funds blocked or collected on behalf of a government authority. The account holder can't use these funds, and they contribute to the total negative balance. |
 	// | **`blocking`** | Account holding funds temporarily blocked during a compliance review. |
 	// | **`other`** | Any account type not covered by the above categories. |
-	AccountType AccountAccountType `json:"account_type"`
+	//
+	// Additional values may be added.
+	AccountType string `json:"account_type"`
 
-	// Balance The current balance on the account.
+	// Balance The available balance on the account.
 	Balance float64 `json:"balance"`
+
+	// BlockedBalance The blocked balance on the account.
+	BlockedBalance float64 `json:"blocked_balance"`
+
+	// Closed Indicates whether the account is closed.
+	// Closing is permanent. A closed account cannot be enabled, disabled, or set as the default account.
+	// Closed accounts are excluded from the list of accounts, but you can still retrieve one by its ID.
+	Closed bool `json:"closed"`
 
 	// CreatedAt The date and time the account was created in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format.
 	CreatedAt time.Time `json:"created_at"`
 
-	// Currency [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case.
+	// Currency The currency of the account.
+	// Fiat currencies use a three-letter [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) code in upper case.
+	// Cryptocurrencies use the supported cryptocurrency ticker, for example, `BTC` or `USDT`.
+	//
+	// Examples: GBP, USDT
 	Currency AccountCurrency `json:"currency"`
+
+	// CurrentBalance The total balance on the account, including funds blocked by pending transactions.
+	//
+	// This value is not guaranteed to equal the sum of `balance` and `blocked_balance`.
+	CurrentBalance float64 `json:"current_balance"`
+
+	// Default Indicates whether the account is the default account of your business.
+	Default bool `json:"default"`
 
 	// Id The account ID.
 	Id openapi_types.UUID `json:"id"`
 
-	// Name The account name.
+	// Name The account name. Omitted when the account has no assigned name.
 	Name *string `json:"name,omitempty"`
 
 	// Public Indicates whether the account is visible to other businesses on Revolut.
 	Public bool `json:"public"`
 
+	// Restricted Indicates whether the account is restricted.
+	// This can happen, for example, when the account is locked, its funds are blocked during a compliance review, or it collects debt.
+	Restricted bool `json:"restricted"`
+
 	// State Indicates the state of the account.
-	State AccountState `json:"state"`
+	//
+	// Known values include:
+	//
+	// | Value | Description |
+	// | ----- | ----------- |
+	// | **`active`** | The account is enabled and available for use. |
+	// | **`inactive`** | The account is disabled, or closed. |
+	//
+	// Additional values may be added.
+	//
+	// To distinguish closed accounts from disabled ones, check the `closed` field.
+	State string `json:"state"`
 
 	// UpdatedAt The date and time the account was last updated in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format.
 	UpdatedAt time.Time `json:"updated_at"`
 }
-
-// AccountAccountType The type of the account.
-//
-// | Value | Description |
-// | --- | --- |
-// | **`current`** | Standard account for everyday spending and transfers. |
-// | **`merchant`** | Account for receiving payments as a [merchant](https://developer.revolut.com/docs/guides/merchant/introduction), for example from sales, invoices, and payment requests. |
-// | **`savings`** | Savings account, such as a vault or cashback account. |
-// | **`credit`** | Account associated with a credit card. |
-// | **`debt`** | Account holding funds blocked or collected on behalf of a government authority. The account holder can't use these funds, and they contribute to the total negative balance. |
-// | **`blocking`** | Account holding funds temporarily blocked during a compliance review. |
-// | **`other`** | Any account type not covered by the above categories. |
-type AccountAccountType string
-
-// AccountState Indicates the state of the account.
-type AccountState string
 
 // AccountBankDetailsItem defines model for AccountBankDetailsItem.
 type AccountBankDetailsItem struct {
@@ -2124,7 +2096,11 @@ type AccountBankDetailsItem struct {
 // AccountBankDetailsItems Indicates the payment scheme used to execute transactions.
 type AccountBankDetailsItems = []AccountBankDetailsItem
 
-// AccountCurrency [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case.
+// AccountCurrency The currency of the account.
+// Fiat currencies use a three-letter [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) code in upper case.
+// Cryptocurrencies use the supported cryptocurrency ticker, for example, `BTC` or `USDT`.
+//
+// Examples: GBP, USDT
 type AccountCurrency = string
 
 // AccountingCategoryResponse defines model for AccountingCategoryResponse.
@@ -2181,6 +2157,8 @@ type AmountWithCurrency struct {
 	Amount *float64 `json:"amount,omitempty"`
 
 	// Currency [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case.
+	//
+	// Examples: GBP
 	Currency *Currency `json:"currency,omitempty"`
 }
 
@@ -4048,7 +4026,9 @@ type CounterpartyAccount struct {
 	Clabe *string `json:"clabe,omitempty"`
 
 	// Currency [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case.
-	Currency AccountCurrency `json:"currency"`
+	//
+	// Examples: GBP
+	Currency Currency `json:"currency"`
 
 	// Iban The IBAN number of the counterparty's account if applicable.
 	Iban *string `json:"iban,omitempty"`
@@ -4164,6 +4144,8 @@ type CounterpartyCard struct {
 	Country CountryCodeCard `json:"country"`
 
 	// Currency [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case.
+	//
+	// Examples: GBP
 	Currency Currency `json:"currency"`
 
 	// Id The ID of the counterparty's card.
@@ -4196,7 +4178,7 @@ type CounterpartyCountry struct {
 	Country BankCountryCode `json:"country"`
 
 	// Currencies The currencies available for counterparty creation in this country.
-	Currencies []CurrencyItem `json:"currencies"`
+	Currencies []Currency `json:"currencies"`
 }
 
 // CounterpartyRequirementsField Represents a contextual field and its rules.
@@ -4249,6 +4231,23 @@ type CountryCodeCard = string
 // CountryCodeMerchant The bank country of the merchant, provided as an [ISO 3166](https://en.wikipedia.org/wiki/List_of_ISO_3166_country_codes) code.
 // Typically 3 letters, though in some cases, card networks might provide it as a 2-letter code.
 type CountryCodeMerchant = string
+
+// CreateAccountRequest Request to create a new account.
+type CreateAccountRequest struct {
+	// Currency The currency of the new account.
+	// Provide a three-letter [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case.
+	// Cryptocurrencies are not supported.
+	//
+	// Examples: GBP
+	Currency Currency `json:"currency"`
+
+	// Name The name of the new account.
+	// The name must contain at least one non-whitespace character and be unique among your current accounts in the same currency, including closed ones.
+	// Names are matched case-sensitively.
+	//
+	// Examples: Marketing account
+	Name string `json:"name"`
+}
 
 // CreateAccountStatementRequest Request to generate an account statement.
 type CreateAccountStatementRequest struct {
@@ -4369,6 +4368,8 @@ type CreateCounterpartyRequest struct {
 	CompanyName *string `json:"company_name,omitempty"`
 
 	// Currency [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case.
+	//
+	// Examples: GBP
 	Currency *Currency `json:"currency,omitempty"`
 
 	// Iban The IBAN number of the counterparty's account. This field is displayed for IBAN countries.
@@ -4606,6 +4607,8 @@ type CreateSupplierRequest struct {
 	// Currency The currency to set for the supplier.
 	// Only applies when your business configuration requires a currency (`currency_required` is `true` in the [supplier creation configuration](https://developer.revolut.com/docs/api/business#get-supplier-configuration)).
 	// If your business does not require a currency, the field is ignored and the supplier supports multiple currencies.
+	//
+	// Examples: GBP
 	Currency *Currency `json:"currency,omitempty"`
 
 	// Email The manually added contact email override for the supplier.
@@ -4615,6 +4618,8 @@ type CreateSupplierRequest struct {
 	Email *openapi_types.Email `json:"email,omitempty"`
 
 	// Name The name of the supplier. Must be unique among your active suppliers.
+	//
+	// Examples: Office Supplies Ltd
 	Name string `json:"name"`
 
 	// Reassign Set to `true` to move recipient mappings that conflict with the supplier's currency from another supplier to this one, instead of returning a conflict.
@@ -4759,10 +4764,9 @@ type CreateWebhookRequest struct {
 }
 
 // Currency [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case.
+//
+// Examples: GBP
 type Currency = string
-
-// CurrencyItem An [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case.
-type CurrencyItem = string
 
 // Department defines model for Department.
 type Department struct {
@@ -4836,6 +4840,8 @@ type ExchangePartFrom struct {
 	Amount *float64 `json:"amount,omitempty"`
 
 	// Currency [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case.
+	//
+	// Examples: GBP
 	Currency Currency `json:"currency"`
 }
 
@@ -4849,6 +4855,8 @@ type ExchangePartTo struct {
 	Amount *float64 `json:"amount,omitempty"`
 
 	// Currency [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case.
+	//
+	// Examples: GBP
 	Currency Currency `json:"currency"`
 }
 
@@ -5016,6 +5024,8 @@ type Expense struct {
 		Amount Amount `json:"amount"`
 
 		// Currency [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case.
+		//
+		// Examples: GBP
 		Currency Currency `json:"currency"`
 	} `json:"spent_amount"`
 
@@ -5062,6 +5072,8 @@ type ExpenseSplit struct {
 		Amount *Amount `json:"amount,omitempty"`
 
 		// Currency [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case.
+		//
+		// Examples: GBP
 		Currency *Currency `json:"currency,omitempty"`
 	} `json:"amount"`
 
@@ -5127,6 +5139,8 @@ type Fee struct {
 	Amount *float64 `json:"amount,omitempty"`
 
 	// Currency [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case.
+	//
+	// Examples: GBP
 	Currency *Currency `json:"currency,omitempty"`
 }
 
@@ -5172,6 +5186,8 @@ type IndicativeQuoteFee struct {
 	Breakdown *IndicativeQuoteFeeBreakdown `json:"breakdown,omitempty"`
 
 	// Currency [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case.
+	//
+	// Examples: GBP
 	Currency Currency `json:"currency"`
 }
 
@@ -5210,6 +5226,8 @@ type IndicativeQuoteRequest struct {
 	ChargeBearer *ChargeBearer `json:"charge_bearer,omitempty"`
 
 	// Currency [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case.
+	//
+	// Examples: GBP
 	Currency Currency `json:"currency"`
 
 	// ExchangeReasonCode The reason code for the exchange.
@@ -5378,6 +5396,8 @@ type Money struct {
 	Amount float64 `json:"amount"`
 
 	// Currency [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case.
+	//
+	// Examples: GBP
 	Currency Currency `json:"currency"`
 }
 
@@ -5446,6 +5466,8 @@ type PaymentInfo struct {
 	Amount    AmountWithCurrency `json:"amount"`
 
 	// Currency [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case.
+	//
+	// Examples: GBP
 	Currency *Currency `json:"currency,omitempty"`
 
 	// CurrentChargeOptions The explanation of conversion process.
@@ -5556,6 +5578,8 @@ type PaymentRequest struct {
 	ChargeBearer *PaymentRequestChargeBearer `json:"charge_bearer,omitempty"`
 
 	// Currency [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case.
+	//
+	// Examples: GBP
 	Currency Currency `json:"currency"`
 
 	// Receiver The details of the transfer recipient.
@@ -5730,6 +5754,8 @@ type PayoutLink struct {
 	CreatedAt time.Time `json:"created_at"`
 
 	// Currency [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case.
+	//
+	// Examples: GBP
 	Currency Currency `json:"currency"`
 
 	// ExpiryDate The date and time after which the payout link expires in [ISO 8601 format](https://en.wikipedia.org/wiki/ISO_8601).
@@ -5889,6 +5915,8 @@ type PayoutLinkInitialProps struct {
 	CreatedAt time.Time `json:"created_at"`
 
 	// Currency [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case.
+	//
+	// Examples: GBP
 	Currency Currency `json:"currency"`
 
 	// ExpiryDate The date and time after which the payout link expires in [ISO 8601 format](https://en.wikipedia.org/wiki/ISO_8601).
@@ -6002,6 +6030,17 @@ type PayoutMethod string
 // Indicates whether the recipient is an individual or a company.
 type ProfileType string
 
+// RenameAccountRequest Request to update the name of an account.
+type RenameAccountRequest struct {
+	// Name The new name of the account.
+	// The name must contain at least one non-whitespace character and be unique among your accounts of the same account type in the same currency, including closed ones.
+	// Names are matched case-sensitively.
+	// An explicit `null` is rejected with `422`, because account names cannot be removed.
+	//
+	// Examples: Main GBP account
+	Name *string `json:"name"`
+}
+
 // ReplaceSupplierRecipientsRequest The new recipient mapping set for the supplier.
 type ReplaceSupplierRecipientsRequest struct {
 	// Reassign Set to `true` to move recipient mappings that conflict with the supplier's currency from another supplier to this one, instead of returning a conflict.
@@ -6043,17 +6082,25 @@ type SearchSuppliersRequest struct {
 		// CreatedAt The creation date range to filter by.
 		CreatedAt *struct {
 			// From The start of the creation date range to filter by (inclusive), in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format.
+			//
+			// Examples: 2026-01-01T00:00:00Z
 			From *time.Time `json:"from,omitempty"`
 
 			// To The end of the creation date range to filter by (inclusive), in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format.
+			//
+			// Examples: 2026-01-31T23:59:59Z
 			To *time.Time `json:"to,omitempty"`
 		} `json:"created_at,omitempty"`
 
 		// Currency Restricts the search to suppliers with the given currencies.
 		// The filter matches the currency assigned to the supplier, so suppliers that support multiple currencies are **not** matched.
-		Currency *[]CurrencyItem `json:"currency,omitempty"`
+		//
+		// Examples: ["GBP","EUR"]
+		Currency *[]Currency `json:"currency,omitempty"`
 
 		// Name The partial supplier name to search for. The match is case-insensitive.
+		//
+		// Examples: office
 		Name string `json:"name"`
 	} `json:"filter"`
 
@@ -6070,6 +6117,8 @@ type SimpleFee struct {
 	Amount float64 `json:"amount"`
 
 	// Currency [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case.
+	//
+	// Examples: GBP
 	Currency Currency `json:"currency"`
 }
 
@@ -6211,6 +6260,8 @@ type Statement struct {
 	Id openapi_types.UUID `json:"id"`
 
 	// Location Relative download path of the generated file. Present only when the statement is `completed`.
+	//
+	// Examples: /api/1.0/statements/3fa85f64-5717-4562-b3fc-2c963f66afa6/content
 	Location *string `json:"location,omitempty"`
 
 	// Status Current status of the statement.
@@ -6223,6 +6274,8 @@ type Statement struct {
 
 	// Type Statement type, for example `transactions`, `accounts`, or `single_transaction`.
 	// Clients must tolerate additional values.
+	//
+	// Examples: transactions
 	Type string `json:"type"`
 
 	// UpdatedAt Date and time when the statement was last updated, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format.
@@ -6269,7 +6322,7 @@ type StatementPeriodTo = openapi_types.Date
 // SupplierConfigurationResponse The supplier creation configuration for your business.
 type SupplierConfigurationResponse struct {
 	// AvailableCurrencies The currencies that your business can use for suppliers.
-	AvailableCurrencies []CurrencyItem `json:"available_currencies"`
+	AvailableCurrencies []Currency `json:"available_currencies"`
 
 	// CurrencyRequired Indicates whether suppliers that you create must have a currency set.
 	// This is required for some accounting integrations, such as NetSuite, QuickBooks Online, Zoho Books, and Visma eAccounting.
@@ -6279,10 +6332,14 @@ type SupplierConfigurationResponse struct {
 // SupplierIntegration Details of the accounting integration that manages the supplier.
 type SupplierIntegration struct {
 	// Name The display name of the integration.
+	//
+	// Examples: NetSuite
 	Name string `json:"name"`
 
 	// Qualifier The identifier of the integration type that manages the supplier.
 	// For example, `NETSUITE`, `QUICKBOOKS_ONLINE`, `XERO2`, or `FREEAGENT`.
+	//
+	// Examples: NETSUITE
 	Qualifier string `json:"qualifier"`
 }
 
@@ -6290,6 +6347,8 @@ type SupplierIntegration struct {
 // For more details, [retrieve the specific supplier](https://developer.revolut.com/docs/api/business#get-supplier) by ID.
 type SupplierListItem struct {
 	// CreatedAt The date and time the supplier was created in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format.
+	//
+	// Examples: 2026-03-11T17:03:25.570942Z
 	CreatedAt time.Time `json:"created_at"`
 
 	// Currency The supplier's currency in [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) format.
@@ -6326,6 +6385,8 @@ type SupplierListItem struct {
 	State SupplierState `json:"state"`
 
 	// UpdatedAt The date and time the supplier was last updated in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format.
+	//
+	// Examples: 2026-03-11T17:03:25.570942Z
 	UpdatedAt time.Time `json:"updated_at"`
 }
 
@@ -6351,12 +6412,18 @@ type SupplierListResponse struct {
 // SupplierMember The team member who created the supplier.
 type SupplierMember struct {
 	// FirstName The first name of the team member.
+	//
+	// Examples: Laura
 	FirstName string `json:"first_name"`
 
 	// Id The ID of the team member.
+	//
+	// Examples: 5f2a9c8e-3b41-4d67-9e12-a7b8c3d4e5f6
 	Id openapi_types.UUID `json:"id"`
 
 	// LastName The last name of the team member.
+	//
+	// Examples: Novak
 	LastName string `json:"last_name"`
 }
 
@@ -6389,9 +6456,13 @@ type SupplierRecipient struct {
 // SupplierRecipientReference A reference to a recipient to map to a supplier.
 type SupplierRecipientReference struct {
 	// CounterpartyId The ID of your [counterparty](https://developer.revolut.com/docs/api/business#get-counterparty) that the recipient belongs to.
+	//
+	// Examples: 6a37383e-cfd3-4a2f-aa81-e3a6e6939efa
 	CounterpartyId openapi_types.UUID `json:"counterparty_id"`
 
 	// RecipientId The ID of the recipient (account or card) within the counterparty.
+	//
+	// Examples: 2a3520af-e6f7-416c-821e-0e83ffac1dfa
 	RecipientId openapi_types.UUID `json:"recipient_id"`
 
 	// RecipientType The type of the recipient.
@@ -6426,6 +6497,8 @@ type SupplierRecipientType string
 // SupplierResponse The details of a supplier.
 type SupplierResponse struct {
 	// CreatedAt The date and time the supplier was created in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format.
+	//
+	// Examples: 2026-03-11T17:03:25.570942Z
 	CreatedAt time.Time `json:"created_at"`
 
 	// Creator The details of the team member who created the supplier.
@@ -6454,6 +6527,8 @@ type SupplierResponse struct {
 	Integration *SupplierIntegration `json:"integration,omitempty"`
 
 	// ManualOverrideEmail The manually added contact email override set for the supplier.
+	//
+	// Examples: officesupplies@example.com
 	ManualOverrideEmail *openapi_types.Email `json:"manual_override_email,omitempty"`
 
 	// MultiCurrencySupported Indicates whether the supplier can be mapped to recipients in more than one currency.
@@ -6477,6 +6552,8 @@ type SupplierResponse struct {
 	State SupplierState `json:"state"`
 
 	// UpdatedAt The date and time the supplier was last updated in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format.
+	//
+	// Examples: 2026-03-11T17:03:25.570942Z
 	UpdatedAt time.Time `json:"updated_at"`
 }
 
@@ -6682,10 +6759,14 @@ type TransactionLeg struct {
 	BillAmount *float64 `json:"bill_amount,omitempty"`
 
 	// BillCurrency [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case.
+	//
+	// Examples: GBP
 	BillCurrency *Currency                `json:"bill_currency,omitempty"`
 	Counterparty *TransactionCounterparty `json:"counterparty,omitempty"`
 
 	// Currency [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case.
+	//
+	// Examples: GBP
 	Currency Currency `json:"currency"`
 
 	// Description The transaction leg purpose.
@@ -6751,6 +6832,8 @@ type TransactionPaymentRequest struct {
 	ChargeBearer *ChargeBearer `json:"charge_bearer,omitempty"`
 
 	// Currency [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case.
+	//
+	// Examples: GBP
 	Currency Currency `json:"currency"`
 
 	// ExchangeReasonCode The reason code for the exchange.
@@ -6867,6 +6950,8 @@ type TransferReason struct {
 	Country CountryCode `json:"country"`
 
 	// Currency [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case.
+	//
+	// Examples: GBP
 	Currency Currency `json:"currency"`
 
 	// Description The description of the given transfer reason.
@@ -6893,6 +6978,8 @@ type TransferRequest struct {
 	Amount float64 `json:"amount"`
 
 	// Currency [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case.
+	//
+	// Examples: GBP
 	Currency Currency `json:"currency"`
 
 	// Reference The reference for the funds transfer.
@@ -7010,6 +7097,8 @@ type UpdateDraftPaymentRequest struct {
 	ChargeBearer *UpdateDraftPaymentRequestChargeBearer `json:"charge_bearer,omitempty"`
 
 	// Currency [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case.
+	//
+	// Examples: GBP
 	Currency *Currency `json:"currency,omitempty"`
 
 	// Receiver The details of the transfer recipient.
@@ -7075,6 +7164,8 @@ type UpdateSupplierRequest struct {
 	Email *openapi_types.Email `json:"email,omitempty"`
 
 	// Name The new name of the supplier. Must be unique among your active suppliers.
+	//
+	// Examples: Office Supplies International Ltd
 	Name *string `json:"name,omitempty"`
 }
 
@@ -7206,6 +7297,12 @@ type ConflictIdempotencyKeyInUse = ErrorV2
 // Forbidden defines model for Forbidden.
 type Forbidden = Error
 
+// ForbiddenAccountsRead defines model for ForbiddenAccountsRead.
+type ForbiddenAccountsRead = Error
+
+// ForbiddenAccountsWrite defines model for ForbiddenAccountsWrite.
+type ForbiddenAccountsWrite = Error
+
 // ForbiddenAnalytics An error response.
 type ForbiddenAnalytics = ErrorV2
 
@@ -7279,6 +7376,45 @@ type GetAccountingCategoriesParams struct {
 	// To get the next page of results, use `page_token`.
 	Limit     *Limit              `form:"limit,omitempty" json:"limit,omitempty"`
 	PageToken *PageTokenParameter `form:"page_token,omitempty" json:"page_token,omitempty"`
+}
+
+// GetAccountsParams defines parameters for GetAccounts.
+type GetAccountsParams struct {
+	// AccountType Filters the accounts by type.
+	// Only accounts of the given types are returned.
+	// To specify multiple values, follow this pattern: `account_type={VALUE1}&account_type={VALUE2}`.
+	//
+	// Known values include:
+	//
+	// | Value | Description |
+	// | ----- | ----------- |
+	// | **`current`** | Standard account for everyday spending and transfers. |
+	// | **`merchant`** | Account for receiving payments as a [merchant](https://developer.revolut.com/docs/guides/merchant/introduction), for example from sales, invoices, and payment requests. |
+	// | **`savings`** | Savings account, such as a vault or cashback account. |
+	// | **`credit`** | Account associated with a credit card. |
+	// | **`debt`** | Account holding funds blocked or collected on behalf of a government authority. The account holder can't use these funds, and they contribute to the total negative balance. |
+	// | **`blocking`** | Account holding funds temporarily blocked during a compliance review. |
+	// | **`other`** | Any account type not covered by the above categories. |
+	//
+	// Additional values may be added.
+	//
+	// Managed savings products are never returned by this endpoint, so `savings` matches only standard savings-type accounts.
+	AccountType *[]string `form:"account_type,omitempty" json:"account_type,omitempty"`
+
+	// Currency Filters the accounts by currency.
+	// Only accounts in the given currency are returned.
+	Currency *AccountCurrency `form:"currency,omitempty" json:"currency,omitempty"`
+}
+
+// CreateAccountParams defines parameters for CreateAccount.
+type CreateAccountParams struct {
+	// IdempotencyKey A unique key for this account creation, provided as a UUID and scoped to your business.
+	// Each key can create only one account.
+	// Retrying the request with the same key and the same payload returns the originally created account.
+	// Reusing a key with a different payload returns a `409` error.
+	// Keys are retained for 7 days.
+	// Failed requests do not consume the key.
+	IdempotencyKey openapi_types.UUID `json:"Idempotency-Key"`
 }
 
 // GetCardInvitationsParams defines parameters for GetCardInvitations.
@@ -7910,6 +8046,8 @@ type SimulateTopUpJSONBody struct {
 	Amount float64 `json:"amount"`
 
 	// Currency The currency of the account that you want to top up.
+	//
+	// Examples: GBP
 	Currency Currency `json:"currency"`
 
 	// Reference A short description for your top up.
@@ -7995,7 +8133,7 @@ type GetSuppliersParams struct {
 	// Currency Retrieves suppliers filtered by the specified currencies.
 	// The filter matches the currency assigned to the supplier, so suppliers that support multiple currencies are **not** matched.
 	// To specify multiple values, follow this pattern: `currency={VALUE1}&currency={VALUE2}`.
-	Currency *[]CurrencyItem `form:"currency,omitempty" json:"currency,omitempty"`
+	Currency *[]Currency `form:"currency,omitempty" json:"currency,omitempty"`
 
 	// CounterpartyId The ID of the counterparty whose recipients you want to look up.
 	// Must be provided together with `recipient_id` and `recipient_type`.
@@ -8197,6 +8335,15 @@ type CreateAccountingCategoryJSONRequestBody = CreateAccountingCategoryRequest
 
 // UpdateAccountingCategoryJSONRequestBody defines body for UpdateAccountingCategory for application/json ContentType.
 type UpdateAccountingCategoryJSONRequestBody = UpdateAccountingCategoryRequest
+
+// CreateAccountJSONRequestBody defines body for CreateAccount for application/json ContentType.
+type CreateAccountJSONRequestBody = CreateAccountRequest
+
+// RenameAccountJSONRequestBody defines body for RenameAccount for application/json ContentType.
+type RenameAccountJSONRequestBody = RenameAccountRequest
+
+// RenameAccountApplicationMergePatchPlusJSONRequestBody defines body for RenameAccount for application/merge-patch+json ContentType.
+type RenameAccountApplicationMergePatchPlusJSONRequestBody = RenameAccountRequest
 
 // SearchCashflowJSONRequestBody defines body for SearchCashflow for application/json ContentType.
 type SearchCashflowJSONRequestBody = AnalyticsCashflowSearchRequest
@@ -9283,7 +9430,7 @@ type ClientInterface interface {
 	//
 	// Get a list of all your accounts.
 	//
-	// For more information, see the guides: [Get your account details](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-your-accounts).
+	// For more information, see the guides: [Manage your accounts](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-your-accounts).
 	//
 	// ### Required API key permissions
 	// To call this endpoint, your API key must have the following permissions (scopes):
@@ -9295,14 +9442,69 @@ type ClientInterface interface {
 	// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
 	//
 	// Corresponds with GET /accounts (the `GetAccounts` operationId).
-	GetAccounts(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+	GetAccounts(ctx context.Context, params *GetAccountsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateAccountWithBody Create an account
+	//
+	// Create a new account in the specified currency.
+	//
+	// You can only create `current` accounts with this endpoint.
+	// The account name must be unique among your current accounts in that currency, including closed ones, and names are matched case-sensitively.
+	//
+	// In some jurisdictions and some cases, when the requested currency differs from your business's base currency, an additional `current` account in the base currency may also be created, named `<name> - <base currency>`.
+	// The response always describes only the requested account — the additional account, if created, is visible in the [account list](https://developer.revolut.com/docs/api/business#get-accounts).
+	//
+	// The operation is [idempotent](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-your-accounts#idempotency).
+	// See the `Idempotency-Key` header parameter.
+	//
+	// ### Required API key permissions
+	// To call this endpoint, your API key must have the following permissions (scopes):
+	//
+	// | Product | Resource | Permission | Mapped scope |
+	// |---------|----------|-------------|--------------|
+	// | **Accounts** | Accounts | Write | `accounts:write` |
+	//
+	// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /accounts (the `CreateAccount` operationId).
+	CreateAccountWithBody(ctx context.Context, params *CreateAccountParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateAccount Create an account
+	//
+	// Create a new account in the specified currency.
+	//
+	// You can only create `current` accounts with this endpoint.
+	// The account name must be unique among your current accounts in that currency, including closed ones, and names are matched case-sensitively.
+	//
+	// In some jurisdictions and some cases, when the requested currency differs from your business's base currency, an additional `current` account in the base currency may also be created, named `<name> - <base currency>`.
+	// The response always describes only the requested account — the additional account, if created, is visible in the [account list](https://developer.revolut.com/docs/api/business#get-accounts).
+	//
+	// The operation is [idempotent](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-your-accounts#idempotency).
+	// See the `Idempotency-Key` header parameter.
+	//
+	// ### Required API key permissions
+	// To call this endpoint, your API key must have the following permissions (scopes):
+	//
+	// | Product | Resource | Permission | Mapped scope |
+	// |---------|----------|-------------|--------------|
+	// | **Accounts** | Accounts | Write | `accounts:write` |
+	//
+	// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /accounts (the `CreateAccount` operationId).
+	CreateAccount(ctx context.Context, params *CreateAccountParams, body CreateAccountJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetAccount Retrieve an account
 	//
-	// Get the information about one of your accounts.
-	// Specify the account by its ID.
+	// Get the information about the account specified by its ID.
 	//
-	// For more information, see the guides: [Get your account details](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-your-accounts).
+	// Unlike the [list of accounts](https://developer.revolut.com/docs/api/business#get-accounts), this operation also returns closed accounts, with `closed` reporting `true`.
+	//
+	// For more information, see the guides: [Manage your accounts](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-your-accounts).
 	//
 	// ### Required API key permissions
 	// To call this endpoint, your API key must have the following permissions (scopes):
@@ -9316,12 +9518,101 @@ type ClientInterface interface {
 	// Corresponds with GET /accounts/{account_id} (the `GetAccount` operationId).
 	GetAccount(ctx context.Context, accountId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// RenameAccountWithBody Update an account
+	//
+	// Update the name of the account specified by its ID.
+	//
+	// :::note
+	// Savings, debt, salary funding, and cryptocurrency accounts cannot be renamed.
+	// :::
+	//
+	// The request body uses [JSON Merge Patch](https://datatracker.ietf.org/doc/html/rfc7386) semantics.
+	// An empty body is rejected with `400`, and an explicit `null` for `name` is rejected with `422`, because account names cannot be removed.
+	//
+	// Closed accounts can be renamed.
+	// The name must be unique among your accounts of the same account type in the same currency, including closed ones, and names are matched case-sensitively.
+	// The operation is [idempotent](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-your-accounts#idempotency).
+	// Renaming an account to the name it already has succeeds with a `204` response and leaves the account unchanged.
+	//
+	// ### Required API key permissions
+	// To call this endpoint, your API key must have the following permissions (scopes):
+	//
+	// | Product | Resource | Permission | Mapped scope |
+	// |---------|----------|-------------|--------------|
+	// | **Accounts** | Accounts | Write | `accounts:write` |
+	//
+	// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PATCH /accounts/{account_id} (the `RenameAccount` operationId).
+	RenameAccountWithBody(ctx context.Context, accountId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// RenameAccount Update an account
+	//
+	// Update the name of the account specified by its ID.
+	//
+	// :::note
+	// Savings, debt, salary funding, and cryptocurrency accounts cannot be renamed.
+	// :::
+	//
+	// The request body uses [JSON Merge Patch](https://datatracker.ietf.org/doc/html/rfc7386) semantics.
+	// An empty body is rejected with `400`, and an explicit `null` for `name` is rejected with `422`, because account names cannot be removed.
+	//
+	// Closed accounts can be renamed.
+	// The name must be unique among your accounts of the same account type in the same currency, including closed ones, and names are matched case-sensitively.
+	// The operation is [idempotent](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-your-accounts#idempotency).
+	// Renaming an account to the name it already has succeeds with a `204` response and leaves the account unchanged.
+	//
+	// ### Required API key permissions
+	// To call this endpoint, your API key must have the following permissions (scopes):
+	//
+	// | Product | Resource | Permission | Mapped scope |
+	// |---------|----------|-------------|--------------|
+	// | **Accounts** | Accounts | Write | `accounts:write` |
+	//
+	// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PATCH /accounts/{account_id} (the `RenameAccount` operationId).
+	RenameAccount(ctx context.Context, accountId openapi_types.UUID, body RenameAccountJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// RenameAccountWithApplicationMergePatchPlusJSONBody Update an account
+	//
+	// Update the name of the account specified by its ID.
+	//
+	// :::note
+	// Savings, debt, salary funding, and cryptocurrency accounts cannot be renamed.
+	// :::
+	//
+	// The request body uses [JSON Merge Patch](https://datatracker.ietf.org/doc/html/rfc7386) semantics.
+	// An empty body is rejected with `400`, and an explicit `null` for `name` is rejected with `422`, because account names cannot be removed.
+	//
+	// Closed accounts can be renamed.
+	// The name must be unique among your accounts of the same account type in the same currency, including closed ones, and names are matched case-sensitively.
+	// The operation is [idempotent](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-your-accounts#idempotency).
+	// Renaming an account to the name it already has succeeds with a `204` response and leaves the account unchanged.
+	//
+	// ### Required API key permissions
+	// To call this endpoint, your API key must have the following permissions (scopes):
+	//
+	// | Product | Resource | Permission | Mapped scope |
+	// |---------|----------|-------------|--------------|
+	// | **Accounts** | Accounts | Write | `accounts:write` |
+	//
+	// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+	//
+	// Takes a body of the `application/merge-patch+json` content type.
+	//
+	// Corresponds with PATCH /accounts/{account_id} (the `RenameAccount` operationId).
+	RenameAccountWithApplicationMergePatchPlusJSONBody(ctx context.Context, accountId openapi_types.UUID, body RenameAccountApplicationMergePatchPlusJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// GetAccountDetails Retrieve account's full bank details
 	//
-	// Get all the bank details of one of your accounts.
-	// Specify the account by its ID.
+	// Get all the bank details of the account specified by its ID.
 	//
-	// For more information, see the guides: [Get your account details](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-your-accounts).
+	// For more information, see the guides: [Manage your accounts](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-your-accounts).
 	//
 	// ### Required API key permissions
 	// To call this endpoint, your API key must have the following permissions (scopes):
@@ -9334,6 +9625,121 @@ type ClientInterface interface {
 	//
 	// Corresponds with GET /accounts/{account_id}/bank-details (the `GetAccountDetails` operationId).
 	GetAccountDetails(ctx context.Context, accountId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CloseAccount Close an account
+	//
+	// Close the account specified by its ID.
+	//
+	// :::note
+	// Savings, debt, salary funding, and cryptocurrency accounts cannot be closed.
+	// :::
+	//
+	// :::warning
+	// Closing cannot be undone.
+	// :::
+	//
+	// The account balance must be zero, there must be no pending transactions, the account must not be restricted, it must not belong to an account group with debt, and it must not be the default account of your business.
+	// If it is a current account in your business’s base currency, another current account in that currency must remain active.
+	//
+	// A closed account is excluded from the account list, can no longer be enabled, disabled, or set as the default account, and remains retrievable individually by ID with `closed` reporting `true`.
+	// Closing also triggers deletion of payment drafts funded by this account that are still in the `created` state.
+	//
+	// The operation is [idempotent](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-your-accounts#idempotency).
+	// If the account is already closed, the operation succeeds with a `204` response and the account is left unchanged.
+	//
+	// ### Required API key permissions
+	// To call this endpoint, your API key must have the following permissions (scopes):
+	//
+	// | Product | Resource | Permission | Mapped scope |
+	// |---------|----------|-------------|--------------|
+	// | **Accounts** | Accounts | Write | `accounts:write` |
+	//
+	// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+	//
+	// Corresponds with POST /accounts/{account_id}/close (the `CloseAccount` operationId).
+	CloseAccount(ctx context.Context, accountId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DisableAccount Disable an account
+	//
+	// Disable the account specified by its ID.
+	//
+	// :::note
+	// Savings, debt, salary funding, and cryptocurrency accounts cannot be disabled.
+	// :::
+	//
+	// Disabling takes the account out of use without closing it.
+	// The account keeps its name, balance, and details, remains visible when retrieved by ID and in the account list, and can be re-enabled later unless it's closed.
+	// A disabled account cannot be used for outgoing transfers.
+	// Disabling does not delete payment drafts or prevent incoming payments.
+	// Previously authorised card payments may still settle.
+	//
+	// Only accounts in the `active` state can be disabled.
+	// Additionally, you can't disable:
+	// - The default account of your business.
+	// - The last account in your business's base currency.
+	// - An account used in an active FX forward contract or with active FX orders.
+	//
+	// The operation is [idempotent](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-your-accounts#idempotency).
+	// If the account is already disabled, the operation succeeds with a `204` response and the account is left unchanged.
+	//
+	// ### Required API key permissions
+	// To call this endpoint, your API key must have the following permissions (scopes):
+	//
+	// | Product | Resource | Permission | Mapped scope |
+	// |---------|----------|-------------|--------------|
+	// | **Accounts** | Accounts | Write | `accounts:write` |
+	//
+	// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+	//
+	// Corresponds with POST /accounts/{account_id}/disable (the `DisableAccount` operationId).
+	DisableAccount(ctx context.Context, accountId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// EnableAccount Enable an account
+	//
+	// Enable the previously disabled account specified by its ID.
+	//
+	// :::note
+	// - Savings, debt, salary funding, and cryptocurrency accounts cannot be enabled.
+	// - Accounts in deprecated currencies cannot be enabled.
+	// - Closed accounts cannot be enabled.
+	// :::
+	//
+	// The operation is [idempotent](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-your-accounts#idempotency).
+	// If the account is already enabled, the operation succeeds with a `204` response and the account is left unchanged.
+	//
+	// ### Required API key permissions
+	// To call this endpoint, your API key must have the following permissions (scopes):
+	//
+	// | Product | Resource | Permission | Mapped scope |
+	// |---------|----------|-------------|--------------|
+	// | **Accounts** | Accounts | Write | `accounts:write` |
+	//
+	// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+	//
+	// Corresponds with POST /accounts/{account_id}/enable (the `EnableAccount` operationId).
+	EnableAccount(ctx context.Context, accountId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SetDefaultAccount Set an account as default
+	//
+	// Set the account specified by its ID as the default account of your business.
+	//
+	// Only active current accounts in fiat currencies can be set as default.
+	// The default account is used for business plan fees and applicable app charges.
+	//
+	// The operation is [idempotent](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-your-accounts#idempotency).
+	// If the account is already the default account of your business, the operation succeeds with a `204` response and the account is left unchanged.
+	//
+	// ### Required API key permissions
+	// To call this endpoint, your API key must have the following permissions (scopes):
+	//
+	// | Product | Resource | Permission | Mapped scope |
+	// |---------|----------|-------------|--------------|
+	// | **Accounts** | Accounts | Write | `accounts:write` |
+	//
+	// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+	//
+	// Corresponds with POST /accounts/{account_id}/set-default (the `SetDefaultAccount` operationId).
+	SetDefaultAccount(ctx context.Context, accountId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// SearchCashflowWithBody Search cashflow reports
 	//
@@ -13861,7 +14267,7 @@ func (c *Client) UpdateAccountingCategory(ctx context.Context, accountingCategor
 //
 // Get a list of all your accounts.
 //
-// For more information, see the guides: [Get your account details](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-your-accounts).
+// For more information, see the guides: [Manage your accounts](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-your-accounts).
 //
 // ### Required API key permissions
 // To call this endpoint, your API key must have the following permissions (scopes):
@@ -13873,8 +14279,82 @@ func (c *Client) UpdateAccountingCategory(ctx context.Context, accountingCategor
 // For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
 //
 // Corresponds with GET /accounts (the `GetAccounts` operationId).
-func (c *Client) GetAccounts(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGetAccountsRequest(c.Server)
+func (c *Client) GetAccounts(ctx context.Context, params *GetAccountsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetAccountsRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateAccountWithBody Create an account
+//
+// Create a new account in the specified currency.
+//
+// You can only create `current` accounts with this endpoint.
+// The account name must be unique among your current accounts in that currency, including closed ones, and names are matched case-sensitively.
+//
+// In some jurisdictions and some cases, when the requested currency differs from your business's base currency, an additional `current` account in the base currency may also be created, named `<name> - <base currency>`.
+// The response always describes only the requested account — the additional account, if created, is visible in the [account list](https://developer.revolut.com/docs/api/business#get-accounts).
+//
+// The operation is [idempotent](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-your-accounts#idempotency).
+// See the `Idempotency-Key` header parameter.
+//
+// ### Required API key permissions
+// To call this endpoint, your API key must have the following permissions (scopes):
+//
+// | Product | Resource | Permission | Mapped scope |
+// |---------|----------|-------------|--------------|
+// | **Accounts** | Accounts | Write | `accounts:write` |
+//
+// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /accounts (the `CreateAccount` operationId).
+func (c *Client) CreateAccountWithBody(ctx context.Context, params *CreateAccountParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateAccountRequestWithBody(c.Server, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateAccount Create an account
+//
+// Create a new account in the specified currency.
+//
+// You can only create `current` accounts with this endpoint.
+// The account name must be unique among your current accounts in that currency, including closed ones, and names are matched case-sensitively.
+//
+// In some jurisdictions and some cases, when the requested currency differs from your business's base currency, an additional `current` account in the base currency may also be created, named `<name> - <base currency>`.
+// The response always describes only the requested account — the additional account, if created, is visible in the [account list](https://developer.revolut.com/docs/api/business#get-accounts).
+//
+// The operation is [idempotent](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-your-accounts#idempotency).
+// See the `Idempotency-Key` header parameter.
+//
+// ### Required API key permissions
+// To call this endpoint, your API key must have the following permissions (scopes):
+//
+// | Product | Resource | Permission | Mapped scope |
+// |---------|----------|-------------|--------------|
+// | **Accounts** | Accounts | Write | `accounts:write` |
+//
+// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /accounts (the `CreateAccount` operationId).
+func (c *Client) CreateAccount(ctx context.Context, params *CreateAccountParams, body CreateAccountJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateAccountRequest(c.Server, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -13887,10 +14367,11 @@ func (c *Client) GetAccounts(ctx context.Context, reqEditors ...RequestEditorFn)
 
 // GetAccount Retrieve an account
 //
-// Get the information about one of your accounts.
-// Specify the account by its ID.
+// Get the information about the account specified by its ID.
 //
-// For more information, see the guides: [Get your account details](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-your-accounts).
+// Unlike the [list of accounts](https://developer.revolut.com/docs/api/business#get-accounts), this operation also returns closed accounts, with `closed` reporting `true`.
+//
+// For more information, see the guides: [Manage your accounts](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-your-accounts).
 //
 // ### Required API key permissions
 // To call this endpoint, your API key must have the following permissions (scopes):
@@ -13914,12 +14395,131 @@ func (c *Client) GetAccount(ctx context.Context, accountId openapi_types.UUID, r
 	return c.Client.Do(req)
 }
 
+// RenameAccountWithBody Update an account
+//
+// Update the name of the account specified by its ID.
+//
+// :::note
+// Savings, debt, salary funding, and cryptocurrency accounts cannot be renamed.
+// :::
+//
+// The request body uses [JSON Merge Patch](https://datatracker.ietf.org/doc/html/rfc7386) semantics.
+// An empty body is rejected with `400`, and an explicit `null` for `name` is rejected with `422`, because account names cannot be removed.
+//
+// Closed accounts can be renamed.
+// The name must be unique among your accounts of the same account type in the same currency, including closed ones, and names are matched case-sensitively.
+// The operation is [idempotent](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-your-accounts#idempotency).
+// Renaming an account to the name it already has succeeds with a `204` response and leaves the account unchanged.
+//
+// ### Required API key permissions
+// To call this endpoint, your API key must have the following permissions (scopes):
+//
+// | Product | Resource | Permission | Mapped scope |
+// |---------|----------|-------------|--------------|
+// | **Accounts** | Accounts | Write | `accounts:write` |
+//
+// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PATCH /accounts/{account_id} (the `RenameAccount` operationId).
+func (c *Client) RenameAccountWithBody(ctx context.Context, accountId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRenameAccountRequestWithBody(c.Server, accountId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// RenameAccount Update an account
+//
+// Update the name of the account specified by its ID.
+//
+// :::note
+// Savings, debt, salary funding, and cryptocurrency accounts cannot be renamed.
+// :::
+//
+// The request body uses [JSON Merge Patch](https://datatracker.ietf.org/doc/html/rfc7386) semantics.
+// An empty body is rejected with `400`, and an explicit `null` for `name` is rejected with `422`, because account names cannot be removed.
+//
+// Closed accounts can be renamed.
+// The name must be unique among your accounts of the same account type in the same currency, including closed ones, and names are matched case-sensitively.
+// The operation is [idempotent](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-your-accounts#idempotency).
+// Renaming an account to the name it already has succeeds with a `204` response and leaves the account unchanged.
+//
+// ### Required API key permissions
+// To call this endpoint, your API key must have the following permissions (scopes):
+//
+// | Product | Resource | Permission | Mapped scope |
+// |---------|----------|-------------|--------------|
+// | **Accounts** | Accounts | Write | `accounts:write` |
+//
+// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PATCH /accounts/{account_id} (the `RenameAccount` operationId).
+func (c *Client) RenameAccount(ctx context.Context, accountId openapi_types.UUID, body RenameAccountJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRenameAccountRequest(c.Server, accountId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// RenameAccountWithApplicationMergePatchPlusJSONBody Update an account
+//
+// Update the name of the account specified by its ID.
+//
+// :::note
+// Savings, debt, salary funding, and cryptocurrency accounts cannot be renamed.
+// :::
+//
+// The request body uses [JSON Merge Patch](https://datatracker.ietf.org/doc/html/rfc7386) semantics.
+// An empty body is rejected with `400`, and an explicit `null` for `name` is rejected with `422`, because account names cannot be removed.
+//
+// Closed accounts can be renamed.
+// The name must be unique among your accounts of the same account type in the same currency, including closed ones, and names are matched case-sensitively.
+// The operation is [idempotent](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-your-accounts#idempotency).
+// Renaming an account to the name it already has succeeds with a `204` response and leaves the account unchanged.
+//
+// ### Required API key permissions
+// To call this endpoint, your API key must have the following permissions (scopes):
+//
+// | Product | Resource | Permission | Mapped scope |
+// |---------|----------|-------------|--------------|
+// | **Accounts** | Accounts | Write | `accounts:write` |
+//
+// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+//
+// Takes a body of the `application/merge-patch+json` content type.
+//
+// Corresponds with PATCH /accounts/{account_id} (the `RenameAccount` operationId).
+func (c *Client) RenameAccountWithApplicationMergePatchPlusJSONBody(ctx context.Context, accountId openapi_types.UUID, body RenameAccountApplicationMergePatchPlusJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRenameAccountRequestWithApplicationMergePatchPlusJSONBody(c.Server, accountId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // GetAccountDetails Retrieve account's full bank details
 //
-// Get all the bank details of one of your accounts.
-// Specify the account by its ID.
+// Get all the bank details of the account specified by its ID.
 //
-// For more information, see the guides: [Get your account details](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-your-accounts).
+// For more information, see the guides: [Manage your accounts](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-your-accounts).
 //
 // ### Required API key permissions
 // To call this endpoint, your API key must have the following permissions (scopes):
@@ -13933,6 +14533,161 @@ func (c *Client) GetAccount(ctx context.Context, accountId openapi_types.UUID, r
 // Corresponds with GET /accounts/{account_id}/bank-details (the `GetAccountDetails` operationId).
 func (c *Client) GetAccountDetails(ctx context.Context, accountId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetAccountDetailsRequest(c.Server, accountId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CloseAccount Close an account
+//
+// Close the account specified by its ID.
+//
+// :::note
+// Savings, debt, salary funding, and cryptocurrency accounts cannot be closed.
+// :::
+//
+// :::warning
+// Closing cannot be undone.
+// :::
+//
+// The account balance must be zero, there must be no pending transactions, the account must not be restricted, it must not belong to an account group with debt, and it must not be the default account of your business.
+// If it is a current account in your business’s base currency, another current account in that currency must remain active.
+//
+// A closed account is excluded from the account list, can no longer be enabled, disabled, or set as the default account, and remains retrievable individually by ID with `closed` reporting `true`.
+// Closing also triggers deletion of payment drafts funded by this account that are still in the `created` state.
+//
+// The operation is [idempotent](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-your-accounts#idempotency).
+// If the account is already closed, the operation succeeds with a `204` response and the account is left unchanged.
+//
+// ### Required API key permissions
+// To call this endpoint, your API key must have the following permissions (scopes):
+//
+// | Product | Resource | Permission | Mapped scope |
+// |---------|----------|-------------|--------------|
+// | **Accounts** | Accounts | Write | `accounts:write` |
+//
+// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+//
+// Corresponds with POST /accounts/{account_id}/close (the `CloseAccount` operationId).
+func (c *Client) CloseAccount(ctx context.Context, accountId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCloseAccountRequest(c.Server, accountId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// DisableAccount Disable an account
+//
+// Disable the account specified by its ID.
+//
+// :::note
+// Savings, debt, salary funding, and cryptocurrency accounts cannot be disabled.
+// :::
+//
+// Disabling takes the account out of use without closing it.
+// The account keeps its name, balance, and details, remains visible when retrieved by ID and in the account list, and can be re-enabled later unless it's closed.
+// A disabled account cannot be used for outgoing transfers.
+// Disabling does not delete payment drafts or prevent incoming payments.
+// Previously authorised card payments may still settle.
+//
+// Only accounts in the `active` state can be disabled.
+// Additionally, you can't disable:
+// - The default account of your business.
+// - The last account in your business's base currency.
+// - An account used in an active FX forward contract or with active FX orders.
+//
+// The operation is [idempotent](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-your-accounts#idempotency).
+// If the account is already disabled, the operation succeeds with a `204` response and the account is left unchanged.
+//
+// ### Required API key permissions
+// To call this endpoint, your API key must have the following permissions (scopes):
+//
+// | Product | Resource | Permission | Mapped scope |
+// |---------|----------|-------------|--------------|
+// | **Accounts** | Accounts | Write | `accounts:write` |
+//
+// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+//
+// Corresponds with POST /accounts/{account_id}/disable (the `DisableAccount` operationId).
+func (c *Client) DisableAccount(ctx context.Context, accountId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDisableAccountRequest(c.Server, accountId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// EnableAccount Enable an account
+//
+// Enable the previously disabled account specified by its ID.
+//
+// :::note
+// - Savings, debt, salary funding, and cryptocurrency accounts cannot be enabled.
+// - Accounts in deprecated currencies cannot be enabled.
+// - Closed accounts cannot be enabled.
+// :::
+//
+// The operation is [idempotent](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-your-accounts#idempotency).
+// If the account is already enabled, the operation succeeds with a `204` response and the account is left unchanged.
+//
+// ### Required API key permissions
+// To call this endpoint, your API key must have the following permissions (scopes):
+//
+// | Product | Resource | Permission | Mapped scope |
+// |---------|----------|-------------|--------------|
+// | **Accounts** | Accounts | Write | `accounts:write` |
+//
+// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+//
+// Corresponds with POST /accounts/{account_id}/enable (the `EnableAccount` operationId).
+func (c *Client) EnableAccount(ctx context.Context, accountId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewEnableAccountRequest(c.Server, accountId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SetDefaultAccount Set an account as default
+//
+// Set the account specified by its ID as the default account of your business.
+//
+// Only active current accounts in fiat currencies can be set as default.
+// The default account is used for business plan fees and applicable app charges.
+//
+// The operation is [idempotent](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-your-accounts#idempotency).
+// If the account is already the default account of your business, the operation succeeds with a `204` response and the account is left unchanged.
+//
+// ### Required API key permissions
+// To call this endpoint, your API key must have the following permissions (scopes):
+//
+// | Product | Resource | Permission | Mapped scope |
+// |---------|----------|-------------|--------------|
+// | **Accounts** | Accounts | Write | `accounts:write` |
+//
+// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+//
+// Corresponds with POST /accounts/{account_id}/set-default (the `SetDefaultAccount` operationId).
+func (c *Client) SetDefaultAccount(ctx context.Context, accountId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSetDefaultAccountRequest(c.Server, accountId)
 	if err != nil {
 		return nil, err
 	}
@@ -20010,7 +20765,7 @@ func NewUpdateAccountingCategoryRequestWithBody(server string, accountingCategor
 }
 
 // NewGetAccountsRequest constructs an http.Request for the GetAccounts method
-func NewGetAccountsRequest(server string) (*http.Request, error) {
+func NewGetAccountsRequest(server string, params *GetAccountsParams) (*http.Request, error) {
 	var err error
 
 	serverURL, err := url.Parse(server)
@@ -20028,9 +20783,101 @@ func NewGetAccountsRequest(server string) (*http.Request, error) {
 		return nil, err
 	}
 
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.AccountType != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "account_type", *params.AccountType, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "array", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Currency != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "currency", *params.Currency, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
 	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
 	if err != nil {
 		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewCreateAccountRequest calls the generic CreateAccount builder with application/json body
+func NewCreateAccountRequest(server string, params *CreateAccountParams, body CreateAccountJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewCreateAccountRequestWithBody(server, params, "application/json", bodyReader)
+}
+
+// NewCreateAccountRequestWithBody constructs an http.Request for the CreateAccount method, with any body, and a specified content type
+func NewCreateAccountRequestWithBody(server string, params *CreateAccountParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/accounts")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Idempotency-Key", params.IdempotencyKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: "uuid"})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("Idempotency-Key", headerParam0)
+
 	}
 
 	return req, nil
@@ -20070,6 +20917,64 @@ func NewGetAccountRequest(server string, accountId openapi_types.UUID) (*http.Re
 	return req, nil
 }
 
+// NewRenameAccountRequest calls the generic RenameAccount builder with application/json body
+func NewRenameAccountRequest(server string, accountId openapi_types.UUID, body RenameAccountJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewRenameAccountRequestWithBody(server, accountId, "application/json", bodyReader)
+}
+
+// NewRenameAccountRequestWithApplicationMergePatchPlusJSONBody calls the generic RenameAccount builder with application/merge-patch+json body
+func NewRenameAccountRequestWithApplicationMergePatchPlusJSONBody(server string, accountId openapi_types.UUID, body RenameAccountApplicationMergePatchPlusJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewRenameAccountRequestWithBody(server, accountId, "application/merge-patch+json", bodyReader)
+}
+
+// NewRenameAccountRequestWithBody constructs an http.Request for the RenameAccount method, with any body, and a specified content type
+func NewRenameAccountRequestWithBody(server string, accountId openapi_types.UUID, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/accounts/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPatch, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewGetAccountDetailsRequest constructs an http.Request for the GetAccountDetails method
 func NewGetAccountDetailsRequest(server string, accountId openapi_types.UUID) (*http.Request, error) {
 	var err error
@@ -20097,6 +21002,142 @@ func NewGetAccountDetailsRequest(server string, accountId openapi_types.UUID) (*
 	}
 
 	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewCloseAccountRequest constructs an http.Request for the CloseAccount method
+func NewCloseAccountRequest(server string, accountId openapi_types.UUID) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/accounts/%s/close", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewDisableAccountRequest constructs an http.Request for the DisableAccount method
+func NewDisableAccountRequest(server string, accountId openapi_types.UUID) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/accounts/%s/disable", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewEnableAccountRequest constructs an http.Request for the EnableAccount method
+func NewEnableAccountRequest(server string, accountId openapi_types.UUID) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/accounts/%s/enable", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewSetDefaultAccountRequest constructs an http.Request for the SetDefaultAccount method
+func NewSetDefaultAccountRequest(server string, accountId openapi_types.UUID) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/accounts/%s/set-default", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
 	if err != nil {
 		return nil, err
 	}
@@ -25564,7 +26605,7 @@ type ClientWithResponsesInterface interface {
 	//
 	// Get a list of all your accounts.
 	//
-	// For more information, see the guides: [Get your account details](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-your-accounts).
+	// For more information, see the guides: [Manage your accounts](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-your-accounts).
 	//
 	// ### Required API key permissions
 	// To call this endpoint, your API key must have the following permissions (scopes):
@@ -25578,14 +26619,69 @@ type ClientWithResponsesInterface interface {
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /accounts (the `GetAccounts` operationId).
-	GetAccountsWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetAccountsResponse, error)
+	GetAccountsWithResponse(ctx context.Context, params *GetAccountsParams, reqEditors ...RequestEditorFn) (*GetAccountsResponse, error)
+
+	// CreateAccountWithBodyWithResponse Create an account
+	//
+	// Create a new account in the specified currency.
+	//
+	// You can only create `current` accounts with this endpoint.
+	// The account name must be unique among your current accounts in that currency, including closed ones, and names are matched case-sensitively.
+	//
+	// In some jurisdictions and some cases, when the requested currency differs from your business's base currency, an additional `current` account in the base currency may also be created, named `<name> - <base currency>`.
+	// The response always describes only the requested account — the additional account, if created, is visible in the [account list](https://developer.revolut.com/docs/api/business#get-accounts).
+	//
+	// The operation is [idempotent](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-your-accounts#idempotency).
+	// See the `Idempotency-Key` header parameter.
+	//
+	// ### Required API key permissions
+	// To call this endpoint, your API key must have the following permissions (scopes):
+	//
+	// | Product | Resource | Permission | Mapped scope |
+	// |---------|----------|-------------|--------------|
+	// | **Accounts** | Accounts | Write | `accounts:write` |
+	//
+	// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /accounts (the `CreateAccount` operationId).
+	CreateAccountWithBodyWithResponse(ctx context.Context, params *CreateAccountParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateAccountResponse, error)
+
+	// CreateAccountWithResponse Create an account
+	//
+	// Create a new account in the specified currency.
+	//
+	// You can only create `current` accounts with this endpoint.
+	// The account name must be unique among your current accounts in that currency, including closed ones, and names are matched case-sensitively.
+	//
+	// In some jurisdictions and some cases, when the requested currency differs from your business's base currency, an additional `current` account in the base currency may also be created, named `<name> - <base currency>`.
+	// The response always describes only the requested account — the additional account, if created, is visible in the [account list](https://developer.revolut.com/docs/api/business#get-accounts).
+	//
+	// The operation is [idempotent](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-your-accounts#idempotency).
+	// See the `Idempotency-Key` header parameter.
+	//
+	// ### Required API key permissions
+	// To call this endpoint, your API key must have the following permissions (scopes):
+	//
+	// | Product | Resource | Permission | Mapped scope |
+	// |---------|----------|-------------|--------------|
+	// | **Accounts** | Accounts | Write | `accounts:write` |
+	//
+	// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /accounts (the `CreateAccount` operationId).
+	CreateAccountWithResponse(ctx context.Context, params *CreateAccountParams, body CreateAccountJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateAccountResponse, error)
 
 	// GetAccountWithResponse Retrieve an account
 	//
-	// Get the information about one of your accounts.
-	// Specify the account by its ID.
+	// Get the information about the account specified by its ID.
 	//
-	// For more information, see the guides: [Get your account details](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-your-accounts).
+	// Unlike the [list of accounts](https://developer.revolut.com/docs/api/business#get-accounts), this operation also returns closed accounts, with `closed` reporting `true`.
+	//
+	// For more information, see the guides: [Manage your accounts](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-your-accounts).
 	//
 	// ### Required API key permissions
 	// To call this endpoint, your API key must have the following permissions (scopes):
@@ -25601,12 +26697,101 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /accounts/{account_id} (the `GetAccount` operationId).
 	GetAccountWithResponse(ctx context.Context, accountId openapi_types.UUID, reqEditors ...RequestEditorFn) (*GetAccountResponse, error)
 
+	// RenameAccountWithBodyWithResponse Update an account
+	//
+	// Update the name of the account specified by its ID.
+	//
+	// :::note
+	// Savings, debt, salary funding, and cryptocurrency accounts cannot be renamed.
+	// :::
+	//
+	// The request body uses [JSON Merge Patch](https://datatracker.ietf.org/doc/html/rfc7386) semantics.
+	// An empty body is rejected with `400`, and an explicit `null` for `name` is rejected with `422`, because account names cannot be removed.
+	//
+	// Closed accounts can be renamed.
+	// The name must be unique among your accounts of the same account type in the same currency, including closed ones, and names are matched case-sensitively.
+	// The operation is [idempotent](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-your-accounts#idempotency).
+	// Renaming an account to the name it already has succeeds with a `204` response and leaves the account unchanged.
+	//
+	// ### Required API key permissions
+	// To call this endpoint, your API key must have the following permissions (scopes):
+	//
+	// | Product | Resource | Permission | Mapped scope |
+	// |---------|----------|-------------|--------------|
+	// | **Accounts** | Accounts | Write | `accounts:write` |
+	//
+	// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /accounts/{account_id} (the `RenameAccount` operationId).
+	RenameAccountWithBodyWithResponse(ctx context.Context, accountId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*RenameAccountResponse, error)
+
+	// RenameAccountWithResponse Update an account
+	//
+	// Update the name of the account specified by its ID.
+	//
+	// :::note
+	// Savings, debt, salary funding, and cryptocurrency accounts cannot be renamed.
+	// :::
+	//
+	// The request body uses [JSON Merge Patch](https://datatracker.ietf.org/doc/html/rfc7386) semantics.
+	// An empty body is rejected with `400`, and an explicit `null` for `name` is rejected with `422`, because account names cannot be removed.
+	//
+	// Closed accounts can be renamed.
+	// The name must be unique among your accounts of the same account type in the same currency, including closed ones, and names are matched case-sensitively.
+	// The operation is [idempotent](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-your-accounts#idempotency).
+	// Renaming an account to the name it already has succeeds with a `204` response and leaves the account unchanged.
+	//
+	// ### Required API key permissions
+	// To call this endpoint, your API key must have the following permissions (scopes):
+	//
+	// | Product | Resource | Permission | Mapped scope |
+	// |---------|----------|-------------|--------------|
+	// | **Accounts** | Accounts | Write | `accounts:write` |
+	//
+	// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /accounts/{account_id} (the `RenameAccount` operationId).
+	RenameAccountWithResponse(ctx context.Context, accountId openapi_types.UUID, body RenameAccountJSONRequestBody, reqEditors ...RequestEditorFn) (*RenameAccountResponse, error)
+
+	// RenameAccountWithApplicationMergePatchPlusJSONBodyWithResponse Update an account
+	//
+	// Update the name of the account specified by its ID.
+	//
+	// :::note
+	// Savings, debt, salary funding, and cryptocurrency accounts cannot be renamed.
+	// :::
+	//
+	// The request body uses [JSON Merge Patch](https://datatracker.ietf.org/doc/html/rfc7386) semantics.
+	// An empty body is rejected with `400`, and an explicit `null` for `name` is rejected with `422`, because account names cannot be removed.
+	//
+	// Closed accounts can be renamed.
+	// The name must be unique among your accounts of the same account type in the same currency, including closed ones, and names are matched case-sensitively.
+	// The operation is [idempotent](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-your-accounts#idempotency).
+	// Renaming an account to the name it already has succeeds with a `204` response and leaves the account unchanged.
+	//
+	// ### Required API key permissions
+	// To call this endpoint, your API key must have the following permissions (scopes):
+	//
+	// | Product | Resource | Permission | Mapped scope |
+	// |---------|----------|-------------|--------------|
+	// | **Accounts** | Accounts | Write | `accounts:write` |
+	//
+	// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+	//
+	// Takes a body of the `application/merge-patch+json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /accounts/{account_id} (the `RenameAccount` operationId).
+	RenameAccountWithApplicationMergePatchPlusJSONBodyWithResponse(ctx context.Context, accountId openapi_types.UUID, body RenameAccountApplicationMergePatchPlusJSONRequestBody, reqEditors ...RequestEditorFn) (*RenameAccountResponse, error)
+
 	// GetAccountDetailsWithResponse Retrieve account's full bank details
 	//
-	// Get all the bank details of one of your accounts.
-	// Specify the account by its ID.
+	// Get all the bank details of the account specified by its ID.
 	//
-	// For more information, see the guides: [Get your account details](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-your-accounts).
+	// For more information, see the guides: [Manage your accounts](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-your-accounts).
 	//
 	// ### Required API key permissions
 	// To call this endpoint, your API key must have the following permissions (scopes):
@@ -25621,6 +26806,129 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with GET /accounts/{account_id}/bank-details (the `GetAccountDetails` operationId).
 	GetAccountDetailsWithResponse(ctx context.Context, accountId openapi_types.UUID, reqEditors ...RequestEditorFn) (*GetAccountDetailsResponse, error)
+
+	// CloseAccountWithResponse Close an account
+	//
+	// Close the account specified by its ID.
+	//
+	// :::note
+	// Savings, debt, salary funding, and cryptocurrency accounts cannot be closed.
+	// :::
+	//
+	// :::warning
+	// Closing cannot be undone.
+	// :::
+	//
+	// The account balance must be zero, there must be no pending transactions, the account must not be restricted, it must not belong to an account group with debt, and it must not be the default account of your business.
+	// If it is a current account in your business’s base currency, another current account in that currency must remain active.
+	//
+	// A closed account is excluded from the account list, can no longer be enabled, disabled, or set as the default account, and remains retrievable individually by ID with `closed` reporting `true`.
+	// Closing also triggers deletion of payment drafts funded by this account that are still in the `created` state.
+	//
+	// The operation is [idempotent](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-your-accounts#idempotency).
+	// If the account is already closed, the operation succeeds with a `204` response and the account is left unchanged.
+	//
+	// ### Required API key permissions
+	// To call this endpoint, your API key must have the following permissions (scopes):
+	//
+	// | Product | Resource | Permission | Mapped scope |
+	// |---------|----------|-------------|--------------|
+	// | **Accounts** | Accounts | Write | `accounts:write` |
+	//
+	// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /accounts/{account_id}/close (the `CloseAccount` operationId).
+	CloseAccountWithResponse(ctx context.Context, accountId openapi_types.UUID, reqEditors ...RequestEditorFn) (*CloseAccountResponse, error)
+
+	// DisableAccountWithResponse Disable an account
+	//
+	// Disable the account specified by its ID.
+	//
+	// :::note
+	// Savings, debt, salary funding, and cryptocurrency accounts cannot be disabled.
+	// :::
+	//
+	// Disabling takes the account out of use without closing it.
+	// The account keeps its name, balance, and details, remains visible when retrieved by ID and in the account list, and can be re-enabled later unless it's closed.
+	// A disabled account cannot be used for outgoing transfers.
+	// Disabling does not delete payment drafts or prevent incoming payments.
+	// Previously authorised card payments may still settle.
+	//
+	// Only accounts in the `active` state can be disabled.
+	// Additionally, you can't disable:
+	// - The default account of your business.
+	// - The last account in your business's base currency.
+	// - An account used in an active FX forward contract or with active FX orders.
+	//
+	// The operation is [idempotent](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-your-accounts#idempotency).
+	// If the account is already disabled, the operation succeeds with a `204` response and the account is left unchanged.
+	//
+	// ### Required API key permissions
+	// To call this endpoint, your API key must have the following permissions (scopes):
+	//
+	// | Product | Resource | Permission | Mapped scope |
+	// |---------|----------|-------------|--------------|
+	// | **Accounts** | Accounts | Write | `accounts:write` |
+	//
+	// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /accounts/{account_id}/disable (the `DisableAccount` operationId).
+	DisableAccountWithResponse(ctx context.Context, accountId openapi_types.UUID, reqEditors ...RequestEditorFn) (*DisableAccountResponse, error)
+
+	// EnableAccountWithResponse Enable an account
+	//
+	// Enable the previously disabled account specified by its ID.
+	//
+	// :::note
+	// - Savings, debt, salary funding, and cryptocurrency accounts cannot be enabled.
+	// - Accounts in deprecated currencies cannot be enabled.
+	// - Closed accounts cannot be enabled.
+	// :::
+	//
+	// The operation is [idempotent](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-your-accounts#idempotency).
+	// If the account is already enabled, the operation succeeds with a `204` response and the account is left unchanged.
+	//
+	// ### Required API key permissions
+	// To call this endpoint, your API key must have the following permissions (scopes):
+	//
+	// | Product | Resource | Permission | Mapped scope |
+	// |---------|----------|-------------|--------------|
+	// | **Accounts** | Accounts | Write | `accounts:write` |
+	//
+	// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /accounts/{account_id}/enable (the `EnableAccount` operationId).
+	EnableAccountWithResponse(ctx context.Context, accountId openapi_types.UUID, reqEditors ...RequestEditorFn) (*EnableAccountResponse, error)
+
+	// SetDefaultAccountWithResponse Set an account as default
+	//
+	// Set the account specified by its ID as the default account of your business.
+	//
+	// Only active current accounts in fiat currencies can be set as default.
+	// The default account is used for business plan fees and applicable app charges.
+	//
+	// The operation is [idempotent](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-your-accounts#idempotency).
+	// If the account is already the default account of your business, the operation succeeds with a `204` response and the account is left unchanged.
+	//
+	// ### Required API key permissions
+	// To call this endpoint, your API key must have the following permissions (scopes):
+	//
+	// | Product | Resource | Permission | Mapped scope |
+	// |---------|----------|-------------|--------------|
+	// | **Accounts** | Accounts | Write | `accounts:write` |
+	//
+	// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /accounts/{account_id}/set-default (the `SetDefaultAccount` operationId).
+	SetDefaultAccountWithResponse(ctx context.Context, accountId openapi_types.UUID, reqEditors ...RequestEditorFn) (*SetDefaultAccountResponse, error)
 
 	// SearchCashflowWithBodyWithResponse Search cashflow reports
 	//
@@ -30906,6 +32214,27 @@ type GetAccountsResponse200Headers struct {
 	RequestId *string
 }
 
+// GetAccountsResponse400Headers the declared response headers of an HTTP 400 response for GetAccounts
+type GetAccountsResponse400Headers struct {
+	RequestId *string
+}
+
+// GetAccountsResponse401Headers the declared response headers of an HTTP 401 response for GetAccounts
+type GetAccountsResponse401Headers struct {
+	RequestId *string
+}
+
+// GetAccountsResponse403Headers the declared response headers of an HTTP 403 response for GetAccounts
+type GetAccountsResponse403Headers struct {
+	RequestId *string
+}
+
+// GetAccountsResponse429Headers the declared response headers of an HTTP 429 response for GetAccounts
+type GetAccountsResponse429Headers struct {
+	RequestId  *string
+	RetryAfter *int
+}
+
 // GetAccountsResponseDefaultHeaders the declared response headers of an HTTP default response for GetAccounts
 type GetAccountsResponseDefaultHeaders struct {
 	RequestId *string
@@ -30916,10 +32245,26 @@ type GetAccountsResponse struct {
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *Accounts
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *Error
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ForbiddenAccountsRead
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *TooManyRequests
 	// JSONDefault the response for an HTTP default `application/json` response
 	JSONDefault *UnexpectedError
 	// Headers200 the parsed response headers for an HTTP 200 response
 	Headers200 *GetAccountsResponse200Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *GetAccountsResponse400Headers
+	// Headers401 the parsed response headers for an HTTP 401 response
+	Headers401 *GetAccountsResponse401Headers
+	// Headers403 the parsed response headers for an HTTP 403 response
+	Headers403 *GetAccountsResponse403Headers
+	// Headers429 the parsed response headers for an HTTP 429 response
+	Headers429 *GetAccountsResponse429Headers
 	// HeadersDefault the parsed response headers for an HTTP default response
 	HeadersDefault *GetAccountsResponseDefaultHeaders
 }
@@ -30927,6 +32272,26 @@ type GetAccountsResponse struct {
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
 func (r GetAccountsResponse) GetJSON200() *Accounts {
 	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r GetAccountsResponse) GetJSON400() *Error {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r GetAccountsResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r GetAccountsResponse) GetJSON403() *ForbiddenAccountsRead {
+	return r.JSON403
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r GetAccountsResponse) GetJSON429() *TooManyRequests {
+	return r.JSON429
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
@@ -30963,9 +32328,219 @@ func (r GetAccountsResponse) ContentType() string {
 	return ""
 }
 
+// CreateAccountResponse201Headers the declared response headers of an HTTP 201 response for CreateAccount
+type CreateAccountResponse201Headers struct {
+	RequestId *string
+}
+
+// CreateAccountResponse400Headers the declared response headers of an HTTP 400 response for CreateAccount
+type CreateAccountResponse400Headers struct {
+	RequestId *string
+}
+
+// CreateAccountResponse401Headers the declared response headers of an HTTP 401 response for CreateAccount
+type CreateAccountResponse401Headers struct {
+	RequestId *string
+}
+
+// CreateAccountResponse403Headers the declared response headers of an HTTP 403 response for CreateAccount
+type CreateAccountResponse403Headers struct {
+	RequestId *string
+}
+
+// CreateAccountResponse404Headers the declared response headers of an HTTP 404 response for CreateAccount
+type CreateAccountResponse404Headers struct {
+	RequestId *string
+}
+
+// CreateAccountResponse409Headers the declared response headers of an HTTP 409 response for CreateAccount
+type CreateAccountResponse409Headers struct {
+	RequestId *string
+}
+
+// CreateAccountResponse422Headers the declared response headers of an HTTP 422 response for CreateAccount
+type CreateAccountResponse422Headers struct {
+	RequestId *string
+}
+
+// CreateAccountResponse429Headers the declared response headers of an HTTP 429 response for CreateAccount
+type CreateAccountResponse429Headers struct {
+	RequestId  *string
+	RetryAfter *int
+}
+
+// CreateAccountResponse500Headers the declared response headers of an HTTP 500 response for CreateAccount
+type CreateAccountResponse500Headers struct {
+	RequestId *string
+}
+
+// CreateAccountResponse503Headers the declared response headers of an HTTP 503 response for CreateAccount
+type CreateAccountResponse503Headers struct {
+	RequestId *string
+}
+
+// CreateAccountResponseDefaultHeaders the declared response headers of an HTTP default response for CreateAccount
+type CreateAccountResponseDefaultHeaders struct {
+	RequestId *string
+}
+
+type CreateAccountResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON201 the response for an HTTP 201 `application/json` response
+	JSON201 *Account
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *Error
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ForbiddenAccountsWrite
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *Error
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *Error
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *Error
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *TooManyRequests
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *InternalServerError
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ServiceUnavailable
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *UnexpectedError
+	// Headers201 the parsed response headers for an HTTP 201 response
+	Headers201 *CreateAccountResponse201Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *CreateAccountResponse400Headers
+	// Headers401 the parsed response headers for an HTTP 401 response
+	Headers401 *CreateAccountResponse401Headers
+	// Headers403 the parsed response headers for an HTTP 403 response
+	Headers403 *CreateAccountResponse403Headers
+	// Headers404 the parsed response headers for an HTTP 404 response
+	Headers404 *CreateAccountResponse404Headers
+	// Headers409 the parsed response headers for an HTTP 409 response
+	Headers409 *CreateAccountResponse409Headers
+	// Headers422 the parsed response headers for an HTTP 422 response
+	Headers422 *CreateAccountResponse422Headers
+	// Headers429 the parsed response headers for an HTTP 429 response
+	Headers429 *CreateAccountResponse429Headers
+	// Headers500 the parsed response headers for an HTTP 500 response
+	Headers500 *CreateAccountResponse500Headers
+	// Headers503 the parsed response headers for an HTTP 503 response
+	Headers503 *CreateAccountResponse503Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *CreateAccountResponseDefaultHeaders
+}
+
+// GetJSON201 returns the response for an HTTP 201 `application/json` response
+func (r CreateAccountResponse) GetJSON201() *Account {
+	return r.JSON201
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r CreateAccountResponse) GetJSON400() *Error {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r CreateAccountResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r CreateAccountResponse) GetJSON403() *ForbiddenAccountsWrite {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r CreateAccountResponse) GetJSON404() *Error {
+	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r CreateAccountResponse) GetJSON409() *Error {
+	return r.JSON409
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r CreateAccountResponse) GetJSON422() *Error {
+	return r.JSON422
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r CreateAccountResponse) GetJSON429() *TooManyRequests {
+	return r.JSON429
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r CreateAccountResponse) GetJSON500() *InternalServerError {
+	return r.JSON500
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r CreateAccountResponse) GetJSON503() *ServiceUnavailable {
+	return r.JSON503
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r CreateAccountResponse) GetJSONDefault() *UnexpectedError {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r CreateAccountResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r CreateAccountResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CreateAccountResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CreateAccountResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 // GetAccountResponse200Headers the declared response headers of an HTTP 200 response for GetAccount
 type GetAccountResponse200Headers struct {
 	RequestId *string
+}
+
+// GetAccountResponse401Headers the declared response headers of an HTTP 401 response for GetAccount
+type GetAccountResponse401Headers struct {
+	RequestId *string
+}
+
+// GetAccountResponse403Headers the declared response headers of an HTTP 403 response for GetAccount
+type GetAccountResponse403Headers struct {
+	RequestId *string
+}
+
+// GetAccountResponse404Headers the declared response headers of an HTTP 404 response for GetAccount
+type GetAccountResponse404Headers struct {
+	RequestId *string
+}
+
+// GetAccountResponse429Headers the declared response headers of an HTTP 429 response for GetAccount
+type GetAccountResponse429Headers struct {
+	RequestId  *string
+	RetryAfter *int
 }
 
 // GetAccountResponseDefaultHeaders the declared response headers of an HTTP default response for GetAccount
@@ -30978,10 +32553,26 @@ type GetAccountResponse struct {
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *Account
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ForbiddenAccountsRead
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *Error
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *TooManyRequests
 	// JSONDefault the response for an HTTP default `application/json` response
 	JSONDefault *UnexpectedError
 	// Headers200 the parsed response headers for an HTTP 200 response
 	Headers200 *GetAccountResponse200Headers
+	// Headers401 the parsed response headers for an HTTP 401 response
+	Headers401 *GetAccountResponse401Headers
+	// Headers403 the parsed response headers for an HTTP 403 response
+	Headers403 *GetAccountResponse403Headers
+	// Headers404 the parsed response headers for an HTTP 404 response
+	Headers404 *GetAccountResponse404Headers
+	// Headers429 the parsed response headers for an HTTP 429 response
+	Headers429 *GetAccountResponse429Headers
 	// HeadersDefault the parsed response headers for an HTTP default response
 	HeadersDefault *GetAccountResponseDefaultHeaders
 }
@@ -30989,6 +32580,26 @@ type GetAccountResponse struct {
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
 func (r GetAccountResponse) GetJSON200() *Account {
 	return r.JSON200
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r GetAccountResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r GetAccountResponse) GetJSON403() *ForbiddenAccountsRead {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r GetAccountResponse) GetJSON404() *Error {
+	return r.JSON404
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r GetAccountResponse) GetJSON429() *TooManyRequests {
+	return r.JSON429
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
@@ -31019,6 +32630,188 @@ func (r GetAccountResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r GetAccountResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+// RenameAccountResponse204Headers the declared response headers of an HTTP 204 response for RenameAccount
+type RenameAccountResponse204Headers struct {
+	RequestId *string
+}
+
+// RenameAccountResponse400Headers the declared response headers of an HTTP 400 response for RenameAccount
+type RenameAccountResponse400Headers struct {
+	RequestId *string
+}
+
+// RenameAccountResponse401Headers the declared response headers of an HTTP 401 response for RenameAccount
+type RenameAccountResponse401Headers struct {
+	RequestId *string
+}
+
+// RenameAccountResponse403Headers the declared response headers of an HTTP 403 response for RenameAccount
+type RenameAccountResponse403Headers struct {
+	RequestId *string
+}
+
+// RenameAccountResponse404Headers the declared response headers of an HTTP 404 response for RenameAccount
+type RenameAccountResponse404Headers struct {
+	RequestId *string
+}
+
+// RenameAccountResponse409Headers the declared response headers of an HTTP 409 response for RenameAccount
+type RenameAccountResponse409Headers struct {
+	RequestId *string
+}
+
+// RenameAccountResponse422Headers the declared response headers of an HTTP 422 response for RenameAccount
+type RenameAccountResponse422Headers struct {
+	RequestId *string
+}
+
+// RenameAccountResponse429Headers the declared response headers of an HTTP 429 response for RenameAccount
+type RenameAccountResponse429Headers struct {
+	RequestId  *string
+	RetryAfter *int
+}
+
+// RenameAccountResponse500Headers the declared response headers of an HTTP 500 response for RenameAccount
+type RenameAccountResponse500Headers struct {
+	RequestId *string
+}
+
+// RenameAccountResponse503Headers the declared response headers of an HTTP 503 response for RenameAccount
+type RenameAccountResponse503Headers struct {
+	RequestId *string
+}
+
+// RenameAccountResponseDefaultHeaders the declared response headers of an HTTP default response for RenameAccount
+type RenameAccountResponseDefaultHeaders struct {
+	RequestId *string
+}
+
+type RenameAccountResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *Error
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ForbiddenAccountsWrite
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *Error
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *Error
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *Error
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *TooManyRequests
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *InternalServerError
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ServiceUnavailable
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *UnexpectedError
+	// Headers204 the parsed response headers for an HTTP 204 response
+	Headers204 *RenameAccountResponse204Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *RenameAccountResponse400Headers
+	// Headers401 the parsed response headers for an HTTP 401 response
+	Headers401 *RenameAccountResponse401Headers
+	// Headers403 the parsed response headers for an HTTP 403 response
+	Headers403 *RenameAccountResponse403Headers
+	// Headers404 the parsed response headers for an HTTP 404 response
+	Headers404 *RenameAccountResponse404Headers
+	// Headers409 the parsed response headers for an HTTP 409 response
+	Headers409 *RenameAccountResponse409Headers
+	// Headers422 the parsed response headers for an HTTP 422 response
+	Headers422 *RenameAccountResponse422Headers
+	// Headers429 the parsed response headers for an HTTP 429 response
+	Headers429 *RenameAccountResponse429Headers
+	// Headers500 the parsed response headers for an HTTP 500 response
+	Headers500 *RenameAccountResponse500Headers
+	// Headers503 the parsed response headers for an HTTP 503 response
+	Headers503 *RenameAccountResponse503Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *RenameAccountResponseDefaultHeaders
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r RenameAccountResponse) GetJSON400() *Error {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r RenameAccountResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r RenameAccountResponse) GetJSON403() *ForbiddenAccountsWrite {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r RenameAccountResponse) GetJSON404() *Error {
+	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r RenameAccountResponse) GetJSON409() *Error {
+	return r.JSON409
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r RenameAccountResponse) GetJSON422() *Error {
+	return r.JSON422
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r RenameAccountResponse) GetJSON429() *TooManyRequests {
+	return r.JSON429
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r RenameAccountResponse) GetJSON500() *InternalServerError {
+	return r.JSON500
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r RenameAccountResponse) GetJSON503() *ServiceUnavailable {
+	return r.JSON503
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r RenameAccountResponse) GetJSONDefault() *UnexpectedError {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r RenameAccountResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r RenameAccountResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r RenameAccountResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r RenameAccountResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -31081,6 +32874,622 @@ func (r GetAccountDetailsResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r GetAccountDetailsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+// CloseAccountResponse204Headers the declared response headers of an HTTP 204 response for CloseAccount
+type CloseAccountResponse204Headers struct {
+	RequestId *string
+}
+
+// CloseAccountResponse401Headers the declared response headers of an HTTP 401 response for CloseAccount
+type CloseAccountResponse401Headers struct {
+	RequestId *string
+}
+
+// CloseAccountResponse403Headers the declared response headers of an HTTP 403 response for CloseAccount
+type CloseAccountResponse403Headers struct {
+	RequestId *string
+}
+
+// CloseAccountResponse404Headers the declared response headers of an HTTP 404 response for CloseAccount
+type CloseAccountResponse404Headers struct {
+	RequestId *string
+}
+
+// CloseAccountResponse422Headers the declared response headers of an HTTP 422 response for CloseAccount
+type CloseAccountResponse422Headers struct {
+	RequestId *string
+}
+
+// CloseAccountResponse429Headers the declared response headers of an HTTP 429 response for CloseAccount
+type CloseAccountResponse429Headers struct {
+	RequestId  *string
+	RetryAfter *int
+}
+
+// CloseAccountResponse500Headers the declared response headers of an HTTP 500 response for CloseAccount
+type CloseAccountResponse500Headers struct {
+	RequestId *string
+}
+
+// CloseAccountResponse503Headers the declared response headers of an HTTP 503 response for CloseAccount
+type CloseAccountResponse503Headers struct {
+	RequestId *string
+}
+
+// CloseAccountResponseDefaultHeaders the declared response headers of an HTTP default response for CloseAccount
+type CloseAccountResponseDefaultHeaders struct {
+	RequestId *string
+}
+
+type CloseAccountResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ForbiddenAccountsWrite
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *Error
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *Error
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *TooManyRequests
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *InternalServerError
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ServiceUnavailable
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *UnexpectedError
+	// Headers204 the parsed response headers for an HTTP 204 response
+	Headers204 *CloseAccountResponse204Headers
+	// Headers401 the parsed response headers for an HTTP 401 response
+	Headers401 *CloseAccountResponse401Headers
+	// Headers403 the parsed response headers for an HTTP 403 response
+	Headers403 *CloseAccountResponse403Headers
+	// Headers404 the parsed response headers for an HTTP 404 response
+	Headers404 *CloseAccountResponse404Headers
+	// Headers422 the parsed response headers for an HTTP 422 response
+	Headers422 *CloseAccountResponse422Headers
+	// Headers429 the parsed response headers for an HTTP 429 response
+	Headers429 *CloseAccountResponse429Headers
+	// Headers500 the parsed response headers for an HTTP 500 response
+	Headers500 *CloseAccountResponse500Headers
+	// Headers503 the parsed response headers for an HTTP 503 response
+	Headers503 *CloseAccountResponse503Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *CloseAccountResponseDefaultHeaders
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r CloseAccountResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r CloseAccountResponse) GetJSON403() *ForbiddenAccountsWrite {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r CloseAccountResponse) GetJSON404() *Error {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r CloseAccountResponse) GetJSON422() *Error {
+	return r.JSON422
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r CloseAccountResponse) GetJSON429() *TooManyRequests {
+	return r.JSON429
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r CloseAccountResponse) GetJSON500() *InternalServerError {
+	return r.JSON500
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r CloseAccountResponse) GetJSON503() *ServiceUnavailable {
+	return r.JSON503
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r CloseAccountResponse) GetJSONDefault() *UnexpectedError {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r CloseAccountResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r CloseAccountResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CloseAccountResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CloseAccountResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+// DisableAccountResponse204Headers the declared response headers of an HTTP 204 response for DisableAccount
+type DisableAccountResponse204Headers struct {
+	RequestId *string
+}
+
+// DisableAccountResponse401Headers the declared response headers of an HTTP 401 response for DisableAccount
+type DisableAccountResponse401Headers struct {
+	RequestId *string
+}
+
+// DisableAccountResponse403Headers the declared response headers of an HTTP 403 response for DisableAccount
+type DisableAccountResponse403Headers struct {
+	RequestId *string
+}
+
+// DisableAccountResponse404Headers the declared response headers of an HTTP 404 response for DisableAccount
+type DisableAccountResponse404Headers struct {
+	RequestId *string
+}
+
+// DisableAccountResponse422Headers the declared response headers of an HTTP 422 response for DisableAccount
+type DisableAccountResponse422Headers struct {
+	RequestId *string
+}
+
+// DisableAccountResponse429Headers the declared response headers of an HTTP 429 response for DisableAccount
+type DisableAccountResponse429Headers struct {
+	RequestId  *string
+	RetryAfter *int
+}
+
+// DisableAccountResponse500Headers the declared response headers of an HTTP 500 response for DisableAccount
+type DisableAccountResponse500Headers struct {
+	RequestId *string
+}
+
+// DisableAccountResponse503Headers the declared response headers of an HTTP 503 response for DisableAccount
+type DisableAccountResponse503Headers struct {
+	RequestId *string
+}
+
+// DisableAccountResponseDefaultHeaders the declared response headers of an HTTP default response for DisableAccount
+type DisableAccountResponseDefaultHeaders struct {
+	RequestId *string
+}
+
+type DisableAccountResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ForbiddenAccountsWrite
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *Error
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *Error
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *TooManyRequests
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *InternalServerError
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ServiceUnavailable
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *UnexpectedError
+	// Headers204 the parsed response headers for an HTTP 204 response
+	Headers204 *DisableAccountResponse204Headers
+	// Headers401 the parsed response headers for an HTTP 401 response
+	Headers401 *DisableAccountResponse401Headers
+	// Headers403 the parsed response headers for an HTTP 403 response
+	Headers403 *DisableAccountResponse403Headers
+	// Headers404 the parsed response headers for an HTTP 404 response
+	Headers404 *DisableAccountResponse404Headers
+	// Headers422 the parsed response headers for an HTTP 422 response
+	Headers422 *DisableAccountResponse422Headers
+	// Headers429 the parsed response headers for an HTTP 429 response
+	Headers429 *DisableAccountResponse429Headers
+	// Headers500 the parsed response headers for an HTTP 500 response
+	Headers500 *DisableAccountResponse500Headers
+	// Headers503 the parsed response headers for an HTTP 503 response
+	Headers503 *DisableAccountResponse503Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *DisableAccountResponseDefaultHeaders
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r DisableAccountResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r DisableAccountResponse) GetJSON403() *ForbiddenAccountsWrite {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r DisableAccountResponse) GetJSON404() *Error {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r DisableAccountResponse) GetJSON422() *Error {
+	return r.JSON422
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r DisableAccountResponse) GetJSON429() *TooManyRequests {
+	return r.JSON429
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r DisableAccountResponse) GetJSON500() *InternalServerError {
+	return r.JSON500
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r DisableAccountResponse) GetJSON503() *ServiceUnavailable {
+	return r.JSON503
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r DisableAccountResponse) GetJSONDefault() *UnexpectedError {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r DisableAccountResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r DisableAccountResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r DisableAccountResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r DisableAccountResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+// EnableAccountResponse204Headers the declared response headers of an HTTP 204 response for EnableAccount
+type EnableAccountResponse204Headers struct {
+	RequestId *string
+}
+
+// EnableAccountResponse401Headers the declared response headers of an HTTP 401 response for EnableAccount
+type EnableAccountResponse401Headers struct {
+	RequestId *string
+}
+
+// EnableAccountResponse403Headers the declared response headers of an HTTP 403 response for EnableAccount
+type EnableAccountResponse403Headers struct {
+	RequestId *string
+}
+
+// EnableAccountResponse404Headers the declared response headers of an HTTP 404 response for EnableAccount
+type EnableAccountResponse404Headers struct {
+	RequestId *string
+}
+
+// EnableAccountResponse422Headers the declared response headers of an HTTP 422 response for EnableAccount
+type EnableAccountResponse422Headers struct {
+	RequestId *string
+}
+
+// EnableAccountResponse429Headers the declared response headers of an HTTP 429 response for EnableAccount
+type EnableAccountResponse429Headers struct {
+	RequestId  *string
+	RetryAfter *int
+}
+
+// EnableAccountResponse500Headers the declared response headers of an HTTP 500 response for EnableAccount
+type EnableAccountResponse500Headers struct {
+	RequestId *string
+}
+
+// EnableAccountResponse503Headers the declared response headers of an HTTP 503 response for EnableAccount
+type EnableAccountResponse503Headers struct {
+	RequestId *string
+}
+
+// EnableAccountResponseDefaultHeaders the declared response headers of an HTTP default response for EnableAccount
+type EnableAccountResponseDefaultHeaders struct {
+	RequestId *string
+}
+
+type EnableAccountResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ForbiddenAccountsWrite
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *Error
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *Error
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *TooManyRequests
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *InternalServerError
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ServiceUnavailable
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *UnexpectedError
+	// Headers204 the parsed response headers for an HTTP 204 response
+	Headers204 *EnableAccountResponse204Headers
+	// Headers401 the parsed response headers for an HTTP 401 response
+	Headers401 *EnableAccountResponse401Headers
+	// Headers403 the parsed response headers for an HTTP 403 response
+	Headers403 *EnableAccountResponse403Headers
+	// Headers404 the parsed response headers for an HTTP 404 response
+	Headers404 *EnableAccountResponse404Headers
+	// Headers422 the parsed response headers for an HTTP 422 response
+	Headers422 *EnableAccountResponse422Headers
+	// Headers429 the parsed response headers for an HTTP 429 response
+	Headers429 *EnableAccountResponse429Headers
+	// Headers500 the parsed response headers for an HTTP 500 response
+	Headers500 *EnableAccountResponse500Headers
+	// Headers503 the parsed response headers for an HTTP 503 response
+	Headers503 *EnableAccountResponse503Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *EnableAccountResponseDefaultHeaders
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r EnableAccountResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r EnableAccountResponse) GetJSON403() *ForbiddenAccountsWrite {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r EnableAccountResponse) GetJSON404() *Error {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r EnableAccountResponse) GetJSON422() *Error {
+	return r.JSON422
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r EnableAccountResponse) GetJSON429() *TooManyRequests {
+	return r.JSON429
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r EnableAccountResponse) GetJSON500() *InternalServerError {
+	return r.JSON500
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r EnableAccountResponse) GetJSON503() *ServiceUnavailable {
+	return r.JSON503
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r EnableAccountResponse) GetJSONDefault() *UnexpectedError {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r EnableAccountResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r EnableAccountResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r EnableAccountResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r EnableAccountResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+// SetDefaultAccountResponse204Headers the declared response headers of an HTTP 204 response for SetDefaultAccount
+type SetDefaultAccountResponse204Headers struct {
+	RequestId *string
+}
+
+// SetDefaultAccountResponse401Headers the declared response headers of an HTTP 401 response for SetDefaultAccount
+type SetDefaultAccountResponse401Headers struct {
+	RequestId *string
+}
+
+// SetDefaultAccountResponse403Headers the declared response headers of an HTTP 403 response for SetDefaultAccount
+type SetDefaultAccountResponse403Headers struct {
+	RequestId *string
+}
+
+// SetDefaultAccountResponse404Headers the declared response headers of an HTTP 404 response for SetDefaultAccount
+type SetDefaultAccountResponse404Headers struct {
+	RequestId *string
+}
+
+// SetDefaultAccountResponse422Headers the declared response headers of an HTTP 422 response for SetDefaultAccount
+type SetDefaultAccountResponse422Headers struct {
+	RequestId *string
+}
+
+// SetDefaultAccountResponse429Headers the declared response headers of an HTTP 429 response for SetDefaultAccount
+type SetDefaultAccountResponse429Headers struct {
+	RequestId  *string
+	RetryAfter *int
+}
+
+// SetDefaultAccountResponse500Headers the declared response headers of an HTTP 500 response for SetDefaultAccount
+type SetDefaultAccountResponse500Headers struct {
+	RequestId *string
+}
+
+// SetDefaultAccountResponse503Headers the declared response headers of an HTTP 503 response for SetDefaultAccount
+type SetDefaultAccountResponse503Headers struct {
+	RequestId *string
+}
+
+// SetDefaultAccountResponseDefaultHeaders the declared response headers of an HTTP default response for SetDefaultAccount
+type SetDefaultAccountResponseDefaultHeaders struct {
+	RequestId *string
+}
+
+type SetDefaultAccountResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ForbiddenAccountsWrite
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *Error
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *Error
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *TooManyRequests
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *InternalServerError
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ServiceUnavailable
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *UnexpectedError
+	// Headers204 the parsed response headers for an HTTP 204 response
+	Headers204 *SetDefaultAccountResponse204Headers
+	// Headers401 the parsed response headers for an HTTP 401 response
+	Headers401 *SetDefaultAccountResponse401Headers
+	// Headers403 the parsed response headers for an HTTP 403 response
+	Headers403 *SetDefaultAccountResponse403Headers
+	// Headers404 the parsed response headers for an HTTP 404 response
+	Headers404 *SetDefaultAccountResponse404Headers
+	// Headers422 the parsed response headers for an HTTP 422 response
+	Headers422 *SetDefaultAccountResponse422Headers
+	// Headers429 the parsed response headers for an HTTP 429 response
+	Headers429 *SetDefaultAccountResponse429Headers
+	// Headers500 the parsed response headers for an HTTP 500 response
+	Headers500 *SetDefaultAccountResponse500Headers
+	// Headers503 the parsed response headers for an HTTP 503 response
+	Headers503 *SetDefaultAccountResponse503Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *SetDefaultAccountResponseDefaultHeaders
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r SetDefaultAccountResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r SetDefaultAccountResponse) GetJSON403() *ForbiddenAccountsWrite {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r SetDefaultAccountResponse) GetJSON404() *Error {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r SetDefaultAccountResponse) GetJSON422() *Error {
+	return r.JSON422
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r SetDefaultAccountResponse) GetJSON429() *TooManyRequests {
+	return r.JSON429
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r SetDefaultAccountResponse) GetJSON500() *InternalServerError {
+	return r.JSON500
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r SetDefaultAccountResponse) GetJSON503() *ServiceUnavailable {
+	return r.JSON503
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r SetDefaultAccountResponse) GetJSONDefault() *UnexpectedError {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r SetDefaultAccountResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r SetDefaultAccountResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SetDefaultAccountResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r SetDefaultAccountResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -42720,6 +45129,11 @@ type GetTransactionsResponse200Headers struct {
 	RequestId *string
 }
 
+// GetTransactionsResponse504Headers the declared response headers of an HTTP 504 response for GetTransactions
+type GetTransactionsResponse504Headers struct {
+	RequestId *string
+}
+
 // GetTransactionsResponseDefaultHeaders the declared response headers of an HTTP default response for GetTransactions
 type GetTransactionsResponseDefaultHeaders struct {
 	RequestId *string
@@ -42730,10 +45144,14 @@ type GetTransactionsResponse struct {
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *Transactions
+	// JSON504 the response for an HTTP 504 `application/json` response
+	JSON504 *Error
 	// JSONDefault the response for an HTTP default `application/json` response
 	JSONDefault *UnexpectedError
 	// Headers200 the parsed response headers for an HTTP 200 response
 	Headers200 *GetTransactionsResponse200Headers
+	// Headers504 the parsed response headers for an HTTP 504 response
+	Headers504 *GetTransactionsResponse504Headers
 	// HeadersDefault the parsed response headers for an HTTP default response
 	HeadersDefault *GetTransactionsResponseDefaultHeaders
 }
@@ -42741,6 +45159,11 @@ type GetTransactionsResponse struct {
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
 func (r GetTransactionsResponse) GetJSON200() *Transactions {
 	return r.JSON200
+}
+
+// GetJSON504 returns the response for an HTTP 504 `application/json` response
+func (r GetTransactionsResponse) GetJSON504() *Error {
+	return r.JSON504
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
@@ -43968,7 +46391,7 @@ func (c *ClientWithResponses) UpdateAccountingCategoryWithResponse(ctx context.C
 //
 // Get a list of all your accounts.
 //
-// For more information, see the guides: [Get your account details](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-your-accounts).
+// For more information, see the guides: [Manage your accounts](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-your-accounts).
 //
 // ### Required API key permissions
 // To call this endpoint, your API key must have the following permissions (scopes):
@@ -43982,20 +46405,87 @@ func (c *ClientWithResponses) UpdateAccountingCategoryWithResponse(ctx context.C
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with GET /accounts (the `GetAccounts` operationId).
-func (c *ClientWithResponses) GetAccountsWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetAccountsResponse, error) {
-	rsp, err := c.GetAccounts(ctx, reqEditors...)
+func (c *ClientWithResponses) GetAccountsWithResponse(ctx context.Context, params *GetAccountsParams, reqEditors ...RequestEditorFn) (*GetAccountsResponse, error) {
+	rsp, err := c.GetAccounts(ctx, params, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
 	return ParseGetAccountsResponse(rsp)
 }
 
+// CreateAccountWithBodyWithResponse Create an account
+//
+// Create a new account in the specified currency.
+//
+// You can only create `current` accounts with this endpoint.
+// The account name must be unique among your current accounts in that currency, including closed ones, and names are matched case-sensitively.
+//
+// In some jurisdictions and some cases, when the requested currency differs from your business's base currency, an additional `current` account in the base currency may also be created, named `<name> - <base currency>`.
+// The response always describes only the requested account — the additional account, if created, is visible in the [account list](https://developer.revolut.com/docs/api/business#get-accounts).
+//
+// The operation is [idempotent](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-your-accounts#idempotency).
+// See the `Idempotency-Key` header parameter.
+//
+// ### Required API key permissions
+// To call this endpoint, your API key must have the following permissions (scopes):
+//
+// | Product | Resource | Permission | Mapped scope |
+// |---------|----------|-------------|--------------|
+// | **Accounts** | Accounts | Write | `accounts:write` |
+//
+// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /accounts (the `CreateAccount` operationId).
+func (c *ClientWithResponses) CreateAccountWithBodyWithResponse(ctx context.Context, params *CreateAccountParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateAccountResponse, error) {
+	rsp, err := c.CreateAccountWithBody(ctx, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateAccountResponse(rsp)
+}
+
+// CreateAccountWithResponse Create an account
+//
+// Create a new account in the specified currency.
+//
+// You can only create `current` accounts with this endpoint.
+// The account name must be unique among your current accounts in that currency, including closed ones, and names are matched case-sensitively.
+//
+// In some jurisdictions and some cases, when the requested currency differs from your business's base currency, an additional `current` account in the base currency may also be created, named `<name> - <base currency>`.
+// The response always describes only the requested account — the additional account, if created, is visible in the [account list](https://developer.revolut.com/docs/api/business#get-accounts).
+//
+// The operation is [idempotent](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-your-accounts#idempotency).
+// See the `Idempotency-Key` header parameter.
+//
+// ### Required API key permissions
+// To call this endpoint, your API key must have the following permissions (scopes):
+//
+// | Product | Resource | Permission | Mapped scope |
+// |---------|----------|-------------|--------------|
+// | **Accounts** | Accounts | Write | `accounts:write` |
+//
+// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /accounts (the `CreateAccount` operationId).
+func (c *ClientWithResponses) CreateAccountWithResponse(ctx context.Context, params *CreateAccountParams, body CreateAccountJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateAccountResponse, error) {
+	rsp, err := c.CreateAccount(ctx, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateAccountResponse(rsp)
+}
+
 // GetAccountWithResponse Retrieve an account
 //
-// Get the information about one of your accounts.
-// Specify the account by its ID.
+// Get the information about the account specified by its ID.
 //
-// For more information, see the guides: [Get your account details](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-your-accounts).
+// Unlike the [list of accounts](https://developer.revolut.com/docs/api/business#get-accounts), this operation also returns closed accounts, with `closed` reporting `true`.
+//
+// For more information, see the guides: [Manage your accounts](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-your-accounts).
 //
 // ### Required API key permissions
 // To call this endpoint, your API key must have the following permissions (scopes):
@@ -44017,12 +46507,119 @@ func (c *ClientWithResponses) GetAccountWithResponse(ctx context.Context, accoun
 	return ParseGetAccountResponse(rsp)
 }
 
+// RenameAccountWithBodyWithResponse Update an account
+//
+// Update the name of the account specified by its ID.
+//
+// :::note
+// Savings, debt, salary funding, and cryptocurrency accounts cannot be renamed.
+// :::
+//
+// The request body uses [JSON Merge Patch](https://datatracker.ietf.org/doc/html/rfc7386) semantics.
+// An empty body is rejected with `400`, and an explicit `null` for `name` is rejected with `422`, because account names cannot be removed.
+//
+// Closed accounts can be renamed.
+// The name must be unique among your accounts of the same account type in the same currency, including closed ones, and names are matched case-sensitively.
+// The operation is [idempotent](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-your-accounts#idempotency).
+// Renaming an account to the name it already has succeeds with a `204` response and leaves the account unchanged.
+//
+// ### Required API key permissions
+// To call this endpoint, your API key must have the following permissions (scopes):
+//
+// | Product | Resource | Permission | Mapped scope |
+// |---------|----------|-------------|--------------|
+// | **Accounts** | Accounts | Write | `accounts:write` |
+//
+// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /accounts/{account_id} (the `RenameAccount` operationId).
+func (c *ClientWithResponses) RenameAccountWithBodyWithResponse(ctx context.Context, accountId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*RenameAccountResponse, error) {
+	rsp, err := c.RenameAccountWithBody(ctx, accountId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseRenameAccountResponse(rsp)
+}
+
+// RenameAccountWithResponse Update an account
+//
+// Update the name of the account specified by its ID.
+//
+// :::note
+// Savings, debt, salary funding, and cryptocurrency accounts cannot be renamed.
+// :::
+//
+// The request body uses [JSON Merge Patch](https://datatracker.ietf.org/doc/html/rfc7386) semantics.
+// An empty body is rejected with `400`, and an explicit `null` for `name` is rejected with `422`, because account names cannot be removed.
+//
+// Closed accounts can be renamed.
+// The name must be unique among your accounts of the same account type in the same currency, including closed ones, and names are matched case-sensitively.
+// The operation is [idempotent](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-your-accounts#idempotency).
+// Renaming an account to the name it already has succeeds with a `204` response and leaves the account unchanged.
+//
+// ### Required API key permissions
+// To call this endpoint, your API key must have the following permissions (scopes):
+//
+// | Product | Resource | Permission | Mapped scope |
+// |---------|----------|-------------|--------------|
+// | **Accounts** | Accounts | Write | `accounts:write` |
+//
+// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /accounts/{account_id} (the `RenameAccount` operationId).
+func (c *ClientWithResponses) RenameAccountWithResponse(ctx context.Context, accountId openapi_types.UUID, body RenameAccountJSONRequestBody, reqEditors ...RequestEditorFn) (*RenameAccountResponse, error) {
+	rsp, err := c.RenameAccount(ctx, accountId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseRenameAccountResponse(rsp)
+}
+
+// RenameAccountWithApplicationMergePatchPlusJSONBodyWithResponse Update an account
+//
+// Update the name of the account specified by its ID.
+//
+// :::note
+// Savings, debt, salary funding, and cryptocurrency accounts cannot be renamed.
+// :::
+//
+// The request body uses [JSON Merge Patch](https://datatracker.ietf.org/doc/html/rfc7386) semantics.
+// An empty body is rejected with `400`, and an explicit `null` for `name` is rejected with `422`, because account names cannot be removed.
+//
+// Closed accounts can be renamed.
+// The name must be unique among your accounts of the same account type in the same currency, including closed ones, and names are matched case-sensitively.
+// The operation is [idempotent](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-your-accounts#idempotency).
+// Renaming an account to the name it already has succeeds with a `204` response and leaves the account unchanged.
+//
+// ### Required API key permissions
+// To call this endpoint, your API key must have the following permissions (scopes):
+//
+// | Product | Resource | Permission | Mapped scope |
+// |---------|----------|-------------|--------------|
+// | **Accounts** | Accounts | Write | `accounts:write` |
+//
+// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+//
+// Takes a body of the `application/merge-patch+json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /accounts/{account_id} (the `RenameAccount` operationId).
+func (c *ClientWithResponses) RenameAccountWithApplicationMergePatchPlusJSONBodyWithResponse(ctx context.Context, accountId openapi_types.UUID, body RenameAccountApplicationMergePatchPlusJSONRequestBody, reqEditors ...RequestEditorFn) (*RenameAccountResponse, error) {
+	rsp, err := c.RenameAccountWithApplicationMergePatchPlusJSONBody(ctx, accountId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseRenameAccountResponse(rsp)
+}
+
 // GetAccountDetailsWithResponse Retrieve account's full bank details
 //
-// Get all the bank details of one of your accounts.
-// Specify the account by its ID.
+// Get all the bank details of the account specified by its ID.
 //
-// For more information, see the guides: [Get your account details](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-your-accounts).
+// For more information, see the guides: [Manage your accounts](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-your-accounts).
 //
 // ### Required API key permissions
 // To call this endpoint, your API key must have the following permissions (scopes):
@@ -44042,6 +46639,153 @@ func (c *ClientWithResponses) GetAccountDetailsWithResponse(ctx context.Context,
 		return nil, err
 	}
 	return ParseGetAccountDetailsResponse(rsp)
+}
+
+// CloseAccountWithResponse Close an account
+//
+// Close the account specified by its ID.
+//
+// :::note
+// Savings, debt, salary funding, and cryptocurrency accounts cannot be closed.
+// :::
+//
+// :::warning
+// Closing cannot be undone.
+// :::
+//
+// The account balance must be zero, there must be no pending transactions, the account must not be restricted, it must not belong to an account group with debt, and it must not be the default account of your business.
+// If it is a current account in your business’s base currency, another current account in that currency must remain active.
+//
+// A closed account is excluded from the account list, can no longer be enabled, disabled, or set as the default account, and remains retrievable individually by ID with `closed` reporting `true`.
+// Closing also triggers deletion of payment drafts funded by this account that are still in the `created` state.
+//
+// The operation is [idempotent](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-your-accounts#idempotency).
+// If the account is already closed, the operation succeeds with a `204` response and the account is left unchanged.
+//
+// ### Required API key permissions
+// To call this endpoint, your API key must have the following permissions (scopes):
+//
+// | Product | Resource | Permission | Mapped scope |
+// |---------|----------|-------------|--------------|
+// | **Accounts** | Accounts | Write | `accounts:write` |
+//
+// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /accounts/{account_id}/close (the `CloseAccount` operationId).
+func (c *ClientWithResponses) CloseAccountWithResponse(ctx context.Context, accountId openapi_types.UUID, reqEditors ...RequestEditorFn) (*CloseAccountResponse, error) {
+	rsp, err := c.CloseAccount(ctx, accountId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCloseAccountResponse(rsp)
+}
+
+// DisableAccountWithResponse Disable an account
+//
+// Disable the account specified by its ID.
+//
+// :::note
+// Savings, debt, salary funding, and cryptocurrency accounts cannot be disabled.
+// :::
+//
+// Disabling takes the account out of use without closing it.
+// The account keeps its name, balance, and details, remains visible when retrieved by ID and in the account list, and can be re-enabled later unless it's closed.
+// A disabled account cannot be used for outgoing transfers.
+// Disabling does not delete payment drafts or prevent incoming payments.
+// Previously authorised card payments may still settle.
+//
+// Only accounts in the `active` state can be disabled.
+// Additionally, you can't disable:
+// - The default account of your business.
+// - The last account in your business's base currency.
+// - An account used in an active FX forward contract or with active FX orders.
+//
+// The operation is [idempotent](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-your-accounts#idempotency).
+// If the account is already disabled, the operation succeeds with a `204` response and the account is left unchanged.
+//
+// ### Required API key permissions
+// To call this endpoint, your API key must have the following permissions (scopes):
+//
+// | Product | Resource | Permission | Mapped scope |
+// |---------|----------|-------------|--------------|
+// | **Accounts** | Accounts | Write | `accounts:write` |
+//
+// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /accounts/{account_id}/disable (the `DisableAccount` operationId).
+func (c *ClientWithResponses) DisableAccountWithResponse(ctx context.Context, accountId openapi_types.UUID, reqEditors ...RequestEditorFn) (*DisableAccountResponse, error) {
+	rsp, err := c.DisableAccount(ctx, accountId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDisableAccountResponse(rsp)
+}
+
+// EnableAccountWithResponse Enable an account
+//
+// Enable the previously disabled account specified by its ID.
+//
+// :::note
+// - Savings, debt, salary funding, and cryptocurrency accounts cannot be enabled.
+// - Accounts in deprecated currencies cannot be enabled.
+// - Closed accounts cannot be enabled.
+// :::
+//
+// The operation is [idempotent](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-your-accounts#idempotency).
+// If the account is already enabled, the operation succeeds with a `204` response and the account is left unchanged.
+//
+// ### Required API key permissions
+// To call this endpoint, your API key must have the following permissions (scopes):
+//
+// | Product | Resource | Permission | Mapped scope |
+// |---------|----------|-------------|--------------|
+// | **Accounts** | Accounts | Write | `accounts:write` |
+//
+// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /accounts/{account_id}/enable (the `EnableAccount` operationId).
+func (c *ClientWithResponses) EnableAccountWithResponse(ctx context.Context, accountId openapi_types.UUID, reqEditors ...RequestEditorFn) (*EnableAccountResponse, error) {
+	rsp, err := c.EnableAccount(ctx, accountId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseEnableAccountResponse(rsp)
+}
+
+// SetDefaultAccountWithResponse Set an account as default
+//
+// Set the account specified by its ID as the default account of your business.
+//
+// Only active current accounts in fiat currencies can be set as default.
+// The default account is used for business plan fees and applicable app charges.
+//
+// The operation is [idempotent](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-your-accounts#idempotency).
+// If the account is already the default account of your business, the operation succeeds with a `204` response and the account is left unchanged.
+//
+// ### Required API key permissions
+// To call this endpoint, your API key must have the following permissions (scopes):
+//
+// | Product | Resource | Permission | Mapped scope |
+// |---------|----------|-------------|--------------|
+// | **Accounts** | Accounts | Write | `accounts:write` |
+//
+// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /accounts/{account_id}/set-default (the `SetDefaultAccount` operationId).
+func (c *ClientWithResponses) SetDefaultAccountWithResponse(ctx context.Context, accountId openapi_types.UUID, reqEditors ...RequestEditorFn) (*SetDefaultAccountResponse, error) {
+	rsp, err := c.SetDefaultAccount(ctx, accountId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSetDefaultAccountResponse(rsp)
 }
 
 // SearchCashflowWithBodyWithResponse Search cashflow reports
@@ -50438,6 +53182,34 @@ func ParseGetAccountsResponse(rsp *http.Response) (*GetAccountsResponse, error) 
 		}
 		response.JSON200 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ForbiddenAccountsRead
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest TooManyRequests
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
 		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
@@ -50458,8 +53230,271 @@ func ParseGetAccountsResponse(rsp *http.Response) (*GetAccountsResponse, error) 
 			headers.RequestId = &value
 		}
 		response.Headers200 = &headers
+	case rsp.StatusCode == 400:
+		var headers GetAccountsResponse400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
+	case rsp.StatusCode == 401:
+		var headers GetAccountsResponse401Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers401 = &headers
+	case rsp.StatusCode == 403:
+		var headers GetAccountsResponse403Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers403 = &headers
+	case rsp.StatusCode == 429:
+		var headers GetAccountsResponse429Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers429 = &headers
 	case true:
 		var headers GetAccountsResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
+	}
+
+	return response, nil
+}
+
+// ParseCreateAccountResponse parses an HTTP response from a CreateAccountWithResponse call
+func ParseCreateAccountResponse(rsp *http.Response) (*CreateAccountResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CreateAccountResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest Account
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ForbiddenAccountsWrite
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest TooManyRequests
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalServerError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ServiceUnavailable
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest UnexpectedError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 201:
+		var headers CreateAccountResponse201Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers201 = &headers
+	case rsp.StatusCode == 400:
+		var headers CreateAccountResponse400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
+	case rsp.StatusCode == 401:
+		var headers CreateAccountResponse401Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers401 = &headers
+	case rsp.StatusCode == 403:
+		var headers CreateAccountResponse403Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers403 = &headers
+	case rsp.StatusCode == 404:
+		var headers CreateAccountResponse404Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers404 = &headers
+	case rsp.StatusCode == 409:
+		var headers CreateAccountResponse409Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers409 = &headers
+	case rsp.StatusCode == 422:
+		var headers CreateAccountResponse422Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers422 = &headers
+	case rsp.StatusCode == 429:
+		var headers CreateAccountResponse429Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers429 = &headers
+	case rsp.StatusCode == 500:
+		var headers CreateAccountResponse500Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers500 = &headers
+	case rsp.StatusCode == 503:
+		var headers CreateAccountResponse503Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers503 = &headers
+	case true:
+		var headers CreateAccountResponseDefaultHeaders
 		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
 			var value string
 			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
@@ -50494,6 +53529,34 @@ func ParseGetAccountResponse(rsp *http.Response) (*GetAccountResponse, error) {
 		}
 		response.JSON200 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ForbiddenAccountsRead
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest TooManyRequests
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
 		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
@@ -50514,8 +53577,267 @@ func ParseGetAccountResponse(rsp *http.Response) (*GetAccountResponse, error) {
 			headers.RequestId = &value
 		}
 		response.Headers200 = &headers
+	case rsp.StatusCode == 401:
+		var headers GetAccountResponse401Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers401 = &headers
+	case rsp.StatusCode == 403:
+		var headers GetAccountResponse403Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers403 = &headers
+	case rsp.StatusCode == 404:
+		var headers GetAccountResponse404Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers404 = &headers
+	case rsp.StatusCode == 429:
+		var headers GetAccountResponse429Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers429 = &headers
 	case true:
 		var headers GetAccountResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
+	}
+
+	return response, nil
+}
+
+// ParseRenameAccountResponse parses an HTTP response from a RenameAccountWithResponse call
+func ParseRenameAccountResponse(rsp *http.Response) (*RenameAccountResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &RenameAccountResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ForbiddenAccountsWrite
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest TooManyRequests
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalServerError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ServiceUnavailable
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest UnexpectedError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		var headers RenameAccountResponse204Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers204 = &headers
+	case rsp.StatusCode == 400:
+		var headers RenameAccountResponse400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
+	case rsp.StatusCode == 401:
+		var headers RenameAccountResponse401Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers401 = &headers
+	case rsp.StatusCode == 403:
+		var headers RenameAccountResponse403Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers403 = &headers
+	case rsp.StatusCode == 404:
+		var headers RenameAccountResponse404Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers404 = &headers
+	case rsp.StatusCode == 409:
+		var headers RenameAccountResponse409Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers409 = &headers
+	case rsp.StatusCode == 422:
+		var headers RenameAccountResponse422Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers422 = &headers
+	case rsp.StatusCode == 429:
+		var headers RenameAccountResponse429Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers429 = &headers
+	case rsp.StatusCode == 500:
+		var headers RenameAccountResponse500Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers500 = &headers
+	case rsp.StatusCode == 503:
+		var headers RenameAccountResponse503Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers503 = &headers
+	case true:
+		var headers RenameAccountResponseDefaultHeaders
 		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
 			var value string
 			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
@@ -50572,6 +53894,718 @@ func ParseGetAccountDetailsResponse(rsp *http.Response) (*GetAccountDetailsRespo
 		response.Headers200 = &headers
 	case true:
 		var headers GetAccountDetailsResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
+	}
+
+	return response, nil
+}
+
+// ParseCloseAccountResponse parses an HTTP response from a CloseAccountWithResponse call
+func ParseCloseAccountResponse(rsp *http.Response) (*CloseAccountResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CloseAccountResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ForbiddenAccountsWrite
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest TooManyRequests
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalServerError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ServiceUnavailable
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest UnexpectedError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		var headers CloseAccountResponse204Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers204 = &headers
+	case rsp.StatusCode == 401:
+		var headers CloseAccountResponse401Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers401 = &headers
+	case rsp.StatusCode == 403:
+		var headers CloseAccountResponse403Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers403 = &headers
+	case rsp.StatusCode == 404:
+		var headers CloseAccountResponse404Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers404 = &headers
+	case rsp.StatusCode == 422:
+		var headers CloseAccountResponse422Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers422 = &headers
+	case rsp.StatusCode == 429:
+		var headers CloseAccountResponse429Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers429 = &headers
+	case rsp.StatusCode == 500:
+		var headers CloseAccountResponse500Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers500 = &headers
+	case rsp.StatusCode == 503:
+		var headers CloseAccountResponse503Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers503 = &headers
+	case true:
+		var headers CloseAccountResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
+	}
+
+	return response, nil
+}
+
+// ParseDisableAccountResponse parses an HTTP response from a DisableAccountWithResponse call
+func ParseDisableAccountResponse(rsp *http.Response) (*DisableAccountResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DisableAccountResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ForbiddenAccountsWrite
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest TooManyRequests
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalServerError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ServiceUnavailable
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest UnexpectedError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		var headers DisableAccountResponse204Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers204 = &headers
+	case rsp.StatusCode == 401:
+		var headers DisableAccountResponse401Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers401 = &headers
+	case rsp.StatusCode == 403:
+		var headers DisableAccountResponse403Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers403 = &headers
+	case rsp.StatusCode == 404:
+		var headers DisableAccountResponse404Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers404 = &headers
+	case rsp.StatusCode == 422:
+		var headers DisableAccountResponse422Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers422 = &headers
+	case rsp.StatusCode == 429:
+		var headers DisableAccountResponse429Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers429 = &headers
+	case rsp.StatusCode == 500:
+		var headers DisableAccountResponse500Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers500 = &headers
+	case rsp.StatusCode == 503:
+		var headers DisableAccountResponse503Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers503 = &headers
+	case true:
+		var headers DisableAccountResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
+	}
+
+	return response, nil
+}
+
+// ParseEnableAccountResponse parses an HTTP response from a EnableAccountWithResponse call
+func ParseEnableAccountResponse(rsp *http.Response) (*EnableAccountResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &EnableAccountResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ForbiddenAccountsWrite
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest TooManyRequests
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalServerError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ServiceUnavailable
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest UnexpectedError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		var headers EnableAccountResponse204Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers204 = &headers
+	case rsp.StatusCode == 401:
+		var headers EnableAccountResponse401Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers401 = &headers
+	case rsp.StatusCode == 403:
+		var headers EnableAccountResponse403Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers403 = &headers
+	case rsp.StatusCode == 404:
+		var headers EnableAccountResponse404Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers404 = &headers
+	case rsp.StatusCode == 422:
+		var headers EnableAccountResponse422Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers422 = &headers
+	case rsp.StatusCode == 429:
+		var headers EnableAccountResponse429Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers429 = &headers
+	case rsp.StatusCode == 500:
+		var headers EnableAccountResponse500Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers500 = &headers
+	case rsp.StatusCode == 503:
+		var headers EnableAccountResponse503Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers503 = &headers
+	case true:
+		var headers EnableAccountResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
+	}
+
+	return response, nil
+}
+
+// ParseSetDefaultAccountResponse parses an HTTP response from a SetDefaultAccountWithResponse call
+func ParseSetDefaultAccountResponse(rsp *http.Response) (*SetDefaultAccountResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SetDefaultAccountResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ForbiddenAccountsWrite
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest TooManyRequests
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalServerError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ServiceUnavailable
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest UnexpectedError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		var headers SetDefaultAccountResponse204Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers204 = &headers
+	case rsp.StatusCode == 401:
+		var headers SetDefaultAccountResponse401Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers401 = &headers
+	case rsp.StatusCode == 403:
+		var headers SetDefaultAccountResponse403Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers403 = &headers
+	case rsp.StatusCode == 404:
+		var headers SetDefaultAccountResponse404Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers404 = &headers
+	case rsp.StatusCode == 422:
+		var headers SetDefaultAccountResponse422Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers422 = &headers
+	case rsp.StatusCode == 429:
+		var headers SetDefaultAccountResponse429Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers429 = &headers
+	case rsp.StatusCode == 500:
+		var headers SetDefaultAccountResponse500Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers500 = &headers
+	case rsp.StatusCode == 503:
+		var headers SetDefaultAccountResponse503Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers503 = &headers
+	case true:
+		var headers SetDefaultAccountResponseDefaultHeaders
 		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
 			var value string
 			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
@@ -63081,6 +67115,13 @@ func ParseGetTransactionsResponse(rsp *http.Response) (*GetTransactionsResponse,
 		}
 		response.JSON200 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 504:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON504 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
 		var dest UnexpectedError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
@@ -63101,6 +67142,16 @@ func ParseGetTransactionsResponse(rsp *http.Response) (*GetTransactionsResponse,
 			headers.RequestId = &value
 		}
 		response.Headers200 = &headers
+	case rsp.StatusCode == 504:
+		var headers GetTransactionsResponse504Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers504 = &headers
 	case true:
 		var headers GetTransactionsResponseDefaultHeaders
 		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {

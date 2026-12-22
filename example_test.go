@@ -32,7 +32,7 @@ func Example() {
 		panic(err)
 	}
 
-	res, err := client.GetAccountsWithResponse(context.Background())
+	res, err := client.GetAccountsWithResponse(context.Background(), nil)
 	if err != nil {
 		panic(err)
 	}

@@ -85,7 +85,7 @@ func TestGetAccounts(t *testing.T) {
 		"updated_at": "2026-01-02T03:04:05Z"
 	}]`)
 
-	res, err := client.GetAccountsWithResponse(t.Context())
+	res, err := client.GetAccountsWithResponse(t.Context(), nil)
 	require.NoError(t, err)
 
 	assert.Equal(t, http.MethodGet, got.method)
@@ -130,11 +130,7 @@ func TestGetAccountByID(t *testing.T) {
 
 	require.NotNil(t, res.JSON200)
 	assert.True(t, res.JSON200.Public)
-	assert.Equal(
-		t,
-		revolut.AccountAccountType("savings"),
-		res.JSON200.AccountType,
-	)
+	assert.Equal(t, "savings", res.JSON200.AccountType)
 }
 
 func TestCreateDepartment(t *testing.T) {
@@ -174,11 +170,11 @@ func TestErrorResponseDecodes(t *testing.T) {
 		`{"code": 3001, "message": "invalid token"}`,
 	)
 
-	res, err := client.GetAccountsWithResponse(t.Context())
+	res, err := client.GetAccountsWithResponse(t.Context(), nil)
 	require.NoError(t, err)
 
 	assert.Equal(t, http.StatusUnauthorized, res.StatusCode())
 	assert.Nil(t, res.JSON200)
-	require.NotNil(t, res.JSONDefault)
-	assert.Equal(t, "invalid token", res.JSONDefault.Message)
+	require.NotNil(t, res.JSON401)
+	assert.Equal(t, "invalid token", res.JSON401.Message)
 }

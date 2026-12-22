@@ -401,6 +401,48 @@ func (e AnalyticsTransactionTypeRecordInfoType) Valid() bool {
 	}
 }
 
+// Defines values for BillPaymentMethodType.
+const (
+	BillPaymentMethodTypeCard        BillPaymentMethodType = "card"
+	BillPaymentMethodTypeDirectDebit BillPaymentMethodType = "direct_debit"
+	BillPaymentMethodTypeTransfer    BillPaymentMethodType = "transfer"
+)
+
+// Valid indicates whether the value is a known member of the BillPaymentMethodType enum.
+func (e BillPaymentMethodType) Valid() bool {
+	switch e {
+	case BillPaymentMethodTypeCard:
+		return true
+	case BillPaymentMethodTypeDirectDebit:
+		return true
+	case BillPaymentMethodTypeTransfer:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for BillPaymentReferenceType.
+const (
+	BillPaymentReferenceTypePaymentDraft BillPaymentReferenceType = "payment_draft"
+	BillPaymentReferenceTypePaymentOrder BillPaymentReferenceType = "payment_order"
+	BillPaymentReferenceTypeTransaction  BillPaymentReferenceType = "transaction"
+)
+
+// Valid indicates whether the value is a known member of the BillPaymentReferenceType enum.
+func (e BillPaymentReferenceType) Valid() bool {
+	switch e {
+	case BillPaymentReferenceTypePaymentDraft:
+		return true
+	case BillPaymentReferenceTypePaymentOrder:
+		return true
+	case BillPaymentReferenceTypeTransaction:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for BusinessMerchantCategory.
 const (
 	BusinessMerchantCategoryAccommodation BusinessMerchantCategory = "accommodation"
@@ -683,6 +725,42 @@ func (e CounterpartyCardScheme) Valid() bool {
 	case CounterpartyCardSchemeMastercard:
 		return true
 	case CounterpartyCardSchemeVisa:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CreateBillRequestLineItemsMode.
+const (
+	CreateBillRequestLineItemsModeMultiple CreateBillRequestLineItemsMode = "multiple"
+	CreateBillRequestLineItemsModeSingle   CreateBillRequestLineItemsMode = "single"
+)
+
+// Valid indicates whether the value is a known member of the CreateBillRequestLineItemsMode enum.
+func (e CreateBillRequestLineItemsMode) Valid() bool {
+	switch e {
+	case CreateBillRequestLineItemsModeMultiple:
+		return true
+	case CreateBillRequestLineItemsModeSingle:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CreateBillRequestRecipientType.
+const (
+	CreateBillRequestRecipientTypeExternal CreateBillRequestRecipientType = "external"
+	CreateBillRequestRecipientTypeInternal CreateBillRequestRecipientType = "internal"
+)
+
+// Valid indicates whether the value is a known member of the CreateBillRequestRecipientType enum.
+func (e CreateBillRequestRecipientType) Valid() bool {
+	switch e {
+	case CreateBillRequestRecipientTypeExternal:
+		return true
+	case CreateBillRequestRecipientTypeInternal:
 		return true
 	default:
 		return false
@@ -1046,6 +1124,21 @@ const (
 func (e IndicativeQuoteResponseWarnings) Valid() bool {
 	switch e {
 	case IndicativeQuoteResponseWarningsVolatileFxRate:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for LinkBillPaymentsRequestPaymentsType.
+const (
+	LinkBillPaymentsRequestPaymentsTypeTransaction LinkBillPaymentsRequestPaymentsType = "transaction"
+)
+
+// Valid indicates whether the value is a known member of the LinkBillPaymentsRequestPaymentsType enum.
+func (e LinkBillPaymentsRequestPaymentsType) Valid() bool {
+	switch e {
+	case LinkBillPaymentsRequestPaymentsTypeTransaction:
 		return true
 	default:
 		return false
@@ -1658,6 +1751,42 @@ func (e UpdateDraftPaymentRequestChargeBearer) Valid() bool {
 	case UpdateDraftPaymentRequestChargeBearerLessThannil:
 		return true
 	case UpdateDraftPaymentRequestChargeBearerShared:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetBillsParamsSort.
+const (
+	GetBillsParamsSortCreatedAt GetBillsParamsSort = "created_at"
+	GetBillsParamsSortDueOn     GetBillsParamsSort = "due_on"
+)
+
+// Valid indicates whether the value is a known member of the GetBillsParamsSort enum.
+func (e GetBillsParamsSort) Valid() bool {
+	switch e {
+	case GetBillsParamsSortCreatedAt:
+		return true
+	case GetBillsParamsSortDueOn:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetBillsParamsOrder.
+const (
+	GetBillsParamsOrderAsc  GetBillsParamsOrder = "asc"
+	GetBillsParamsOrderDesc GetBillsParamsOrder = "desc"
+)
+
+// Valid indicates whether the value is a known member of the GetBillsParamsOrder enum.
+func (e GetBillsParamsOrder) Valid() bool {
+	switch e {
+	case GetBillsParamsOrderAsc:
+		return true
+	case GetBillsParamsOrderDesc:
 		return true
 	default:
 		return false
@@ -3107,6 +3236,406 @@ type BeneficiaryAddress struct {
 	StreetLine2 *string `json:"street_line2,omitempty"`
 }
 
+// Bill A bill in the list of bills.
+// For the full details of a bill, use [Retrieve a bill](https://developer.revolut.com/docs/api/business#get-bill).
+type Bill struct {
+	// CreatedAt The date and time the bill was created in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format.
+	CreatedAt time.Time `json:"created_at"`
+
+	// Currency [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case.
+	//
+	// Examples: GBP
+	Currency *Currency `json:"currency,omitempty"`
+
+	// DocumentId The ID of the document attached to the bill.
+	DocumentId *openapi_types.UUID `json:"document_id,omitempty"`
+
+	// DueAmount The remaining amount due. Omitted when `total_amount` is omitted.
+	DueAmount *BillMoney `json:"due_amount,omitempty"`
+
+	// DueOn The date the bill is due.
+	DueOn *openapi_types.Date `json:"due_on,omitempty"`
+
+	// Id The ID of the bill.
+	Id openapi_types.UUID `json:"id"`
+
+	// IssuedOn The date the bill was issued.
+	IssuedOn *openapi_types.Date `json:"issued_on,omitempty"`
+
+	// LineItems The line items of the bill.
+	LineItems []BillLineItem `json:"line_items"`
+
+	// Recipient The recipient of a bill.
+	// The recipient is a payment method that belongs to one of your [counterparties](https://developer.revolut.com/docs/api/business#tag-counterparties).
+	Recipient *BillRecipient `json:"recipient,omitempty"`
+
+	// Reference The reference of the bill.
+	Reference *string `json:"reference,omitempty"`
+
+	// Source The source from which a bill was created.
+	Source BillSource `json:"source"`
+
+	// State The lifecycle state of the bill.
+	//
+	// | Value | Description |
+	// | ----- | ----------- |
+	// | `missing_info` | The bill has not been submitted. It may still be missing required information. |
+	// | `awaiting_review` | The bill is submitted and awaiting approval. |
+	// | `ready_to_pay` | The bill is ready for payment. Approval is complete or was not required. |
+	// | `confirmed` | The bill is confirmed for payment and may have pending or partial payments. This state also includes legacy failed bills. |
+	// | `paid` | The bill is paid, including when marked as paid outside Revolut. |
+	// | `rejected` | The bill was rejected by the approver. |
+	// | `cancelled` | The bill was cancelled and no payment was processed. |
+	//
+	// More values can be added, and clients must tolerate future values.
+	//
+	// For more information, see the [Bill state](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-bills#bill-state) section in the guide.
+	State BillState `json:"state"`
+
+	// Supplier The [supplier](https://developer.revolut.com/docs/api/business#get-supplier) linked to a bill.
+	Supplier *BillSupplier `json:"supplier,omitempty"`
+
+	// SupplierDraft The supplier details captured before a [supplier](https://developer.revolut.com/docs/api/business#get-supplier) is linked.
+	SupplierDraft *BillSupplierDraft `json:"supplier_draft,omitempty"`
+
+	// TaxInclusive Specifies whether line item `unit_amount` and `amount` include tax.
+	TaxInclusive *bool `json:"tax_inclusive,omitempty"`
+
+	// TotalAmount The total amount, calculated from the available line item prices or the total override, with completed discounts deducted for paid bills.
+	// Known zero totals are returned.
+	// Omitted when no line item price or total override is available, or when the currency or tax inclusivity is missing.
+	TotalAmount *BillMoney `json:"total_amount,omitempty"`
+
+	// UpdatedAt The date and time the bill was last updated in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format.
+	UpdatedAt time.Time `json:"updated_at"`
+}
+
+// BillCategory The [accounting category](https://developer.revolut.com/docs/api/business#get-accounting-category) assigned to a line item.
+type BillCategory struct {
+	// Code The code of the accounting category.
+	Code *string `json:"code,omitempty"`
+
+	// Id The ID of the [accounting category](https://developer.revolut.com/docs/api/business#get-accounting-category).
+	Id openapi_types.UUID `json:"id"`
+
+	// Name The name of the accounting category.
+	Name string `json:"name"`
+}
+
+// BillCreator The [team member](https://developer.revolut.com/docs/api/business#get-team-member-by-id) who created a bill.
+type BillCreator struct {
+	// FirstName The first name of the creator.
+	FirstName *string `json:"first_name,omitempty"`
+
+	// Id The ID of the [team member](https://developer.revolut.com/docs/api/business#get-team-member-by-id) who created the bill.
+	Id openapi_types.UUID `json:"id"`
+
+	// LastName The last name of the creator.
+	LastName *string `json:"last_name,omitempty"`
+}
+
+// BillDetails The full details of a bill, including its payment references, recipient draft, and payment method.
+type BillDetails struct {
+	// CreatedAt The date and time the bill was created in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format.
+	CreatedAt time.Time `json:"created_at"`
+
+	// Currency [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case.
+	//
+	// Examples: GBP
+	Currency *Currency `json:"currency,omitempty"`
+
+	// DocumentId The ID of the document attached to the bill.
+	DocumentId *openapi_types.UUID `json:"document_id,omitempty"`
+
+	// DueAmount The remaining amount due. Omitted when `total_amount` is omitted.
+	DueAmount *BillMoney `json:"due_amount,omitempty"`
+
+	// DueOn The date the bill is due.
+	DueOn *openapi_types.Date `json:"due_on,omitempty"`
+
+	// Id The ID of the bill.
+	Id openapi_types.UUID `json:"id"`
+
+	// IssuedOn The date the bill was issued.
+	IssuedOn *openapi_types.Date `json:"issued_on,omitempty"`
+
+	// LineItems The line items of the bill.
+	LineItems []BillLineItem `json:"line_items"`
+
+	// PaymentMethod The configured payment method.
+	PaymentMethod *BillPaymentMethod `json:"payment_method,omitempty"`
+
+	// Payments The payment references linked to the bill. Includes an empty array when none exist.
+	Payments []BillPaymentReference `json:"payments"`
+
+	// Recipient The recipient of a bill.
+	// The recipient is a payment method that belongs to one of your [counterparties](https://developer.revolut.com/docs/api/business#tag-counterparties).
+	Recipient *BillRecipient `json:"recipient,omitempty"`
+
+	// RecipientDraft The recipient details captured before a [counterparty](https://developer.revolut.com/docs/api/business#get-counterparty) is linked.
+	RecipientDraft *BillRecipientDraft `json:"recipient_draft,omitempty"`
+
+	// Reference The reference of the bill.
+	Reference *string `json:"reference,omitempty"`
+
+	// Source The source from which a bill was created.
+	Source BillSource `json:"source"`
+
+	// State The lifecycle state of the bill.
+	//
+	// | Value | Description |
+	// | ----- | ----------- |
+	// | `missing_info` | The bill has not been submitted. It may still be missing required information. |
+	// | `awaiting_review` | The bill is submitted and awaiting approval. |
+	// | `ready_to_pay` | The bill is ready for payment. Approval is complete or was not required. |
+	// | `confirmed` | The bill is confirmed for payment and may have pending or partial payments. This state also includes legacy failed bills. |
+	// | `paid` | The bill is paid, including when marked as paid outside Revolut. |
+	// | `rejected` | The bill was rejected by the approver. |
+	// | `cancelled` | The bill was cancelled and no payment was processed. |
+	//
+	// More values can be added, and clients must tolerate future values.
+	//
+	// For more information, see the [Bill state](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-bills#bill-state) section in the guide.
+	State BillState `json:"state"`
+
+	// Supplier The [supplier](https://developer.revolut.com/docs/api/business#get-supplier) linked to a bill.
+	Supplier *BillSupplier `json:"supplier,omitempty"`
+
+	// SupplierDraft The supplier details captured before a [supplier](https://developer.revolut.com/docs/api/business#get-supplier) is linked.
+	SupplierDraft *BillSupplierDraft `json:"supplier_draft,omitempty"`
+
+	// TaxInclusive Specifies whether line item `unit_amount` and `amount` include tax.
+	TaxInclusive *bool `json:"tax_inclusive,omitempty"`
+
+	// TotalAmount The total amount, calculated from the available line item prices or the total override, with completed discounts deducted for paid bills.
+	// Known zero totals are returned.
+	// Omitted when no line item price or total override is available, or when the currency or tax inclusivity is missing.
+	TotalAmount *BillMoney `json:"total_amount,omitempty"`
+
+	// UpdatedAt The date and time the bill was last updated in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format.
+	UpdatedAt time.Time `json:"updated_at"`
+}
+
+// BillLineItem A line item of a bill.
+type BillLineItem struct {
+	// Amount The unit price multiplied by the quantity, rounded to the currency minor unit using half-even rounding.
+	// Includes tax when `tax_inclusive` is true.
+	Amount *BillMoney `json:"amount,omitempty"`
+
+	// Category The [accounting category](https://developer.revolut.com/docs/api/business#get-accounting-category) assigned to a line item.
+	Category *BillCategory `json:"category,omitempty"`
+
+	// Description The description of the line item.
+	Description string `json:"description"`
+
+	// Id The ID of the line item.
+	Id *openapi_types.UUID `json:"id,omitempty"`
+
+	// Quantity The quantity of the line item.
+	Quantity float64 `json:"quantity"`
+
+	// TaxAmount The tax amount for the line. Omitted when `tax_inclusive` is true.
+	TaxAmount *BillMoney `json:"tax_amount,omitempty"`
+
+	// TaxRate The [accounting tax rate](https://developer.revolut.com/docs/api/business#get-tax-rate) assigned to a line item.
+	TaxRate *BillTaxRate `json:"tax_rate,omitempty"`
+
+	// UnitAmount The unit price with the currency minor unit precision.
+	// Includes tax when `tax_inclusive` is true, and excludes tax otherwise.
+	UnitAmount *BillMoney `json:"unit_amount,omitempty"`
+}
+
+// BillMoney A monetary amount with its currency.
+type BillMoney struct {
+	// Amount The amount as a decimal string in the specified currency, for example, `1.23` for GBP 1.23.
+	Amount string `json:"amount"`
+
+	// Currency [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case.
+	//
+	// Examples: GBP
+	Currency Currency `json:"currency"`
+}
+
+// BillPaymentMethod The configured payment method for a bill.
+type BillPaymentMethod struct {
+	// CardId The ID of the card. Present when the payment method type is `card`.
+	CardId *openapi_types.UUID `json:"card_id,omitempty"`
+
+	// CardLastFour The last four digits of the card number. Present when the payment method type is `card`.
+	CardLastFour *string `json:"card_last_four,omitempty"`
+
+	// Type The type of the payment method.
+	Type BillPaymentMethodType `json:"type"`
+}
+
+// BillPaymentMethodType The type of the payment method.
+type BillPaymentMethodType string
+
+// BillPaymentReference A payment linked to a bill.
+type BillPaymentReference struct {
+	// Id The ID of the linked payment.
+	Id openapi_types.UUID `json:"id"`
+
+	// Type The type of the linked payment.
+	//
+	// | Value | Description |
+	// | ----- | ----------- |
+	// | `payment_draft` | The linked payment is a payment draft. |
+	// | `payment_order` | The linked payment is a payment order. |
+	// | `transaction` | The linked payment is a transaction. |
+	Type BillPaymentReferenceType `json:"type"`
+}
+
+// BillPaymentReferenceType The type of the linked payment.
+//
+// | Value | Description |
+// | ----- | ----------- |
+// | `payment_draft` | The linked payment is a payment draft. |
+// | `payment_order` | The linked payment is a payment order. |
+// | `transaction` | The linked payment is a transaction. |
+type BillPaymentReferenceType string
+
+// BillRecipient The recipient of a bill.
+// The recipient is a payment method that belongs to one of your [counterparties](https://developer.revolut.com/docs/api/business#tag-counterparties).
+type BillRecipient struct {
+	// AccountType The type of the recipient's account.
+	//
+	// | Value | Description |
+	// | ----- | ----------- |
+	// | `bank` | An external bank account. |
+	// | `internal` | A Revolut account. |
+	// | `card` | A card. |
+	// | `biller` | A company that issues bills and can receive payments directly. |
+	// | `pix` | A Brazilian PIX account. |
+	//
+	// More values can be added, and clients must tolerate future values.
+	AccountType string `json:"account_type"`
+
+	// CounterpartyId The ID of the [counterparty](https://developer.revolut.com/docs/api/business#get-counterparty) linked to the recipient.
+	CounterpartyId openapi_types.UUID `json:"counterparty_id"`
+
+	// Id The ID of the recipient.
+	Id openapi_types.UUID `json:"id"`
+
+	// Name The name of the recipient.
+	Name string `json:"name"`
+}
+
+// BillRecipientDraft The recipient details captured before a [counterparty](https://developer.revolut.com/docs/api/business#get-counterparty) is linked.
+type BillRecipientDraft struct {
+	// AccountNumber The account number of the recipient's bank account.
+	AccountNumber *string `json:"account_number,omitempty"`
+
+	// Bic The BIC of the recipient's bank.
+	Bic *string `json:"bic,omitempty"`
+
+	// Iban The IBAN of the recipient's bank account.
+	Iban *string `json:"iban,omitempty"`
+
+	// Name The name of the recipient.
+	Name string `json:"name"`
+
+	// RoutingNumber The routing number of the recipient's bank.
+	RoutingNumber *string `json:"routing_number,omitempty"`
+
+	// SortCode The sort code of the recipient's bank account.
+	SortCode *string `json:"sort_code,omitempty"`
+}
+
+// BillSource The source from which a bill was created.
+type BillSource struct {
+	// Application The application via which a bill was created.
+	Application *BillSourceApplication `json:"application,omitempty"`
+
+	// Creator The [team member](https://developer.revolut.com/docs/api/business#get-team-member-by-id) who created a bill.
+	Creator *BillCreator `json:"creator,omitempty"`
+
+	// Type The source of the bill.
+	//
+	// | Value | Description |
+	// | ----- | ----------- |
+	// | `business_app` | The bill was created in the Revolut Business app. |
+	// | `api` | The bill was created via the API. |
+	// | `email` | The bill was created from an email. |
+	// | `integration` | The bill was created by an integration. |
+	// | `mailbox` | The bill was created from a connected mailbox. |
+	//
+	// More values can be added, and clients must tolerate future values.
+	Type string `json:"type"`
+}
+
+// BillSourceApplication The application via which a bill was created.
+type BillSourceApplication struct {
+	// Name The name of the application.
+	Name string `json:"name"`
+
+	// Qualifier The qualifier of the application.
+	Qualifier string `json:"qualifier"`
+}
+
+// BillState The lifecycle state of the bill.
+//
+// | Value | Description |
+// | ----- | ----------- |
+// | `missing_info` | The bill has not been submitted. It may still be missing required information. |
+// | `awaiting_review` | The bill is submitted and awaiting approval. |
+// | `ready_to_pay` | The bill is ready for payment. Approval is complete or was not required. |
+// | `confirmed` | The bill is confirmed for payment and may have pending or partial payments. This state also includes legacy failed bills. |
+// | `paid` | The bill is paid, including when marked as paid outside Revolut. |
+// | `rejected` | The bill was rejected by the approver. |
+// | `cancelled` | The bill was cancelled and no payment was processed. |
+//
+// More values can be added, and clients must tolerate future values.
+//
+// For more information, see the [Bill state](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-bills#bill-state) section in the guide.
+type BillState = string
+
+// BillStateFilter The bill lifecycle state to filter by.
+//
+// | Value | Description |
+// | ----- | ----------- |
+// | `missing_info` | The bill has not been submitted. It may still be missing required information. |
+// | `awaiting_review` | The bill is submitted and awaiting approval. |
+// | `ready_to_pay` | The bill is ready for payment. Approval is complete or was not required. |
+// | `confirmed` | The bill is confirmed for payment and may have pending or partial payments. This state also includes legacy failed bills. |
+// | `paid` | The bill is paid, including when marked as paid outside Revolut. |
+// | `rejected` | The bill was rejected by the approver. |
+// | `cancelled` | The bill was cancelled and no payment was processed. |
+//
+// For more information, see the [Bill state](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-bills#bill-state) section in the guide.
+type BillStateFilter = string
+
+// BillSupplier The [supplier](https://developer.revolut.com/docs/api/business#get-supplier) linked to a bill.
+type BillSupplier struct {
+	// Archived Specifies whether the supplier is [archived](https://developer.revolut.com/docs/api/business#archive-supplier) in the supplier directory (soft-deleted).
+	// Archived suppliers can't be used for new bills, but this bill keeps the supplier's details.
+	Archived bool `json:"archived"`
+
+	// Id The ID of the supplier.
+	Id openapi_types.UUID `json:"id"`
+
+	// Name The name of the supplier.
+	Name string `json:"name"`
+}
+
+// BillSupplierDraft The supplier details captured before a [supplier](https://developer.revolut.com/docs/api/business#get-supplier) is linked.
+type BillSupplierDraft struct {
+	// Name The name of the supplier.
+	Name string `json:"name"`
+}
+
+// BillTaxRate The [accounting tax rate](https://developer.revolut.com/docs/api/business#get-tax-rate) assigned to a line item.
+type BillTaxRate struct {
+	// Id The ID of the [accounting tax rate](https://developer.revolut.com/docs/api/business#get-tax-rate).
+	Id openapi_types.UUID `json:"id"`
+
+	// Name The name of the accounting tax rate.
+	Name string `json:"name"`
+
+	// Percentage The percentage of the accounting tax rate.
+	Percentage *float64 `json:"percentage,omitempty"`
+}
+
 // BusinessMerchantCategory defines model for BusinessMerchantCategory.
 type BusinessMerchantCategory string
 
@@ -3921,7 +4450,7 @@ type Category struct {
 	// Code The code of the accounting category.
 	Code *string `json:"code,omitempty"`
 
-	// Id The ID of the accounting category.
+	// Id The ID of the [accounting category](https://developer.revolut.com/docs/api/business#get-accounting-category).
 	Id openapi_types.UUID `json:"id"`
 
 	// Name The name of the accounting category.
@@ -4312,6 +4841,122 @@ type CreateAccountingCategoryRequest struct {
 	// Examples: Work From Home equipment
 	Name string `json:"name"`
 }
+
+// CreateBillLineItem A line item to create for a bill.
+type CreateBillLineItem struct {
+	// CategoryId The ID of the [accounting category](https://developer.revolut.com/docs/api/business#get-accounting-category) assigned to the line item.
+	CategoryId openapi_types.UUID `json:"category_id"`
+
+	// Description The description of the line item.
+	Description string `json:"description"`
+
+	// Id The ID of the line item.
+	Id *openapi_types.UUID `json:"id,omitempty"`
+
+	// Quantity The quantity of the line item. Must be greater than 0.
+	Quantity float32 `json:"quantity"`
+
+	// TaxRateId The ID of the [accounting tax rate](https://developer.revolut.com/docs/api/business#get-tax-rate) assigned to the line item.
+	TaxRateId openapi_types.UUID `json:"tax_rate_id"`
+
+	// UnitAmount A monetary amount with its currency, for creating a bill.
+	UnitAmount CreateBillMoney `json:"unit_amount"`
+}
+
+// CreateBillMoney A monetary amount with its currency, for creating a bill.
+type CreateBillMoney struct {
+	// Amount The amount as a positive decimal string in the specified currency, for example, `1.23` for GBP 1.23.
+	// The amount must be exactly representable in the currency's minor units.
+	Amount string `json:"amount"`
+
+	// Currency The currency of the amount. Must match the bill's `currency`.
+	//
+	// Examples: GBP
+	Currency Currency `json:"currency"`
+}
+
+// CreateBillRequest The details of the bill to create.
+type CreateBillRequest struct {
+	// Currency [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case.
+	//
+	// Examples: GBP
+	Currency Currency `json:"currency"`
+
+	// DueOn The date the bill is due.
+	DueOn openapi_types.Date `json:"due_on"`
+
+	// IssuedOn The date the bill was issued.
+	IssuedOn openapi_types.Date `json:"issued_on"`
+
+	// LineItems The line items of the bill.
+	// When `line_items_mode` is `single`, provide exactly one line item that covers the whole amount of the bill, with a quantity of `1`.
+	LineItems []CreateBillLineItem `json:"line_items"`
+
+	// LineItemsMode The mode of the bill's line items.
+	//
+	// | Value | Description |
+	// | ----- | ----------- |
+	// | `multiple` | The bill lists its line items separately, each with its own description, quantity, unit amount, and accounting details. An itemised bill can have up to 1000 line items. |
+	// | `single` | The bill has exactly one line item that covers the whole amount of the bill, with a quantity of `1`. Use this when the bill is not itemised and you only have its total. |
+	//
+	// When `single`, provide exactly one line item in `line_items` that covers the whole amount of the bill, with a quantity of `1`.
+	LineItemsMode *CreateBillRequestLineItemsMode `json:"line_items_mode,omitempty"`
+
+	// Recipient The recipient of the bill.
+	// The recipient is a payment method that belongs to one of your [counterparties](https://developer.revolut.com/docs/api/business#tag-counterparties), and the bill payment is sent to it.
+	Recipient struct {
+		// CounterpartyId The ID of the [counterparty](https://developer.revolut.com/docs/api/business#get-counterparty) linked to the recipient.
+		CounterpartyId openapi_types.UUID `json:"counterparty_id"`
+
+		// Id The ID of the recipient.
+		Id openapi_types.UUID `json:"id"`
+
+		// Type The type of the recipient.
+		//
+		// | Value | Description |
+		// | ----- | ----------- |
+		// | `internal` | A Revolut account belonging to the counterparty. |
+		// | `external` | An external bank account belonging to the counterparty. |
+		Type CreateBillRequestRecipientType `json:"type"`
+	} `json:"recipient"`
+
+	// Reference The reference of the bill.
+	Reference string `json:"reference"`
+
+	// SupplierDraft The supplier details to capture before a supplier is linked.
+	//
+	// Both `supplier_id` and `supplier_draft` are optional. If you provide supplier details, use only one of these fields.
+	SupplierDraft *struct {
+		// Name The name of the supplier.
+		Name string `json:"name"`
+	} `json:"supplier_draft,omitempty"`
+
+	// SupplierId The ID of the [supplier](https://developer.revolut.com/docs/api/business#get-supplier) to link to the bill.
+	//
+	// Both `supplier_id` and `supplier_draft` are optional. If you provide supplier details, use only one of these fields.
+	SupplierId *openapi_types.UUID `json:"supplier_id,omitempty"`
+
+	// TaxInclusive Specifies whether `unit_amount` and `amount` of the line item include tax.
+	TaxInclusive *bool `json:"tax_inclusive,omitempty"`
+}
+
+// CreateBillRequestLineItemsMode The mode of the bill's line items.
+//
+// | Value | Description |
+// | ----- | ----------- |
+// | `multiple` | The bill lists its line items separately, each with its own description, quantity, unit amount, and accounting details. An itemised bill can have up to 1000 line items. |
+// | `single` | The bill has exactly one line item that covers the whole amount of the bill, with a quantity of `1`. Use this when the bill is not itemised and you only have its total. |
+//
+// When `single`, provide exactly one line item in `line_items` that covers the whole amount of the bill, with a quantity of `1`.
+type CreateBillRequestLineItemsMode string
+
+// CreateBillRequestRecipientType The type of the recipient.
+//
+// | Value | Description |
+// | ----- | ----------- |
+// | `internal` | A Revolut account belonging to the counterparty. |
+// | `external` | An external bank account belonging to the counterparty. |
+type CreateBillRequestRecipientType string
 
 // CreateCounterpartyRequest defines model for CreateCounterpartyRequest.
 type CreateCounterpartyRequest struct {
@@ -4761,6 +5406,12 @@ type CreateWebhookRequest struct {
 
 	// Url A valid webhook URL to which to send event notifications. The supported protocol is `https`.
 	Url Url `json:"url"`
+}
+
+// CreatedResponse The response returned when a bill is created.
+type CreatedResponse struct {
+	// Id The ID of the created bill.
+	Id openapi_types.UUID `json:"id"`
 }
 
 // Currency [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case.
@@ -5341,6 +5992,21 @@ type LabelResponse struct {
 //
 // Examples: 20
 type Limit = int
+
+// LinkBillPaymentsRequest defines model for LinkBillPaymentsRequest.
+type LinkBillPaymentsRequest struct {
+	// Payments The payments to link to the bill. Only a single payment can be linked per request.
+	Payments []struct {
+		// Id The ID of the transaction to link.
+		Id openapi_types.UUID `json:"id"`
+
+		// Type The type of the payment to link.
+		Type LinkBillPaymentsRequestPaymentsType `json:"type"`
+	} `json:"payments"`
+}
+
+// LinkBillPaymentsRequestPaymentsType The type of the payment to link.
+type LinkBillPaymentsRequestPaymentsType string
 
 // MccControlType The type of control to apply.
 type MccControlType string
@@ -7306,6 +7972,12 @@ type ForbiddenAccountsWrite = Error
 // ForbiddenAnalytics An error response.
 type ForbiddenAnalytics = ErrorV2
 
+// ForbiddenBillsRead An error response.
+type ForbiddenBillsRead = ErrorV2
+
+// ForbiddenBillsWrite An error response.
+type ForbiddenBillsWrite = ErrorV2
+
 // ForbiddenStatementsRead An error response.
 type ForbiddenStatementsRead = ErrorV2
 
@@ -7415,6 +8087,141 @@ type CreateAccountParams struct {
 	// Keys are retained for 7 days.
 	// Failed requests do not consume the key.
 	IdempotencyKey openapi_types.UUID `json:"Idempotency-Key"`
+}
+
+// GetBillsParams defines parameters for GetBills.
+type GetBillsParams struct {
+	// State Filter by bill lifecycle state.
+	// Repeat the parameter to match any of several states.
+	// To specify multiple values, follow this pattern: `state={VALUE1}&state={VALUE2}`.
+	// The `confirmed` filter also includes legacy failed bills.
+	State *[]BillStateFilter `form:"state,omitempty" json:"state,omitempty"`
+
+	// From Inclusive lower bound for the bill due date.
+	From *openapi_types.Date `form:"from,omitempty" json:"from,omitempty"`
+
+	// To Inclusive upper bound for the bill due date.
+	To *openapi_types.Date `form:"to,omitempty" json:"to,omitempty"`
+
+	// Sort The field to sort the results by.
+	// Use `order` to set the sort direction.
+	//
+	// | Value | Description |
+	// | ----- | ----------- |
+	// | `created_at` | The date and time when the bill was created. |
+	// | `due_on` | The date when the bill is due. |
+	Sort *GetBillsParamsSort `form:"sort,omitempty" json:"sort,omitempty"`
+
+	// Order The sort direction for the field specified in `sort`.
+	// Only valid when `sort` is provided.
+	//
+	// | Value | Description |
+	// | ----- | ----------- |
+	// | `asc` | Ascending order. |
+	// | `desc` | Descending order. |
+	Order *GetBillsParamsOrder `form:"order,omitempty" json:"order,omitempty"`
+
+	// Limit The page size, that is, the maximum number of bills to return per page.
+	//
+	// To get the next page of results, use `page_token`.
+	Limit     *int                `form:"limit,omitempty" json:"limit,omitempty"`
+	PageToken *PageTokenParameter `form:"page_token,omitempty" json:"page_token,omitempty"`
+}
+
+// GetBillsParamsSort defines parameters for GetBills.
+type GetBillsParamsSort string
+
+// GetBillsParamsOrder defines parameters for GetBills.
+type GetBillsParamsOrder string
+
+// CreateBillParams defines parameters for CreateBill.
+type CreateBillParams struct {
+	// IdempotencyKey A UUID that uniquely identifies this creation request.
+	// If you retry the same request, reuse the same value: the originally saved response is returned again.
+	// Replay is guaranteed up to 24 hours, but can be longer in some cases.
+	// Using the same value with a different request body is rejected.
+	//
+	// :::note
+	// The key is scoped to your business and the endpoint, and it is shared across all of your business's API keys.
+	// - The same value used on the same endpoint with a different API key of your business returns the original response.
+	// - The same value used on a different endpoint is treated as a different request.
+	// :::
+	IdempotencyKey IdempotencyKey `json:"Idempotency-Key"`
+}
+
+// CancelBillParams defines parameters for CancelBill.
+type CancelBillParams struct {
+	// IdempotencyKey A UUID that uniquely identifies this creation request.
+	// If you retry the same request, reuse the same value: the originally saved response is returned again.
+	// Replay is guaranteed up to 24 hours, but can be longer in some cases.
+	// Using the same value with a different request body is rejected.
+	//
+	// :::note
+	// The key is scoped to your business and the endpoint, and it is shared across all of your business's API keys.
+	// - The same value used on the same endpoint with a different API key of your business returns the original response.
+	// - The same value used on a different endpoint is treated as a different request.
+	// :::
+	IdempotencyKey IdempotencyKey `json:"Idempotency-Key"`
+}
+
+// LinkBillPaymentsParams defines parameters for LinkBillPayments.
+type LinkBillPaymentsParams struct {
+	// IdempotencyKey A UUID that uniquely identifies this creation request.
+	// If you retry the same request, reuse the same value: the originally saved response is returned again.
+	// Replay is guaranteed up to 24 hours, but can be longer in some cases.
+	// Using the same value with a different request body is rejected.
+	//
+	// :::note
+	// The key is scoped to your business and the endpoint, and it is shared across all of your business's API keys.
+	// - The same value used on the same endpoint with a different API key of your business returns the original response.
+	// - The same value used on a different endpoint is treated as a different request.
+	// :::
+	IdempotencyKey IdempotencyKey `json:"Idempotency-Key"`
+}
+
+// SettleBillParams defines parameters for SettleBill.
+type SettleBillParams struct {
+	// IdempotencyKey A UUID that uniquely identifies this creation request.
+	// If you retry the same request, reuse the same value: the originally saved response is returned again.
+	// Replay is guaranteed up to 24 hours, but can be longer in some cases.
+	// Using the same value with a different request body is rejected.
+	//
+	// :::note
+	// The key is scoped to your business and the endpoint, and it is shared across all of your business's API keys.
+	// - The same value used on the same endpoint with a different API key of your business returns the original response.
+	// - The same value used on a different endpoint is treated as a different request.
+	// :::
+	IdempotencyKey IdempotencyKey `json:"Idempotency-Key"`
+}
+
+// SubmitBillParams defines parameters for SubmitBill.
+type SubmitBillParams struct {
+	// IdempotencyKey A UUID that uniquely identifies this creation request.
+	// If you retry the same request, reuse the same value: the originally saved response is returned again.
+	// Replay is guaranteed up to 24 hours, but can be longer in some cases.
+	// Using the same value with a different request body is rejected.
+	//
+	// :::note
+	// The key is scoped to your business and the endpoint, and it is shared across all of your business's API keys.
+	// - The same value used on the same endpoint with a different API key of your business returns the original response.
+	// - The same value used on a different endpoint is treated as a different request.
+	// :::
+	IdempotencyKey IdempotencyKey `json:"Idempotency-Key"`
+}
+
+// UnsubmitBillParams defines parameters for UnsubmitBill.
+type UnsubmitBillParams struct {
+	// IdempotencyKey A UUID that uniquely identifies this creation request.
+	// If you retry the same request, reuse the same value: the originally saved response is returned again.
+	// Replay is guaranteed up to 24 hours, but can be longer in some cases.
+	// Using the same value with a different request body is rejected.
+	//
+	// :::note
+	// The key is scoped to your business and the endpoint, and it is shared across all of your business's API keys.
+	// - The same value used on the same endpoint with a different API key of your business returns the original response.
+	// - The same value used on a different endpoint is treated as a different request.
+	// :::
+	IdempotencyKey IdempotencyKey `json:"Idempotency-Key"`
 }
 
 // GetCardInvitationsParams defines parameters for GetCardInvitations.
@@ -8365,6 +9172,12 @@ type SearchTotalWealthBreakdownJSONRequestBody = AnalyticsTotalWealthBreakdownSe
 
 // SearchTotalWealthJSONRequestBody defines body for SearchTotalWealth for application/json ContentType.
 type SearchTotalWealthJSONRequestBody = AnalyticsTotalWealthSearchRequest
+
+// CreateBillJSONRequestBody defines body for CreateBill for application/json ContentType.
+type CreateBillJSONRequestBody = CreateBillRequest
+
+// LinkBillPaymentsJSONRequestBody defines body for LinkBillPayments for application/json ContentType.
+type LinkBillPaymentsJSONRequestBody = LinkBillPaymentsRequest
 
 // CreateCardInvitationJSONRequestBody defines body for CreateCardInvitation for application/json ContentType.
 type CreateCardInvitationJSONRequestBody CreateCardInvitationJSONBody
@@ -10122,6 +10935,348 @@ type ClientInterface interface {
 	//
 	// Corresponds with POST /analytics/total-wealth/search (the `SearchTotalWealth` operationId).
 	SearchTotalWealth(ctx context.Context, body SearchTotalWealthJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetBills Retrieve a list of bills
+	//
+	// Get bills matching the provided query criteria.
+	//
+	// Results are ordered by the requested `sort` field, by `created_at` in descending order by default.
+	//
+	// :::note
+	// This feature is not available in Sandbox.
+	// :::
+	//
+	// For more information, see the guide: [Manage bills](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-bills).
+	//
+	// ### Required API key permissions
+	// To call this endpoint, your API key must have the following permissions (scopes):
+	//
+	// | Product | Resource | Permission | Mapped scope |
+	// |---------|----------|-------------|--------------|
+	// | **Bills** | Bills | Read | `bills:read` |
+	//
+	// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+	//
+	// ### Rate limits
+	//
+	// This operation is rate limited to 100 requests per minute.
+	//
+	// Corresponds with GET /bills (the `GetBills` operationId).
+	GetBills(ctx context.Context, params *GetBillsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateBillWithBody Create a bill
+	//
+	// Create an unsubmitted bill for your business.
+	//
+	// Submission is a separate operation, even when bill approvals are enabled.
+	// Use [Submit a bill](https://developer.revolut.com/docs/api/business#submit-bill) to submit the created bill for approval, or to open it when no approval is required.
+	//
+	// The operation is [idempotent](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-bills#idempotency).
+	//
+	// :::note
+	// This feature is not available in Sandbox.
+	// :::
+	//
+	// For more information, see the guide: [Manage bills](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-bills).
+	//
+	// ### Required API key permissions
+	// To call this endpoint, your API key must have the following permissions (scopes):
+	//
+	// | Product | Resource | Permission | Mapped scope |
+	// |---------|----------|-------------|--------------|
+	// | **Bills** | Bills | Write | `bills:write` |
+	//
+	// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+	//
+	// ### Rate limits
+	//
+	// This operation is rate limited to 100 requests per minute.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /bills (the `CreateBill` operationId).
+	CreateBillWithBody(ctx context.Context, params *CreateBillParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateBill Create a bill
+	//
+	// Create an unsubmitted bill for your business.
+	//
+	// Submission is a separate operation, even when bill approvals are enabled.
+	// Use [Submit a bill](https://developer.revolut.com/docs/api/business#submit-bill) to submit the created bill for approval, or to open it when no approval is required.
+	//
+	// The operation is [idempotent](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-bills#idempotency).
+	//
+	// :::note
+	// This feature is not available in Sandbox.
+	// :::
+	//
+	// For more information, see the guide: [Manage bills](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-bills).
+	//
+	// ### Required API key permissions
+	// To call this endpoint, your API key must have the following permissions (scopes):
+	//
+	// | Product | Resource | Permission | Mapped scope |
+	// |---------|----------|-------------|--------------|
+	// | **Bills** | Bills | Write | `bills:write` |
+	//
+	// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+	//
+	// ### Rate limits
+	//
+	// This operation is rate limited to 100 requests per minute.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /bills (the `CreateBill` operationId).
+	CreateBill(ctx context.Context, params *CreateBillParams, body CreateBillJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeleteBill Delete a bill
+	//
+	// Delete a bill belonging to your business.
+	//
+	// You can only delete a bill in the `missing_info` state.
+	// Deleting a bill removes it permanently: it can no longer be retrieved or listed.
+	//
+	// As a result, cleanup of any linked payment drafts is scheduled.
+	//
+	// :::note
+	// This feature is not available in Sandbox.
+	// :::
+	//
+	// For more information, see the guide: [Manage bills](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-bills).
+	//
+	// ### Required API key permissions
+	// To call this endpoint, your API key must have the following permissions (scopes):
+	//
+	// | Product | Resource | Permission | Mapped scope |
+	// |---------|----------|-------------|--------------|
+	// | **Bills** | Bills | Write | `bills:write` |
+	//
+	// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+	//
+	// ### Rate limits
+	//
+	// This operation is rate limited to 100 requests per minute.
+	//
+	// Corresponds with DELETE /bills/{id} (the `DeleteBill` operationId).
+	DeleteBill(ctx context.Context, id openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetBill Retrieve a bill
+	//
+	// Get the full details of a specific bill, including its payment references, recipient draft, and payment method.
+	//
+	// :::note
+	// This feature is not available in Sandbox.
+	// :::
+	//
+	// For more information, see the guide: [Manage bills](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-bills).
+	//
+	// ### Required API key permissions
+	// To call this endpoint, your API key must have the following permissions (scopes):
+	//
+	// | Product | Resource | Permission | Mapped scope |
+	// |---------|----------|-------------|--------------|
+	// | **Bills** | Bills | Read | `bills:read` |
+	//
+	// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+	//
+	// ### Rate limits
+	//
+	// This operation is rate limited to 100 requests per minute.
+	//
+	// Corresponds with GET /bills/{id} (the `GetBill` operationId).
+	GetBill(ctx context.Context, id openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CancelBill Cancel a bill
+	//
+	// Cancel a bill in the `ready_to_pay` state.
+	// Cancelled bills remain available for retrieval and listing.
+	//
+	// If the bill is already `cancelled`, the operation succeeds with a `204` response and leaves it unchanged.
+	//
+	// The operation is [idempotent](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-bills#idempotency).
+	//
+	// :::note
+	// This feature is not available in Sandbox.
+	// :::
+	//
+	// For more information, see the guide: [Manage bills](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-bills).
+	//
+	// ### Required API key permissions
+	// To call this endpoint, your API key must have the following permissions (scopes):
+	//
+	// | Product | Resource | Permission | Mapped scope |
+	// |---------|----------|-------------|--------------|
+	// | **Bills** | Bills | Write | `bills:write` |
+	//
+	// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+	//
+	// ### Rate limits
+	//
+	// This operation is rate limited to 100 requests per minute.
+	//
+	// Corresponds with POST /bills/{id}/cancel (the `CancelBill` operationId).
+	CancelBill(ctx context.Context, id openapi_types.UUID, params *CancelBillParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// LinkBillPaymentsWithBody Link a payment to a bill
+	//
+	// Link an existing transaction to a bill belonging to your business.
+	// Only `transaction` type payments are supported.
+	//
+	// If the transaction is already linked to the bill, the operation succeeds with a `204` response and the bill is left unchanged.
+	//
+	// The operation is [idempotent](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-bills#idempotency).
+	//
+	// :::note
+	// This feature is not available in Sandbox.
+	// :::
+	//
+	// For more information, see the guide: [Manage bills](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-bills).
+	//
+	// ### Required API key permissions
+	// To call this endpoint, your API key must have the following permissions (scopes):
+	//
+	// | Product | Resource | Permission | Mapped scope |
+	// |---------|----------|-------------|--------------|
+	// | **Bills** | Bills | Write | `bills:write` |
+	//
+	// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+	//
+	// ### Rate limits
+	//
+	// This operation is rate limited to 100 requests per minute.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /bills/{id}/payments (the `LinkBillPayments` operationId).
+	LinkBillPaymentsWithBody(ctx context.Context, id openapi_types.UUID, params *LinkBillPaymentsParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// LinkBillPayments Link a payment to a bill
+	//
+	// Link an existing transaction to a bill belonging to your business.
+	// Only `transaction` type payments are supported.
+	//
+	// If the transaction is already linked to the bill, the operation succeeds with a `204` response and the bill is left unchanged.
+	//
+	// The operation is [idempotent](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-bills#idempotency).
+	//
+	// :::note
+	// This feature is not available in Sandbox.
+	// :::
+	//
+	// For more information, see the guide: [Manage bills](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-bills).
+	//
+	// ### Required API key permissions
+	// To call this endpoint, your API key must have the following permissions (scopes):
+	//
+	// | Product | Resource | Permission | Mapped scope |
+	// |---------|----------|-------------|--------------|
+	// | **Bills** | Bills | Write | `bills:write` |
+	//
+	// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+	//
+	// ### Rate limits
+	//
+	// This operation is rate limited to 100 requests per minute.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /bills/{id}/payments (the `LinkBillPayments` operationId).
+	LinkBillPayments(ctx context.Context, id openapi_types.UUID, params *LinkBillPaymentsParams, body LinkBillPaymentsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SettleBill Settle a bill
+	//
+	// Mark a bill as paid outside Revolut.
+	//
+	// You can settle a bill in the `missing_info`, `ready_to_pay`, or `confirmed` state.
+	// Settlement is rejected when payments are processing and the combined paid and processing amounts cover the bill's total.
+	//
+	// If the bill is already `paid`, the operation succeeds with a `204` response and leaves it unchanged.
+	//
+	// The operation is [idempotent](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-bills#idempotency).
+	//
+	// :::note
+	// This feature is not available in Sandbox.
+	// :::
+	//
+	// For more information, see the guide: [Manage bills](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-bills).
+	//
+	// ### Required API key permissions
+	// To call this endpoint, your API key must have the following permissions (scopes):
+	//
+	// | Product | Resource | Permission | Mapped scope |
+	// |---------|----------|-------------|--------------|
+	// | **Bills** | Bills | Write | `bills:write` |
+	//
+	// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+	//
+	// ### Rate limits
+	//
+	// This operation is rate limited to 100 requests per minute.
+	//
+	// Corresponds with POST /bills/{id}/settle (the `SettleBill` operationId).
+	SettleBill(ctx context.Context, id openapi_types.UUID, params *SettleBillParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SubmitBill Submit a bill
+	//
+	// Submit a complete bill for approval, or open it when no approval is required.
+	//
+	// If the bill is already submitted, the operation succeeds with a `204` response and the bill is left unchanged.
+	// When bill approvals are disabled for your business, the bill is opened without an approval step.
+	//
+	// The operation is [idempotent](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-bills#idempotency).
+	//
+	// :::note
+	// This feature is not available in Sandbox.
+	// :::
+	//
+	// For more information, see the guide: [Manage bills](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-bills).
+	//
+	// ### Required API key permissions
+	// To call this endpoint, your API key must have the following permissions (scopes):
+	//
+	// | Product | Resource | Permission | Mapped scope |
+	// |---------|----------|-------------|--------------|
+	// | **Bills** | Bills | Write | `bills:write` |
+	//
+	// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+	//
+	// ### Rate limits
+	//
+	// This operation is rate limited to 100 requests per minute.
+	//
+	// Corresponds with POST /bills/{id}/submit (the `SubmitBill` operationId).
+	SubmitBill(ctx context.Context, id openapi_types.UUID, params *SubmitBillParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UnsubmitBill Unsubmit a bill
+	//
+	// Withdraw an unapproved pending submission and return the bill to its unsubmitted state.
+	//
+	// If the bill you're trying to unsubmit is already not submitted, the operation succeeds with a `204` response and the bill is left unchanged.
+	//
+	// The operation is [idempotent](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-bills#idempotency).
+	//
+	// :::note
+	// This feature is not available in Sandbox.
+	// :::
+	//
+	// For more information, see the guide: [Manage bills](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-bills).
+	//
+	// ### Required API key permissions
+	// To call this endpoint, your API key must have the following permissions (scopes):
+	//
+	// | Product | Resource | Permission | Mapped scope |
+	// |---------|----------|-------------|--------------|
+	// | **Bills** | Bills | Write | `bills:write` |
+	//
+	// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+	//
+	// ### Rate limits
+	//
+	// This operation is rate limited to 100 requests per minute.
+	//
+	// Corresponds with POST /bills/{id}/unsubmit (the `UnsubmitBill` operationId).
+	UnsubmitBill(ctx context.Context, id openapi_types.UUID, params *UnsubmitBillParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetCardInvitations Retrieve a list of card invitations
 	//
@@ -15210,6 +16365,458 @@ func (c *Client) SearchTotalWealthWithBody(ctx context.Context, contentType stri
 // Corresponds with POST /analytics/total-wealth/search (the `SearchTotalWealth` operationId).
 func (c *Client) SearchTotalWealth(ctx context.Context, body SearchTotalWealthJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewSearchTotalWealthRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetBills Retrieve a list of bills
+//
+// Get bills matching the provided query criteria.
+//
+// Results are ordered by the requested `sort` field, by `created_at` in descending order by default.
+//
+// :::note
+// This feature is not available in Sandbox.
+// :::
+//
+// For more information, see the guide: [Manage bills](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-bills).
+//
+// ### Required API key permissions
+// To call this endpoint, your API key must have the following permissions (scopes):
+//
+// | Product | Resource | Permission | Mapped scope |
+// |---------|----------|-------------|--------------|
+// | **Bills** | Bills | Read | `bills:read` |
+//
+// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+//
+// ### Rate limits
+//
+// This operation is rate limited to 100 requests per minute.
+//
+// Corresponds with GET /bills (the `GetBills` operationId).
+func (c *Client) GetBills(ctx context.Context, params *GetBillsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetBillsRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateBillWithBody Create a bill
+//
+// Create an unsubmitted bill for your business.
+//
+// Submission is a separate operation, even when bill approvals are enabled.
+// Use [Submit a bill](https://developer.revolut.com/docs/api/business#submit-bill) to submit the created bill for approval, or to open it when no approval is required.
+//
+// The operation is [idempotent](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-bills#idempotency).
+//
+// :::note
+// This feature is not available in Sandbox.
+// :::
+//
+// For more information, see the guide: [Manage bills](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-bills).
+//
+// ### Required API key permissions
+// To call this endpoint, your API key must have the following permissions (scopes):
+//
+// | Product | Resource | Permission | Mapped scope |
+// |---------|----------|-------------|--------------|
+// | **Bills** | Bills | Write | `bills:write` |
+//
+// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+//
+// ### Rate limits
+//
+// This operation is rate limited to 100 requests per minute.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /bills (the `CreateBill` operationId).
+func (c *Client) CreateBillWithBody(ctx context.Context, params *CreateBillParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateBillRequestWithBody(c.Server, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateBill Create a bill
+//
+// Create an unsubmitted bill for your business.
+//
+// Submission is a separate operation, even when bill approvals are enabled.
+// Use [Submit a bill](https://developer.revolut.com/docs/api/business#submit-bill) to submit the created bill for approval, or to open it when no approval is required.
+//
+// The operation is [idempotent](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-bills#idempotency).
+//
+// :::note
+// This feature is not available in Sandbox.
+// :::
+//
+// For more information, see the guide: [Manage bills](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-bills).
+//
+// ### Required API key permissions
+// To call this endpoint, your API key must have the following permissions (scopes):
+//
+// | Product | Resource | Permission | Mapped scope |
+// |---------|----------|-------------|--------------|
+// | **Bills** | Bills | Write | `bills:write` |
+//
+// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+//
+// ### Rate limits
+//
+// This operation is rate limited to 100 requests per minute.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /bills (the `CreateBill` operationId).
+func (c *Client) CreateBill(ctx context.Context, params *CreateBillParams, body CreateBillJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateBillRequest(c.Server, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// DeleteBill Delete a bill
+//
+// Delete a bill belonging to your business.
+//
+// You can only delete a bill in the `missing_info` state.
+// Deleting a bill removes it permanently: it can no longer be retrieved or listed.
+//
+// As a result, cleanup of any linked payment drafts is scheduled.
+//
+// :::note
+// This feature is not available in Sandbox.
+// :::
+//
+// For more information, see the guide: [Manage bills](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-bills).
+//
+// ### Required API key permissions
+// To call this endpoint, your API key must have the following permissions (scopes):
+//
+// | Product | Resource | Permission | Mapped scope |
+// |---------|----------|-------------|--------------|
+// | **Bills** | Bills | Write | `bills:write` |
+//
+// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+//
+// ### Rate limits
+//
+// This operation is rate limited to 100 requests per minute.
+//
+// Corresponds with DELETE /bills/{id} (the `DeleteBill` operationId).
+func (c *Client) DeleteBill(ctx context.Context, id openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDeleteBillRequest(c.Server, id)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetBill Retrieve a bill
+//
+// Get the full details of a specific bill, including its payment references, recipient draft, and payment method.
+//
+// :::note
+// This feature is not available in Sandbox.
+// :::
+//
+// For more information, see the guide: [Manage bills](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-bills).
+//
+// ### Required API key permissions
+// To call this endpoint, your API key must have the following permissions (scopes):
+//
+// | Product | Resource | Permission | Mapped scope |
+// |---------|----------|-------------|--------------|
+// | **Bills** | Bills | Read | `bills:read` |
+//
+// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+//
+// ### Rate limits
+//
+// This operation is rate limited to 100 requests per minute.
+//
+// Corresponds with GET /bills/{id} (the `GetBill` operationId).
+func (c *Client) GetBill(ctx context.Context, id openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetBillRequest(c.Server, id)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CancelBill Cancel a bill
+//
+// Cancel a bill in the `ready_to_pay` state.
+// Cancelled bills remain available for retrieval and listing.
+//
+// If the bill is already `cancelled`, the operation succeeds with a `204` response and leaves it unchanged.
+//
+// The operation is [idempotent](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-bills#idempotency).
+//
+// :::note
+// This feature is not available in Sandbox.
+// :::
+//
+// For more information, see the guide: [Manage bills](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-bills).
+//
+// ### Required API key permissions
+// To call this endpoint, your API key must have the following permissions (scopes):
+//
+// | Product | Resource | Permission | Mapped scope |
+// |---------|----------|-------------|--------------|
+// | **Bills** | Bills | Write | `bills:write` |
+//
+// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+//
+// ### Rate limits
+//
+// This operation is rate limited to 100 requests per minute.
+//
+// Corresponds with POST /bills/{id}/cancel (the `CancelBill` operationId).
+func (c *Client) CancelBill(ctx context.Context, id openapi_types.UUID, params *CancelBillParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCancelBillRequest(c.Server, id, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// LinkBillPaymentsWithBody Link a payment to a bill
+//
+// Link an existing transaction to a bill belonging to your business.
+// Only `transaction` type payments are supported.
+//
+// If the transaction is already linked to the bill, the operation succeeds with a `204` response and the bill is left unchanged.
+//
+// The operation is [idempotent](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-bills#idempotency).
+//
+// :::note
+// This feature is not available in Sandbox.
+// :::
+//
+// For more information, see the guide: [Manage bills](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-bills).
+//
+// ### Required API key permissions
+// To call this endpoint, your API key must have the following permissions (scopes):
+//
+// | Product | Resource | Permission | Mapped scope |
+// |---------|----------|-------------|--------------|
+// | **Bills** | Bills | Write | `bills:write` |
+//
+// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+//
+// ### Rate limits
+//
+// This operation is rate limited to 100 requests per minute.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /bills/{id}/payments (the `LinkBillPayments` operationId).
+func (c *Client) LinkBillPaymentsWithBody(ctx context.Context, id openapi_types.UUID, params *LinkBillPaymentsParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewLinkBillPaymentsRequestWithBody(c.Server, id, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// LinkBillPayments Link a payment to a bill
+//
+// Link an existing transaction to a bill belonging to your business.
+// Only `transaction` type payments are supported.
+//
+// If the transaction is already linked to the bill, the operation succeeds with a `204` response and the bill is left unchanged.
+//
+// The operation is [idempotent](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-bills#idempotency).
+//
+// :::note
+// This feature is not available in Sandbox.
+// :::
+//
+// For more information, see the guide: [Manage bills](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-bills).
+//
+// ### Required API key permissions
+// To call this endpoint, your API key must have the following permissions (scopes):
+//
+// | Product | Resource | Permission | Mapped scope |
+// |---------|----------|-------------|--------------|
+// | **Bills** | Bills | Write | `bills:write` |
+//
+// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+//
+// ### Rate limits
+//
+// This operation is rate limited to 100 requests per minute.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /bills/{id}/payments (the `LinkBillPayments` operationId).
+func (c *Client) LinkBillPayments(ctx context.Context, id openapi_types.UUID, params *LinkBillPaymentsParams, body LinkBillPaymentsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewLinkBillPaymentsRequest(c.Server, id, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SettleBill Settle a bill
+//
+// Mark a bill as paid outside Revolut.
+//
+// You can settle a bill in the `missing_info`, `ready_to_pay`, or `confirmed` state.
+// Settlement is rejected when payments are processing and the combined paid and processing amounts cover the bill's total.
+//
+// If the bill is already `paid`, the operation succeeds with a `204` response and leaves it unchanged.
+//
+// The operation is [idempotent](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-bills#idempotency).
+//
+// :::note
+// This feature is not available in Sandbox.
+// :::
+//
+// For more information, see the guide: [Manage bills](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-bills).
+//
+// ### Required API key permissions
+// To call this endpoint, your API key must have the following permissions (scopes):
+//
+// | Product | Resource | Permission | Mapped scope |
+// |---------|----------|-------------|--------------|
+// | **Bills** | Bills | Write | `bills:write` |
+//
+// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+//
+// ### Rate limits
+//
+// This operation is rate limited to 100 requests per minute.
+//
+// Corresponds with POST /bills/{id}/settle (the `SettleBill` operationId).
+func (c *Client) SettleBill(ctx context.Context, id openapi_types.UUID, params *SettleBillParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSettleBillRequest(c.Server, id, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SubmitBill Submit a bill
+//
+// Submit a complete bill for approval, or open it when no approval is required.
+//
+// If the bill is already submitted, the operation succeeds with a `204` response and the bill is left unchanged.
+// When bill approvals are disabled for your business, the bill is opened without an approval step.
+//
+// The operation is [idempotent](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-bills#idempotency).
+//
+// :::note
+// This feature is not available in Sandbox.
+// :::
+//
+// For more information, see the guide: [Manage bills](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-bills).
+//
+// ### Required API key permissions
+// To call this endpoint, your API key must have the following permissions (scopes):
+//
+// | Product | Resource | Permission | Mapped scope |
+// |---------|----------|-------------|--------------|
+// | **Bills** | Bills | Write | `bills:write` |
+//
+// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+//
+// ### Rate limits
+//
+// This operation is rate limited to 100 requests per minute.
+//
+// Corresponds with POST /bills/{id}/submit (the `SubmitBill` operationId).
+func (c *Client) SubmitBill(ctx context.Context, id openapi_types.UUID, params *SubmitBillParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSubmitBillRequest(c.Server, id, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UnsubmitBill Unsubmit a bill
+//
+// Withdraw an unapproved pending submission and return the bill to its unsubmitted state.
+//
+// If the bill you're trying to unsubmit is already not submitted, the operation succeeds with a `204` response and the bill is left unchanged.
+//
+// The operation is [idempotent](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-bills#idempotency).
+//
+// :::note
+// This feature is not available in Sandbox.
+// :::
+//
+// For more information, see the guide: [Manage bills](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-bills).
+//
+// ### Required API key permissions
+// To call this endpoint, your API key must have the following permissions (scopes):
+//
+// | Product | Resource | Permission | Mapped scope |
+// |---------|----------|-------------|--------------|
+// | **Bills** | Bills | Write | `bills:write` |
+//
+// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+//
+// ### Rate limits
+//
+// This operation is rate limited to 100 requests per minute.
+//
+// Corresponds with POST /bills/{id}/unsubmit (the `UnsubmitBill` operationId).
+func (c *Client) UnsubmitBill(ctx context.Context, id openapi_types.UUID, params *UnsubmitBillParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUnsubmitBillRequest(c.Server, id, params)
 	if err != nil {
 		return nil, err
 	}
@@ -21425,6 +23032,501 @@ func NewSearchTotalWealthRequestWithBody(server string, contentType string, body
 	return req, nil
 }
 
+// NewGetBillsRequest constructs an http.Request for the GetBills method
+func NewGetBillsRequest(server string, params *GetBillsParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/bills")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.State != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "state", *params.State, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "array", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.From != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "from", *params.From, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: "date"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.To != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "to", *params.To, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: "date"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Sort != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "sort", *params.Sort, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Order != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "order", *params.Order, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.PageToken != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "page_token", *params.PageToken, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewCreateBillRequest calls the generic CreateBill builder with application/json body
+func NewCreateBillRequest(server string, params *CreateBillParams, body CreateBillJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewCreateBillRequestWithBody(server, params, "application/json", bodyReader)
+}
+
+// NewCreateBillRequestWithBody constructs an http.Request for the CreateBill method, with any body, and a specified content type
+func NewCreateBillRequestWithBody(server string, params *CreateBillParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/bills")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Idempotency-Key", params.IdempotencyKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: "uuid"})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("Idempotency-Key", headerParam0)
+
+	}
+
+	return req, nil
+}
+
+// NewDeleteBillRequest constructs an http.Request for the DeleteBill method
+func NewDeleteBillRequest(server string, id openapi_types.UUID) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/bills/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetBillRequest constructs an http.Request for the GetBill method
+func NewGetBillRequest(server string, id openapi_types.UUID) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/bills/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewCancelBillRequest constructs an http.Request for the CancelBill method
+func NewCancelBillRequest(server string, id openapi_types.UUID, params *CancelBillParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/bills/%s/cancel", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Idempotency-Key", params.IdempotencyKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: "uuid"})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("Idempotency-Key", headerParam0)
+
+	}
+
+	return req, nil
+}
+
+// NewLinkBillPaymentsRequest calls the generic LinkBillPayments builder with application/json body
+func NewLinkBillPaymentsRequest(server string, id openapi_types.UUID, params *LinkBillPaymentsParams, body LinkBillPaymentsJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewLinkBillPaymentsRequestWithBody(server, id, params, "application/json", bodyReader)
+}
+
+// NewLinkBillPaymentsRequestWithBody constructs an http.Request for the LinkBillPayments method, with any body, and a specified content type
+func NewLinkBillPaymentsRequestWithBody(server string, id openapi_types.UUID, params *LinkBillPaymentsParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/bills/%s/payments", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Idempotency-Key", params.IdempotencyKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: "uuid"})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("Idempotency-Key", headerParam0)
+
+	}
+
+	return req, nil
+}
+
+// NewSettleBillRequest constructs an http.Request for the SettleBill method
+func NewSettleBillRequest(server string, id openapi_types.UUID, params *SettleBillParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/bills/%s/settle", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Idempotency-Key", params.IdempotencyKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: "uuid"})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("Idempotency-Key", headerParam0)
+
+	}
+
+	return req, nil
+}
+
+// NewSubmitBillRequest constructs an http.Request for the SubmitBill method
+func NewSubmitBillRequest(server string, id openapi_types.UUID, params *SubmitBillParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/bills/%s/submit", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Idempotency-Key", params.IdempotencyKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: "uuid"})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("Idempotency-Key", headerParam0)
+
+	}
+
+	return req, nil
+}
+
+// NewUnsubmitBillRequest constructs an http.Request for the UnsubmitBill method
+func NewUnsubmitBillRequest(server string, id openapi_types.UUID, params *UnsubmitBillParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/bills/%s/unsubmit", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Idempotency-Key", params.IdempotencyKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: "uuid"})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("Idempotency-Key", headerParam0)
+
+	}
+
+	return req, nil
+}
+
 // NewGetCardInvitationsRequest constructs an http.Request for the GetCardInvitations method
 func NewGetCardInvitationsRequest(server string, params *GetCardInvitationsParams) (*http.Request, error) {
 	var err error
@@ -27311,6 +29413,362 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with POST /analytics/total-wealth/search (the `SearchTotalWealth` operationId).
 	SearchTotalWealthWithResponse(ctx context.Context, body SearchTotalWealthJSONRequestBody, reqEditors ...RequestEditorFn) (*SearchTotalWealthResponse, error)
+
+	// GetBillsWithResponse Retrieve a list of bills
+	//
+	// Get bills matching the provided query criteria.
+	//
+	// Results are ordered by the requested `sort` field, by `created_at` in descending order by default.
+	//
+	// :::note
+	// This feature is not available in Sandbox.
+	// :::
+	//
+	// For more information, see the guide: [Manage bills](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-bills).
+	//
+	// ### Required API key permissions
+	// To call this endpoint, your API key must have the following permissions (scopes):
+	//
+	// | Product | Resource | Permission | Mapped scope |
+	// |---------|----------|-------------|--------------|
+	// | **Bills** | Bills | Read | `bills:read` |
+	//
+	// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+	//
+	// ### Rate limits
+	//
+	// This operation is rate limited to 100 requests per minute.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /bills (the `GetBills` operationId).
+	GetBillsWithResponse(ctx context.Context, params *GetBillsParams, reqEditors ...RequestEditorFn) (*GetBillsResponse, error)
+
+	// CreateBillWithBodyWithResponse Create a bill
+	//
+	// Create an unsubmitted bill for your business.
+	//
+	// Submission is a separate operation, even when bill approvals are enabled.
+	// Use [Submit a bill](https://developer.revolut.com/docs/api/business#submit-bill) to submit the created bill for approval, or to open it when no approval is required.
+	//
+	// The operation is [idempotent](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-bills#idempotency).
+	//
+	// :::note
+	// This feature is not available in Sandbox.
+	// :::
+	//
+	// For more information, see the guide: [Manage bills](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-bills).
+	//
+	// ### Required API key permissions
+	// To call this endpoint, your API key must have the following permissions (scopes):
+	//
+	// | Product | Resource | Permission | Mapped scope |
+	// |---------|----------|-------------|--------------|
+	// | **Bills** | Bills | Write | `bills:write` |
+	//
+	// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+	//
+	// ### Rate limits
+	//
+	// This operation is rate limited to 100 requests per minute.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /bills (the `CreateBill` operationId).
+	CreateBillWithBodyWithResponse(ctx context.Context, params *CreateBillParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateBillResponse, error)
+
+	// CreateBillWithResponse Create a bill
+	//
+	// Create an unsubmitted bill for your business.
+	//
+	// Submission is a separate operation, even when bill approvals are enabled.
+	// Use [Submit a bill](https://developer.revolut.com/docs/api/business#submit-bill) to submit the created bill for approval, or to open it when no approval is required.
+	//
+	// The operation is [idempotent](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-bills#idempotency).
+	//
+	// :::note
+	// This feature is not available in Sandbox.
+	// :::
+	//
+	// For more information, see the guide: [Manage bills](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-bills).
+	//
+	// ### Required API key permissions
+	// To call this endpoint, your API key must have the following permissions (scopes):
+	//
+	// | Product | Resource | Permission | Mapped scope |
+	// |---------|----------|-------------|--------------|
+	// | **Bills** | Bills | Write | `bills:write` |
+	//
+	// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+	//
+	// ### Rate limits
+	//
+	// This operation is rate limited to 100 requests per minute.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /bills (the `CreateBill` operationId).
+	CreateBillWithResponse(ctx context.Context, params *CreateBillParams, body CreateBillJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateBillResponse, error)
+
+	// DeleteBillWithResponse Delete a bill
+	//
+	// Delete a bill belonging to your business.
+	//
+	// You can only delete a bill in the `missing_info` state.
+	// Deleting a bill removes it permanently: it can no longer be retrieved or listed.
+	//
+	// As a result, cleanup of any linked payment drafts is scheduled.
+	//
+	// :::note
+	// This feature is not available in Sandbox.
+	// :::
+	//
+	// For more information, see the guide: [Manage bills](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-bills).
+	//
+	// ### Required API key permissions
+	// To call this endpoint, your API key must have the following permissions (scopes):
+	//
+	// | Product | Resource | Permission | Mapped scope |
+	// |---------|----------|-------------|--------------|
+	// | **Bills** | Bills | Write | `bills:write` |
+	//
+	// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+	//
+	// ### Rate limits
+	//
+	// This operation is rate limited to 100 requests per minute.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with DELETE /bills/{id} (the `DeleteBill` operationId).
+	DeleteBillWithResponse(ctx context.Context, id openapi_types.UUID, reqEditors ...RequestEditorFn) (*DeleteBillResponse, error)
+
+	// GetBillWithResponse Retrieve a bill
+	//
+	// Get the full details of a specific bill, including its payment references, recipient draft, and payment method.
+	//
+	// :::note
+	// This feature is not available in Sandbox.
+	// :::
+	//
+	// For more information, see the guide: [Manage bills](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-bills).
+	//
+	// ### Required API key permissions
+	// To call this endpoint, your API key must have the following permissions (scopes):
+	//
+	// | Product | Resource | Permission | Mapped scope |
+	// |---------|----------|-------------|--------------|
+	// | **Bills** | Bills | Read | `bills:read` |
+	//
+	// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+	//
+	// ### Rate limits
+	//
+	// This operation is rate limited to 100 requests per minute.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /bills/{id} (the `GetBill` operationId).
+	GetBillWithResponse(ctx context.Context, id openapi_types.UUID, reqEditors ...RequestEditorFn) (*GetBillResponse, error)
+
+	// CancelBillWithResponse Cancel a bill
+	//
+	// Cancel a bill in the `ready_to_pay` state.
+	// Cancelled bills remain available for retrieval and listing.
+	//
+	// If the bill is already `cancelled`, the operation succeeds with a `204` response and leaves it unchanged.
+	//
+	// The operation is [idempotent](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-bills#idempotency).
+	//
+	// :::note
+	// This feature is not available in Sandbox.
+	// :::
+	//
+	// For more information, see the guide: [Manage bills](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-bills).
+	//
+	// ### Required API key permissions
+	// To call this endpoint, your API key must have the following permissions (scopes):
+	//
+	// | Product | Resource | Permission | Mapped scope |
+	// |---------|----------|-------------|--------------|
+	// | **Bills** | Bills | Write | `bills:write` |
+	//
+	// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+	//
+	// ### Rate limits
+	//
+	// This operation is rate limited to 100 requests per minute.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /bills/{id}/cancel (the `CancelBill` operationId).
+	CancelBillWithResponse(ctx context.Context, id openapi_types.UUID, params *CancelBillParams, reqEditors ...RequestEditorFn) (*CancelBillResponse, error)
+
+	// LinkBillPaymentsWithBodyWithResponse Link a payment to a bill
+	//
+	// Link an existing transaction to a bill belonging to your business.
+	// Only `transaction` type payments are supported.
+	//
+	// If the transaction is already linked to the bill, the operation succeeds with a `204` response and the bill is left unchanged.
+	//
+	// The operation is [idempotent](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-bills#idempotency).
+	//
+	// :::note
+	// This feature is not available in Sandbox.
+	// :::
+	//
+	// For more information, see the guide: [Manage bills](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-bills).
+	//
+	// ### Required API key permissions
+	// To call this endpoint, your API key must have the following permissions (scopes):
+	//
+	// | Product | Resource | Permission | Mapped scope |
+	// |---------|----------|-------------|--------------|
+	// | **Bills** | Bills | Write | `bills:write` |
+	//
+	// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+	//
+	// ### Rate limits
+	//
+	// This operation is rate limited to 100 requests per minute.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /bills/{id}/payments (the `LinkBillPayments` operationId).
+	LinkBillPaymentsWithBodyWithResponse(ctx context.Context, id openapi_types.UUID, params *LinkBillPaymentsParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*LinkBillPaymentsResponse, error)
+
+	// LinkBillPaymentsWithResponse Link a payment to a bill
+	//
+	// Link an existing transaction to a bill belonging to your business.
+	// Only `transaction` type payments are supported.
+	//
+	// If the transaction is already linked to the bill, the operation succeeds with a `204` response and the bill is left unchanged.
+	//
+	// The operation is [idempotent](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-bills#idempotency).
+	//
+	// :::note
+	// This feature is not available in Sandbox.
+	// :::
+	//
+	// For more information, see the guide: [Manage bills](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-bills).
+	//
+	// ### Required API key permissions
+	// To call this endpoint, your API key must have the following permissions (scopes):
+	//
+	// | Product | Resource | Permission | Mapped scope |
+	// |---------|----------|-------------|--------------|
+	// | **Bills** | Bills | Write | `bills:write` |
+	//
+	// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+	//
+	// ### Rate limits
+	//
+	// This operation is rate limited to 100 requests per minute.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /bills/{id}/payments (the `LinkBillPayments` operationId).
+	LinkBillPaymentsWithResponse(ctx context.Context, id openapi_types.UUID, params *LinkBillPaymentsParams, body LinkBillPaymentsJSONRequestBody, reqEditors ...RequestEditorFn) (*LinkBillPaymentsResponse, error)
+
+	// SettleBillWithResponse Settle a bill
+	//
+	// Mark a bill as paid outside Revolut.
+	//
+	// You can settle a bill in the `missing_info`, `ready_to_pay`, or `confirmed` state.
+	// Settlement is rejected when payments are processing and the combined paid and processing amounts cover the bill's total.
+	//
+	// If the bill is already `paid`, the operation succeeds with a `204` response and leaves it unchanged.
+	//
+	// The operation is [idempotent](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-bills#idempotency).
+	//
+	// :::note
+	// This feature is not available in Sandbox.
+	// :::
+	//
+	// For more information, see the guide: [Manage bills](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-bills).
+	//
+	// ### Required API key permissions
+	// To call this endpoint, your API key must have the following permissions (scopes):
+	//
+	// | Product | Resource | Permission | Mapped scope |
+	// |---------|----------|-------------|--------------|
+	// | **Bills** | Bills | Write | `bills:write` |
+	//
+	// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+	//
+	// ### Rate limits
+	//
+	// This operation is rate limited to 100 requests per minute.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /bills/{id}/settle (the `SettleBill` operationId).
+	SettleBillWithResponse(ctx context.Context, id openapi_types.UUID, params *SettleBillParams, reqEditors ...RequestEditorFn) (*SettleBillResponse, error)
+
+	// SubmitBillWithResponse Submit a bill
+	//
+	// Submit a complete bill for approval, or open it when no approval is required.
+	//
+	// If the bill is already submitted, the operation succeeds with a `204` response and the bill is left unchanged.
+	// When bill approvals are disabled for your business, the bill is opened without an approval step.
+	//
+	// The operation is [idempotent](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-bills#idempotency).
+	//
+	// :::note
+	// This feature is not available in Sandbox.
+	// :::
+	//
+	// For more information, see the guide: [Manage bills](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-bills).
+	//
+	// ### Required API key permissions
+	// To call this endpoint, your API key must have the following permissions (scopes):
+	//
+	// | Product | Resource | Permission | Mapped scope |
+	// |---------|----------|-------------|--------------|
+	// | **Bills** | Bills | Write | `bills:write` |
+	//
+	// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+	//
+	// ### Rate limits
+	//
+	// This operation is rate limited to 100 requests per minute.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /bills/{id}/submit (the `SubmitBill` operationId).
+	SubmitBillWithResponse(ctx context.Context, id openapi_types.UUID, params *SubmitBillParams, reqEditors ...RequestEditorFn) (*SubmitBillResponse, error)
+
+	// UnsubmitBillWithResponse Unsubmit a bill
+	//
+	// Withdraw an unapproved pending submission and return the bill to its unsubmitted state.
+	//
+	// If the bill you're trying to unsubmit is already not submitted, the operation succeeds with a `204` response and the bill is left unchanged.
+	//
+	// The operation is [idempotent](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-bills#idempotency).
+	//
+	// :::note
+	// This feature is not available in Sandbox.
+	// :::
+	//
+	// For more information, see the guide: [Manage bills](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-bills).
+	//
+	// ### Required API key permissions
+	// To call this endpoint, your API key must have the following permissions (scopes):
+	//
+	// | Product | Resource | Permission | Mapped scope |
+	// |---------|----------|-------------|--------------|
+	// | **Bills** | Bills | Write | `bills:write` |
+	//
+	// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+	//
+	// ### Rate limits
+	//
+	// This operation is rate limited to 100 requests per minute.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /bills/{id}/unsubmit (the `UnsubmitBill` operationId).
+	UnsubmitBillWithResponse(ctx context.Context, id openapi_types.UUID, params *UnsubmitBillParams, reqEditors ...RequestEditorFn) (*UnsubmitBillResponse, error)
 
 	// GetCardInvitationsWithResponse Retrieve a list of card invitations
 	//
@@ -34421,6 +36879,1411 @@ func (r SearchTotalWealthResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r SearchTotalWealthResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+// GetBillsResponse200Headers the declared response headers of an HTTP 200 response for GetBills
+type GetBillsResponse200Headers struct {
+	RequestId *string
+}
+
+// GetBillsResponse400Headers the declared response headers of an HTTP 400 response for GetBills
+type GetBillsResponse400Headers struct {
+	RequestId *string
+}
+
+// GetBillsResponse401Headers the declared response headers of an HTTP 401 response for GetBills
+type GetBillsResponse401Headers struct {
+	RequestId *string
+}
+
+// GetBillsResponse403Headers the declared response headers of an HTTP 403 response for GetBills
+type GetBillsResponse403Headers struct {
+	RequestId *string
+}
+
+// GetBillsResponse404Headers the declared response headers of an HTTP 404 response for GetBills
+type GetBillsResponse404Headers struct {
+	RequestId *string
+}
+
+// GetBillsResponse422Headers the declared response headers of an HTTP 422 response for GetBills
+type GetBillsResponse422Headers struct {
+	RequestId *string
+}
+
+// GetBillsResponse429Headers the declared response headers of an HTTP 429 response for GetBills
+type GetBillsResponse429Headers struct {
+	RequestId  *string
+	RetryAfter *int
+}
+
+// GetBillsResponseDefaultHeaders the declared response headers of an HTTP default response for GetBills
+type GetBillsResponseDefaultHeaders struct {
+	RequestId *string
+}
+
+type GetBillsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *struct {
+		// Bills The list of bills.
+		Bills []Bill `json:"bills"`
+
+		// NextPageToken An opaque cursor for the next page.
+		// Omitted when no further pages exist.
+		// Keep paginating as long as the response contains `next_page_token`, even when a page is empty.
+		//
+		// Examples: MjAyNi0wMS0wMVQwOToxMzoxNS40MDZaN2RhNTFjZGY0LTZiYjctNDRkNi04OWU1LTc2OWEzZGYxZDc5ZA
+		NextPageToken *NextPageToken `json:"next_page_token,omitempty"`
+	}
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorV2
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *UnauthorizedV2
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ForbiddenBillsRead
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorV2
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *ErrorV2
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *TooManyRequestsV2
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *UnexpectedErrorV2
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *GetBillsResponse200Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *GetBillsResponse400Headers
+	// Headers401 the parsed response headers for an HTTP 401 response
+	Headers401 *GetBillsResponse401Headers
+	// Headers403 the parsed response headers for an HTTP 403 response
+	Headers403 *GetBillsResponse403Headers
+	// Headers404 the parsed response headers for an HTTP 404 response
+	Headers404 *GetBillsResponse404Headers
+	// Headers422 the parsed response headers for an HTTP 422 response
+	Headers422 *GetBillsResponse422Headers
+	// Headers429 the parsed response headers for an HTTP 429 response
+	Headers429 *GetBillsResponse429Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *GetBillsResponseDefaultHeaders
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetBillsResponse) GetJSON200() *struct {
+	// Bills The list of bills.
+	Bills []Bill `json:"bills"`
+
+	// NextPageToken An opaque cursor for the next page.
+	// Omitted when no further pages exist.
+	// Keep paginating as long as the response contains `next_page_token`, even when a page is empty.
+	//
+	// Examples: MjAyNi0wMS0wMVQwOToxMzoxNS40MDZaN2RhNTFjZGY0LTZiYjctNDRkNi04OWU1LTc2OWEzZGYxZDc5ZA
+	NextPageToken *NextPageToken `json:"next_page_token,omitempty"`
+} {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r GetBillsResponse) GetJSON400() *ErrorV2 {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r GetBillsResponse) GetJSON401() *UnauthorizedV2 {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r GetBillsResponse) GetJSON403() *ForbiddenBillsRead {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r GetBillsResponse) GetJSON404() *ErrorV2 {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r GetBillsResponse) GetJSON422() *ErrorV2 {
+	return r.JSON422
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r GetBillsResponse) GetJSON429() *TooManyRequestsV2 {
+	return r.JSON429
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r GetBillsResponse) GetJSONDefault() *UnexpectedErrorV2 {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r GetBillsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetBillsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetBillsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetBillsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+// CreateBillResponse201Headers the declared response headers of an HTTP 201 response for CreateBill
+type CreateBillResponse201Headers struct {
+	RequestId *string
+}
+
+// CreateBillResponse400Headers the declared response headers of an HTTP 400 response for CreateBill
+type CreateBillResponse400Headers struct {
+	RequestId *string
+}
+
+// CreateBillResponse401Headers the declared response headers of an HTTP 401 response for CreateBill
+type CreateBillResponse401Headers struct {
+	RequestId *string
+}
+
+// CreateBillResponse403Headers the declared response headers of an HTTP 403 response for CreateBill
+type CreateBillResponse403Headers struct {
+	RequestId *string
+}
+
+// CreateBillResponse404Headers the declared response headers of an HTTP 404 response for CreateBill
+type CreateBillResponse404Headers struct {
+	RequestId *string
+}
+
+// CreateBillResponse409Headers the declared response headers of an HTTP 409 response for CreateBill
+type CreateBillResponse409Headers struct {
+	RequestId  *string
+	RetryAfter *int
+}
+
+// CreateBillResponse422Headers the declared response headers of an HTTP 422 response for CreateBill
+type CreateBillResponse422Headers struct {
+	RequestId *string
+}
+
+// CreateBillResponse429Headers the declared response headers of an HTTP 429 response for CreateBill
+type CreateBillResponse429Headers struct {
+	RequestId  *string
+	RetryAfter *int
+}
+
+// CreateBillResponse503Headers the declared response headers of an HTTP 503 response for CreateBill
+type CreateBillResponse503Headers struct {
+	RequestId *string
+}
+
+// CreateBillResponseDefaultHeaders the declared response headers of an HTTP default response for CreateBill
+type CreateBillResponseDefaultHeaders struct {
+	RequestId *string
+}
+
+type CreateBillResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON201 the response for an HTTP 201 `application/json` response
+	JSON201 *CreatedResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorV2
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *UnauthorizedV2
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ForbiddenBillsWrite
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorV2
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *ConflictIdempotencyKeyInUse
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *ErrorV2
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *TooManyRequestsV2
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorV2
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *UnexpectedErrorV2
+	// Headers201 the parsed response headers for an HTTP 201 response
+	Headers201 *CreateBillResponse201Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *CreateBillResponse400Headers
+	// Headers401 the parsed response headers for an HTTP 401 response
+	Headers401 *CreateBillResponse401Headers
+	// Headers403 the parsed response headers for an HTTP 403 response
+	Headers403 *CreateBillResponse403Headers
+	// Headers404 the parsed response headers for an HTTP 404 response
+	Headers404 *CreateBillResponse404Headers
+	// Headers409 the parsed response headers for an HTTP 409 response
+	Headers409 *CreateBillResponse409Headers
+	// Headers422 the parsed response headers for an HTTP 422 response
+	Headers422 *CreateBillResponse422Headers
+	// Headers429 the parsed response headers for an HTTP 429 response
+	Headers429 *CreateBillResponse429Headers
+	// Headers503 the parsed response headers for an HTTP 503 response
+	Headers503 *CreateBillResponse503Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *CreateBillResponseDefaultHeaders
+}
+
+// GetJSON201 returns the response for an HTTP 201 `application/json` response
+func (r CreateBillResponse) GetJSON201() *CreatedResponse {
+	return r.JSON201
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r CreateBillResponse) GetJSON400() *ErrorV2 {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r CreateBillResponse) GetJSON401() *UnauthorizedV2 {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r CreateBillResponse) GetJSON403() *ForbiddenBillsWrite {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r CreateBillResponse) GetJSON404() *ErrorV2 {
+	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r CreateBillResponse) GetJSON409() *ConflictIdempotencyKeyInUse {
+	return r.JSON409
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r CreateBillResponse) GetJSON422() *ErrorV2 {
+	return r.JSON422
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r CreateBillResponse) GetJSON429() *TooManyRequestsV2 {
+	return r.JSON429
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r CreateBillResponse) GetJSON503() *ErrorV2 {
+	return r.JSON503
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r CreateBillResponse) GetJSONDefault() *UnexpectedErrorV2 {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r CreateBillResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r CreateBillResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CreateBillResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CreateBillResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+// DeleteBillResponse204Headers the declared response headers of an HTTP 204 response for DeleteBill
+type DeleteBillResponse204Headers struct {
+	RequestId *string
+}
+
+// DeleteBillResponse400Headers the declared response headers of an HTTP 400 response for DeleteBill
+type DeleteBillResponse400Headers struct {
+	RequestId *string
+}
+
+// DeleteBillResponse401Headers the declared response headers of an HTTP 401 response for DeleteBill
+type DeleteBillResponse401Headers struct {
+	RequestId *string
+}
+
+// DeleteBillResponse403Headers the declared response headers of an HTTP 403 response for DeleteBill
+type DeleteBillResponse403Headers struct {
+	RequestId *string
+}
+
+// DeleteBillResponse404Headers the declared response headers of an HTTP 404 response for DeleteBill
+type DeleteBillResponse404Headers struct {
+	RequestId *string
+}
+
+// DeleteBillResponse422Headers the declared response headers of an HTTP 422 response for DeleteBill
+type DeleteBillResponse422Headers struct {
+	RequestId *string
+}
+
+// DeleteBillResponse429Headers the declared response headers of an HTTP 429 response for DeleteBill
+type DeleteBillResponse429Headers struct {
+	RequestId  *string
+	RetryAfter *int
+}
+
+// DeleteBillResponseDefaultHeaders the declared response headers of an HTTP default response for DeleteBill
+type DeleteBillResponseDefaultHeaders struct {
+	RequestId *string
+}
+
+type DeleteBillResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorV2
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *UnauthorizedV2
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ForbiddenBillsWrite
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorV2
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *ErrorV2
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *TooManyRequestsV2
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *UnexpectedErrorV2
+	// Headers204 the parsed response headers for an HTTP 204 response
+	Headers204 *DeleteBillResponse204Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *DeleteBillResponse400Headers
+	// Headers401 the parsed response headers for an HTTP 401 response
+	Headers401 *DeleteBillResponse401Headers
+	// Headers403 the parsed response headers for an HTTP 403 response
+	Headers403 *DeleteBillResponse403Headers
+	// Headers404 the parsed response headers for an HTTP 404 response
+	Headers404 *DeleteBillResponse404Headers
+	// Headers422 the parsed response headers for an HTTP 422 response
+	Headers422 *DeleteBillResponse422Headers
+	// Headers429 the parsed response headers for an HTTP 429 response
+	Headers429 *DeleteBillResponse429Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *DeleteBillResponseDefaultHeaders
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r DeleteBillResponse) GetJSON400() *ErrorV2 {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r DeleteBillResponse) GetJSON401() *UnauthorizedV2 {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r DeleteBillResponse) GetJSON403() *ForbiddenBillsWrite {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r DeleteBillResponse) GetJSON404() *ErrorV2 {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r DeleteBillResponse) GetJSON422() *ErrorV2 {
+	return r.JSON422
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r DeleteBillResponse) GetJSON429() *TooManyRequestsV2 {
+	return r.JSON429
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r DeleteBillResponse) GetJSONDefault() *UnexpectedErrorV2 {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r DeleteBillResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r DeleteBillResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r DeleteBillResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r DeleteBillResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+// GetBillResponse200Headers the declared response headers of an HTTP 200 response for GetBill
+type GetBillResponse200Headers struct {
+	RequestId *string
+}
+
+// GetBillResponse400Headers the declared response headers of an HTTP 400 response for GetBill
+type GetBillResponse400Headers struct {
+	RequestId *string
+}
+
+// GetBillResponse401Headers the declared response headers of an HTTP 401 response for GetBill
+type GetBillResponse401Headers struct {
+	RequestId *string
+}
+
+// GetBillResponse403Headers the declared response headers of an HTTP 403 response for GetBill
+type GetBillResponse403Headers struct {
+	RequestId *string
+}
+
+// GetBillResponse404Headers the declared response headers of an HTTP 404 response for GetBill
+type GetBillResponse404Headers struct {
+	RequestId *string
+}
+
+// GetBillResponse422Headers the declared response headers of an HTTP 422 response for GetBill
+type GetBillResponse422Headers struct {
+	RequestId *string
+}
+
+// GetBillResponse429Headers the declared response headers of an HTTP 429 response for GetBill
+type GetBillResponse429Headers struct {
+	RequestId  *string
+	RetryAfter *int
+}
+
+// GetBillResponseDefaultHeaders the declared response headers of an HTTP default response for GetBill
+type GetBillResponseDefaultHeaders struct {
+	RequestId *string
+}
+
+type GetBillResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *BillDetails
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorV2
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *UnauthorizedV2
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ForbiddenBillsRead
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorV2
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *ErrorV2
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *TooManyRequestsV2
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *UnexpectedErrorV2
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *GetBillResponse200Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *GetBillResponse400Headers
+	// Headers401 the parsed response headers for an HTTP 401 response
+	Headers401 *GetBillResponse401Headers
+	// Headers403 the parsed response headers for an HTTP 403 response
+	Headers403 *GetBillResponse403Headers
+	// Headers404 the parsed response headers for an HTTP 404 response
+	Headers404 *GetBillResponse404Headers
+	// Headers422 the parsed response headers for an HTTP 422 response
+	Headers422 *GetBillResponse422Headers
+	// Headers429 the parsed response headers for an HTTP 429 response
+	Headers429 *GetBillResponse429Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *GetBillResponseDefaultHeaders
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetBillResponse) GetJSON200() *BillDetails {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r GetBillResponse) GetJSON400() *ErrorV2 {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r GetBillResponse) GetJSON401() *UnauthorizedV2 {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r GetBillResponse) GetJSON403() *ForbiddenBillsRead {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r GetBillResponse) GetJSON404() *ErrorV2 {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r GetBillResponse) GetJSON422() *ErrorV2 {
+	return r.JSON422
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r GetBillResponse) GetJSON429() *TooManyRequestsV2 {
+	return r.JSON429
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r GetBillResponse) GetJSONDefault() *UnexpectedErrorV2 {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r GetBillResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetBillResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetBillResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetBillResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+// CancelBillResponse204Headers the declared response headers of an HTTP 204 response for CancelBill
+type CancelBillResponse204Headers struct {
+	RequestId *string
+}
+
+// CancelBillResponse400Headers the declared response headers of an HTTP 400 response for CancelBill
+type CancelBillResponse400Headers struct {
+	RequestId *string
+}
+
+// CancelBillResponse401Headers the declared response headers of an HTTP 401 response for CancelBill
+type CancelBillResponse401Headers struct {
+	RequestId *string
+}
+
+// CancelBillResponse403Headers the declared response headers of an HTTP 403 response for CancelBill
+type CancelBillResponse403Headers struct {
+	RequestId *string
+}
+
+// CancelBillResponse404Headers the declared response headers of an HTTP 404 response for CancelBill
+type CancelBillResponse404Headers struct {
+	RequestId *string
+}
+
+// CancelBillResponse409Headers the declared response headers of an HTTP 409 response for CancelBill
+type CancelBillResponse409Headers struct {
+	RequestId  *string
+	RetryAfter *int
+}
+
+// CancelBillResponse422Headers the declared response headers of an HTTP 422 response for CancelBill
+type CancelBillResponse422Headers struct {
+	RequestId *string
+}
+
+// CancelBillResponse429Headers the declared response headers of an HTTP 429 response for CancelBill
+type CancelBillResponse429Headers struct {
+	RequestId  *string
+	RetryAfter *int
+}
+
+// CancelBillResponseDefaultHeaders the declared response headers of an HTTP default response for CancelBill
+type CancelBillResponseDefaultHeaders struct {
+	RequestId *string
+}
+
+type CancelBillResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorV2
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *UnauthorizedV2
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ForbiddenBillsWrite
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorV2
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *ConflictIdempotencyKeyInUse
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *ErrorV2
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *TooManyRequestsV2
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *UnexpectedErrorV2
+	// Headers204 the parsed response headers for an HTTP 204 response
+	Headers204 *CancelBillResponse204Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *CancelBillResponse400Headers
+	// Headers401 the parsed response headers for an HTTP 401 response
+	Headers401 *CancelBillResponse401Headers
+	// Headers403 the parsed response headers for an HTTP 403 response
+	Headers403 *CancelBillResponse403Headers
+	// Headers404 the parsed response headers for an HTTP 404 response
+	Headers404 *CancelBillResponse404Headers
+	// Headers409 the parsed response headers for an HTTP 409 response
+	Headers409 *CancelBillResponse409Headers
+	// Headers422 the parsed response headers for an HTTP 422 response
+	Headers422 *CancelBillResponse422Headers
+	// Headers429 the parsed response headers for an HTTP 429 response
+	Headers429 *CancelBillResponse429Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *CancelBillResponseDefaultHeaders
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r CancelBillResponse) GetJSON400() *ErrorV2 {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r CancelBillResponse) GetJSON401() *UnauthorizedV2 {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r CancelBillResponse) GetJSON403() *ForbiddenBillsWrite {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r CancelBillResponse) GetJSON404() *ErrorV2 {
+	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r CancelBillResponse) GetJSON409() *ConflictIdempotencyKeyInUse {
+	return r.JSON409
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r CancelBillResponse) GetJSON422() *ErrorV2 {
+	return r.JSON422
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r CancelBillResponse) GetJSON429() *TooManyRequestsV2 {
+	return r.JSON429
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r CancelBillResponse) GetJSONDefault() *UnexpectedErrorV2 {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r CancelBillResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r CancelBillResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CancelBillResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CancelBillResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+// LinkBillPaymentsResponse204Headers the declared response headers of an HTTP 204 response for LinkBillPayments
+type LinkBillPaymentsResponse204Headers struct {
+	RequestId *string
+}
+
+// LinkBillPaymentsResponse400Headers the declared response headers of an HTTP 400 response for LinkBillPayments
+type LinkBillPaymentsResponse400Headers struct {
+	RequestId *string
+}
+
+// LinkBillPaymentsResponse401Headers the declared response headers of an HTTP 401 response for LinkBillPayments
+type LinkBillPaymentsResponse401Headers struct {
+	RequestId *string
+}
+
+// LinkBillPaymentsResponse403Headers the declared response headers of an HTTP 403 response for LinkBillPayments
+type LinkBillPaymentsResponse403Headers struct {
+	RequestId *string
+}
+
+// LinkBillPaymentsResponse404Headers the declared response headers of an HTTP 404 response for LinkBillPayments
+type LinkBillPaymentsResponse404Headers struct {
+	RequestId *string
+}
+
+// LinkBillPaymentsResponse409Headers the declared response headers of an HTTP 409 response for LinkBillPayments
+type LinkBillPaymentsResponse409Headers struct {
+	RequestId  *string
+	RetryAfter *int
+}
+
+// LinkBillPaymentsResponse422Headers the declared response headers of an HTTP 422 response for LinkBillPayments
+type LinkBillPaymentsResponse422Headers struct {
+	RequestId *string
+}
+
+// LinkBillPaymentsResponse429Headers the declared response headers of an HTTP 429 response for LinkBillPayments
+type LinkBillPaymentsResponse429Headers struct {
+	RequestId  *string
+	RetryAfter *int
+}
+
+// LinkBillPaymentsResponseDefaultHeaders the declared response headers of an HTTP default response for LinkBillPayments
+type LinkBillPaymentsResponseDefaultHeaders struct {
+	RequestId *string
+}
+
+type LinkBillPaymentsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorV2
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *UnauthorizedV2
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ForbiddenBillsWrite
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorV2
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *ErrorV2
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *ErrorV2
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *TooManyRequestsV2
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *UnexpectedErrorV2
+	// Headers204 the parsed response headers for an HTTP 204 response
+	Headers204 *LinkBillPaymentsResponse204Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *LinkBillPaymentsResponse400Headers
+	// Headers401 the parsed response headers for an HTTP 401 response
+	Headers401 *LinkBillPaymentsResponse401Headers
+	// Headers403 the parsed response headers for an HTTP 403 response
+	Headers403 *LinkBillPaymentsResponse403Headers
+	// Headers404 the parsed response headers for an HTTP 404 response
+	Headers404 *LinkBillPaymentsResponse404Headers
+	// Headers409 the parsed response headers for an HTTP 409 response
+	Headers409 *LinkBillPaymentsResponse409Headers
+	// Headers422 the parsed response headers for an HTTP 422 response
+	Headers422 *LinkBillPaymentsResponse422Headers
+	// Headers429 the parsed response headers for an HTTP 429 response
+	Headers429 *LinkBillPaymentsResponse429Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *LinkBillPaymentsResponseDefaultHeaders
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r LinkBillPaymentsResponse) GetJSON400() *ErrorV2 {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r LinkBillPaymentsResponse) GetJSON401() *UnauthorizedV2 {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r LinkBillPaymentsResponse) GetJSON403() *ForbiddenBillsWrite {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r LinkBillPaymentsResponse) GetJSON404() *ErrorV2 {
+	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r LinkBillPaymentsResponse) GetJSON409() *ErrorV2 {
+	return r.JSON409
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r LinkBillPaymentsResponse) GetJSON422() *ErrorV2 {
+	return r.JSON422
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r LinkBillPaymentsResponse) GetJSON429() *TooManyRequestsV2 {
+	return r.JSON429
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r LinkBillPaymentsResponse) GetJSONDefault() *UnexpectedErrorV2 {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r LinkBillPaymentsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r LinkBillPaymentsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r LinkBillPaymentsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r LinkBillPaymentsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+// SettleBillResponse204Headers the declared response headers of an HTTP 204 response for SettleBill
+type SettleBillResponse204Headers struct {
+	RequestId *string
+}
+
+// SettleBillResponse400Headers the declared response headers of an HTTP 400 response for SettleBill
+type SettleBillResponse400Headers struct {
+	RequestId *string
+}
+
+// SettleBillResponse401Headers the declared response headers of an HTTP 401 response for SettleBill
+type SettleBillResponse401Headers struct {
+	RequestId *string
+}
+
+// SettleBillResponse403Headers the declared response headers of an HTTP 403 response for SettleBill
+type SettleBillResponse403Headers struct {
+	RequestId *string
+}
+
+// SettleBillResponse404Headers the declared response headers of an HTTP 404 response for SettleBill
+type SettleBillResponse404Headers struct {
+	RequestId *string
+}
+
+// SettleBillResponse409Headers the declared response headers of an HTTP 409 response for SettleBill
+type SettleBillResponse409Headers struct {
+	RequestId  *string
+	RetryAfter *int
+}
+
+// SettleBillResponse422Headers the declared response headers of an HTTP 422 response for SettleBill
+type SettleBillResponse422Headers struct {
+	RequestId *string
+}
+
+// SettleBillResponse429Headers the declared response headers of an HTTP 429 response for SettleBill
+type SettleBillResponse429Headers struct {
+	RequestId  *string
+	RetryAfter *int
+}
+
+// SettleBillResponseDefaultHeaders the declared response headers of an HTTP default response for SettleBill
+type SettleBillResponseDefaultHeaders struct {
+	RequestId *string
+}
+
+type SettleBillResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorV2
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *UnauthorizedV2
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ForbiddenBillsWrite
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorV2
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *ConflictIdempotencyKeyInUse
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *ErrorV2
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *TooManyRequestsV2
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *UnexpectedErrorV2
+	// Headers204 the parsed response headers for an HTTP 204 response
+	Headers204 *SettleBillResponse204Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *SettleBillResponse400Headers
+	// Headers401 the parsed response headers for an HTTP 401 response
+	Headers401 *SettleBillResponse401Headers
+	// Headers403 the parsed response headers for an HTTP 403 response
+	Headers403 *SettleBillResponse403Headers
+	// Headers404 the parsed response headers for an HTTP 404 response
+	Headers404 *SettleBillResponse404Headers
+	// Headers409 the parsed response headers for an HTTP 409 response
+	Headers409 *SettleBillResponse409Headers
+	// Headers422 the parsed response headers for an HTTP 422 response
+	Headers422 *SettleBillResponse422Headers
+	// Headers429 the parsed response headers for an HTTP 429 response
+	Headers429 *SettleBillResponse429Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *SettleBillResponseDefaultHeaders
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r SettleBillResponse) GetJSON400() *ErrorV2 {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r SettleBillResponse) GetJSON401() *UnauthorizedV2 {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r SettleBillResponse) GetJSON403() *ForbiddenBillsWrite {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r SettleBillResponse) GetJSON404() *ErrorV2 {
+	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r SettleBillResponse) GetJSON409() *ConflictIdempotencyKeyInUse {
+	return r.JSON409
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r SettleBillResponse) GetJSON422() *ErrorV2 {
+	return r.JSON422
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r SettleBillResponse) GetJSON429() *TooManyRequestsV2 {
+	return r.JSON429
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r SettleBillResponse) GetJSONDefault() *UnexpectedErrorV2 {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r SettleBillResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r SettleBillResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SettleBillResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r SettleBillResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+// SubmitBillResponse204Headers the declared response headers of an HTTP 204 response for SubmitBill
+type SubmitBillResponse204Headers struct {
+	RequestId *string
+}
+
+// SubmitBillResponse400Headers the declared response headers of an HTTP 400 response for SubmitBill
+type SubmitBillResponse400Headers struct {
+	RequestId *string
+}
+
+// SubmitBillResponse401Headers the declared response headers of an HTTP 401 response for SubmitBill
+type SubmitBillResponse401Headers struct {
+	RequestId *string
+}
+
+// SubmitBillResponse403Headers the declared response headers of an HTTP 403 response for SubmitBill
+type SubmitBillResponse403Headers struct {
+	RequestId *string
+}
+
+// SubmitBillResponse404Headers the declared response headers of an HTTP 404 response for SubmitBill
+type SubmitBillResponse404Headers struct {
+	RequestId *string
+}
+
+// SubmitBillResponse409Headers the declared response headers of an HTTP 409 response for SubmitBill
+type SubmitBillResponse409Headers struct {
+	RequestId  *string
+	RetryAfter *int
+}
+
+// SubmitBillResponse422Headers the declared response headers of an HTTP 422 response for SubmitBill
+type SubmitBillResponse422Headers struct {
+	RequestId *string
+}
+
+// SubmitBillResponse429Headers the declared response headers of an HTTP 429 response for SubmitBill
+type SubmitBillResponse429Headers struct {
+	RequestId  *string
+	RetryAfter *int
+}
+
+// SubmitBillResponseDefaultHeaders the declared response headers of an HTTP default response for SubmitBill
+type SubmitBillResponseDefaultHeaders struct {
+	RequestId *string
+}
+
+type SubmitBillResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorV2
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *UnauthorizedV2
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ForbiddenBillsWrite
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorV2
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *ConflictIdempotencyKeyInUse
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *ErrorV2
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *TooManyRequestsV2
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *UnexpectedErrorV2
+	// Headers204 the parsed response headers for an HTTP 204 response
+	Headers204 *SubmitBillResponse204Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *SubmitBillResponse400Headers
+	// Headers401 the parsed response headers for an HTTP 401 response
+	Headers401 *SubmitBillResponse401Headers
+	// Headers403 the parsed response headers for an HTTP 403 response
+	Headers403 *SubmitBillResponse403Headers
+	// Headers404 the parsed response headers for an HTTP 404 response
+	Headers404 *SubmitBillResponse404Headers
+	// Headers409 the parsed response headers for an HTTP 409 response
+	Headers409 *SubmitBillResponse409Headers
+	// Headers422 the parsed response headers for an HTTP 422 response
+	Headers422 *SubmitBillResponse422Headers
+	// Headers429 the parsed response headers for an HTTP 429 response
+	Headers429 *SubmitBillResponse429Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *SubmitBillResponseDefaultHeaders
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r SubmitBillResponse) GetJSON400() *ErrorV2 {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r SubmitBillResponse) GetJSON401() *UnauthorizedV2 {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r SubmitBillResponse) GetJSON403() *ForbiddenBillsWrite {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r SubmitBillResponse) GetJSON404() *ErrorV2 {
+	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r SubmitBillResponse) GetJSON409() *ConflictIdempotencyKeyInUse {
+	return r.JSON409
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r SubmitBillResponse) GetJSON422() *ErrorV2 {
+	return r.JSON422
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r SubmitBillResponse) GetJSON429() *TooManyRequestsV2 {
+	return r.JSON429
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r SubmitBillResponse) GetJSONDefault() *UnexpectedErrorV2 {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r SubmitBillResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r SubmitBillResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SubmitBillResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r SubmitBillResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+// UnsubmitBillResponse204Headers the declared response headers of an HTTP 204 response for UnsubmitBill
+type UnsubmitBillResponse204Headers struct {
+	RequestId *string
+}
+
+// UnsubmitBillResponse400Headers the declared response headers of an HTTP 400 response for UnsubmitBill
+type UnsubmitBillResponse400Headers struct {
+	RequestId *string
+}
+
+// UnsubmitBillResponse401Headers the declared response headers of an HTTP 401 response for UnsubmitBill
+type UnsubmitBillResponse401Headers struct {
+	RequestId *string
+}
+
+// UnsubmitBillResponse403Headers the declared response headers of an HTTP 403 response for UnsubmitBill
+type UnsubmitBillResponse403Headers struct {
+	RequestId *string
+}
+
+// UnsubmitBillResponse404Headers the declared response headers of an HTTP 404 response for UnsubmitBill
+type UnsubmitBillResponse404Headers struct {
+	RequestId *string
+}
+
+// UnsubmitBillResponse409Headers the declared response headers of an HTTP 409 response for UnsubmitBill
+type UnsubmitBillResponse409Headers struct {
+	RequestId  *string
+	RetryAfter *int
+}
+
+// UnsubmitBillResponse422Headers the declared response headers of an HTTP 422 response for UnsubmitBill
+type UnsubmitBillResponse422Headers struct {
+	RequestId *string
+}
+
+// UnsubmitBillResponse429Headers the declared response headers of an HTTP 429 response for UnsubmitBill
+type UnsubmitBillResponse429Headers struct {
+	RequestId  *string
+	RetryAfter *int
+}
+
+// UnsubmitBillResponseDefaultHeaders the declared response headers of an HTTP default response for UnsubmitBill
+type UnsubmitBillResponseDefaultHeaders struct {
+	RequestId *string
+}
+
+type UnsubmitBillResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorV2
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *UnauthorizedV2
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ForbiddenBillsWrite
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorV2
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *ConflictIdempotencyKeyInUse
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *ErrorV2
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *TooManyRequestsV2
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *UnexpectedErrorV2
+	// Headers204 the parsed response headers for an HTTP 204 response
+	Headers204 *UnsubmitBillResponse204Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *UnsubmitBillResponse400Headers
+	// Headers401 the parsed response headers for an HTTP 401 response
+	Headers401 *UnsubmitBillResponse401Headers
+	// Headers403 the parsed response headers for an HTTP 403 response
+	Headers403 *UnsubmitBillResponse403Headers
+	// Headers404 the parsed response headers for an HTTP 404 response
+	Headers404 *UnsubmitBillResponse404Headers
+	// Headers409 the parsed response headers for an HTTP 409 response
+	Headers409 *UnsubmitBillResponse409Headers
+	// Headers422 the parsed response headers for an HTTP 422 response
+	Headers422 *UnsubmitBillResponse422Headers
+	// Headers429 the parsed response headers for an HTTP 429 response
+	Headers429 *UnsubmitBillResponse429Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *UnsubmitBillResponseDefaultHeaders
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r UnsubmitBillResponse) GetJSON400() *ErrorV2 {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r UnsubmitBillResponse) GetJSON401() *UnauthorizedV2 {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r UnsubmitBillResponse) GetJSON403() *ForbiddenBillsWrite {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r UnsubmitBillResponse) GetJSON404() *ErrorV2 {
+	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r UnsubmitBillResponse) GetJSON409() *ConflictIdempotencyKeyInUse {
+	return r.JSON409
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r UnsubmitBillResponse) GetJSON422() *ErrorV2 {
+	return r.JSON422
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r UnsubmitBillResponse) GetJSON429() *TooManyRequestsV2 {
+	return r.JSON429
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r UnsubmitBillResponse) GetJSONDefault() *UnexpectedErrorV2 {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r UnsubmitBillResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r UnsubmitBillResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r UnsubmitBillResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r UnsubmitBillResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -47254,6 +51117,428 @@ func (c *ClientWithResponses) SearchTotalWealthWithResponse(ctx context.Context,
 	return ParseSearchTotalWealthResponse(rsp)
 }
 
+// GetBillsWithResponse Retrieve a list of bills
+//
+// Get bills matching the provided query criteria.
+//
+// Results are ordered by the requested `sort` field, by `created_at` in descending order by default.
+//
+// :::note
+// This feature is not available in Sandbox.
+// :::
+//
+// For more information, see the guide: [Manage bills](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-bills).
+//
+// ### Required API key permissions
+// To call this endpoint, your API key must have the following permissions (scopes):
+//
+// | Product | Resource | Permission | Mapped scope |
+// |---------|----------|-------------|--------------|
+// | **Bills** | Bills | Read | `bills:read` |
+//
+// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+//
+// ### Rate limits
+//
+// This operation is rate limited to 100 requests per minute.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /bills (the `GetBills` operationId).
+func (c *ClientWithResponses) GetBillsWithResponse(ctx context.Context, params *GetBillsParams, reqEditors ...RequestEditorFn) (*GetBillsResponse, error) {
+	rsp, err := c.GetBills(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetBillsResponse(rsp)
+}
+
+// CreateBillWithBodyWithResponse Create a bill
+//
+// Create an unsubmitted bill for your business.
+//
+// Submission is a separate operation, even when bill approvals are enabled.
+// Use [Submit a bill](https://developer.revolut.com/docs/api/business#submit-bill) to submit the created bill for approval, or to open it when no approval is required.
+//
+// The operation is [idempotent](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-bills#idempotency).
+//
+// :::note
+// This feature is not available in Sandbox.
+// :::
+//
+// For more information, see the guide: [Manage bills](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-bills).
+//
+// ### Required API key permissions
+// To call this endpoint, your API key must have the following permissions (scopes):
+//
+// | Product | Resource | Permission | Mapped scope |
+// |---------|----------|-------------|--------------|
+// | **Bills** | Bills | Write | `bills:write` |
+//
+// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+//
+// ### Rate limits
+//
+// This operation is rate limited to 100 requests per minute.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /bills (the `CreateBill` operationId).
+func (c *ClientWithResponses) CreateBillWithBodyWithResponse(ctx context.Context, params *CreateBillParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateBillResponse, error) {
+	rsp, err := c.CreateBillWithBody(ctx, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateBillResponse(rsp)
+}
+
+// CreateBillWithResponse Create a bill
+//
+// Create an unsubmitted bill for your business.
+//
+// Submission is a separate operation, even when bill approvals are enabled.
+// Use [Submit a bill](https://developer.revolut.com/docs/api/business#submit-bill) to submit the created bill for approval, or to open it when no approval is required.
+//
+// The operation is [idempotent](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-bills#idempotency).
+//
+// :::note
+// This feature is not available in Sandbox.
+// :::
+//
+// For more information, see the guide: [Manage bills](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-bills).
+//
+// ### Required API key permissions
+// To call this endpoint, your API key must have the following permissions (scopes):
+//
+// | Product | Resource | Permission | Mapped scope |
+// |---------|----------|-------------|--------------|
+// | **Bills** | Bills | Write | `bills:write` |
+//
+// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+//
+// ### Rate limits
+//
+// This operation is rate limited to 100 requests per minute.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /bills (the `CreateBill` operationId).
+func (c *ClientWithResponses) CreateBillWithResponse(ctx context.Context, params *CreateBillParams, body CreateBillJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateBillResponse, error) {
+	rsp, err := c.CreateBill(ctx, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateBillResponse(rsp)
+}
+
+// DeleteBillWithResponse Delete a bill
+//
+// Delete a bill belonging to your business.
+//
+// You can only delete a bill in the `missing_info` state.
+// Deleting a bill removes it permanently: it can no longer be retrieved or listed.
+//
+// As a result, cleanup of any linked payment drafts is scheduled.
+//
+// :::note
+// This feature is not available in Sandbox.
+// :::
+//
+// For more information, see the guide: [Manage bills](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-bills).
+//
+// ### Required API key permissions
+// To call this endpoint, your API key must have the following permissions (scopes):
+//
+// | Product | Resource | Permission | Mapped scope |
+// |---------|----------|-------------|--------------|
+// | **Bills** | Bills | Write | `bills:write` |
+//
+// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+//
+// ### Rate limits
+//
+// This operation is rate limited to 100 requests per minute.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with DELETE /bills/{id} (the `DeleteBill` operationId).
+func (c *ClientWithResponses) DeleteBillWithResponse(ctx context.Context, id openapi_types.UUID, reqEditors ...RequestEditorFn) (*DeleteBillResponse, error) {
+	rsp, err := c.DeleteBill(ctx, id, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDeleteBillResponse(rsp)
+}
+
+// GetBillWithResponse Retrieve a bill
+//
+// Get the full details of a specific bill, including its payment references, recipient draft, and payment method.
+//
+// :::note
+// This feature is not available in Sandbox.
+// :::
+//
+// For more information, see the guide: [Manage bills](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-bills).
+//
+// ### Required API key permissions
+// To call this endpoint, your API key must have the following permissions (scopes):
+//
+// | Product | Resource | Permission | Mapped scope |
+// |---------|----------|-------------|--------------|
+// | **Bills** | Bills | Read | `bills:read` |
+//
+// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+//
+// ### Rate limits
+//
+// This operation is rate limited to 100 requests per minute.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /bills/{id} (the `GetBill` operationId).
+func (c *ClientWithResponses) GetBillWithResponse(ctx context.Context, id openapi_types.UUID, reqEditors ...RequestEditorFn) (*GetBillResponse, error) {
+	rsp, err := c.GetBill(ctx, id, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetBillResponse(rsp)
+}
+
+// CancelBillWithResponse Cancel a bill
+//
+// Cancel a bill in the `ready_to_pay` state.
+// Cancelled bills remain available for retrieval and listing.
+//
+// If the bill is already `cancelled`, the operation succeeds with a `204` response and leaves it unchanged.
+//
+// The operation is [idempotent](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-bills#idempotency).
+//
+// :::note
+// This feature is not available in Sandbox.
+// :::
+//
+// For more information, see the guide: [Manage bills](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-bills).
+//
+// ### Required API key permissions
+// To call this endpoint, your API key must have the following permissions (scopes):
+//
+// | Product | Resource | Permission | Mapped scope |
+// |---------|----------|-------------|--------------|
+// | **Bills** | Bills | Write | `bills:write` |
+//
+// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+//
+// ### Rate limits
+//
+// This operation is rate limited to 100 requests per minute.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /bills/{id}/cancel (the `CancelBill` operationId).
+func (c *ClientWithResponses) CancelBillWithResponse(ctx context.Context, id openapi_types.UUID, params *CancelBillParams, reqEditors ...RequestEditorFn) (*CancelBillResponse, error) {
+	rsp, err := c.CancelBill(ctx, id, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCancelBillResponse(rsp)
+}
+
+// LinkBillPaymentsWithBodyWithResponse Link a payment to a bill
+//
+// Link an existing transaction to a bill belonging to your business.
+// Only `transaction` type payments are supported.
+//
+// If the transaction is already linked to the bill, the operation succeeds with a `204` response and the bill is left unchanged.
+//
+// The operation is [idempotent](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-bills#idempotency).
+//
+// :::note
+// This feature is not available in Sandbox.
+// :::
+//
+// For more information, see the guide: [Manage bills](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-bills).
+//
+// ### Required API key permissions
+// To call this endpoint, your API key must have the following permissions (scopes):
+//
+// | Product | Resource | Permission | Mapped scope |
+// |---------|----------|-------------|--------------|
+// | **Bills** | Bills | Write | `bills:write` |
+//
+// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+//
+// ### Rate limits
+//
+// This operation is rate limited to 100 requests per minute.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /bills/{id}/payments (the `LinkBillPayments` operationId).
+func (c *ClientWithResponses) LinkBillPaymentsWithBodyWithResponse(ctx context.Context, id openapi_types.UUID, params *LinkBillPaymentsParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*LinkBillPaymentsResponse, error) {
+	rsp, err := c.LinkBillPaymentsWithBody(ctx, id, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseLinkBillPaymentsResponse(rsp)
+}
+
+// LinkBillPaymentsWithResponse Link a payment to a bill
+//
+// Link an existing transaction to a bill belonging to your business.
+// Only `transaction` type payments are supported.
+//
+// If the transaction is already linked to the bill, the operation succeeds with a `204` response and the bill is left unchanged.
+//
+// The operation is [idempotent](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-bills#idempotency).
+//
+// :::note
+// This feature is not available in Sandbox.
+// :::
+//
+// For more information, see the guide: [Manage bills](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-bills).
+//
+// ### Required API key permissions
+// To call this endpoint, your API key must have the following permissions (scopes):
+//
+// | Product | Resource | Permission | Mapped scope |
+// |---------|----------|-------------|--------------|
+// | **Bills** | Bills | Write | `bills:write` |
+//
+// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+//
+// ### Rate limits
+//
+// This operation is rate limited to 100 requests per minute.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /bills/{id}/payments (the `LinkBillPayments` operationId).
+func (c *ClientWithResponses) LinkBillPaymentsWithResponse(ctx context.Context, id openapi_types.UUID, params *LinkBillPaymentsParams, body LinkBillPaymentsJSONRequestBody, reqEditors ...RequestEditorFn) (*LinkBillPaymentsResponse, error) {
+	rsp, err := c.LinkBillPayments(ctx, id, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseLinkBillPaymentsResponse(rsp)
+}
+
+// SettleBillWithResponse Settle a bill
+//
+// Mark a bill as paid outside Revolut.
+//
+// You can settle a bill in the `missing_info`, `ready_to_pay`, or `confirmed` state.
+// Settlement is rejected when payments are processing and the combined paid and processing amounts cover the bill's total.
+//
+// If the bill is already `paid`, the operation succeeds with a `204` response and leaves it unchanged.
+//
+// The operation is [idempotent](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-bills#idempotency).
+//
+// :::note
+// This feature is not available in Sandbox.
+// :::
+//
+// For more information, see the guide: [Manage bills](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-bills).
+//
+// ### Required API key permissions
+// To call this endpoint, your API key must have the following permissions (scopes):
+//
+// | Product | Resource | Permission | Mapped scope |
+// |---------|----------|-------------|--------------|
+// | **Bills** | Bills | Write | `bills:write` |
+//
+// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+//
+// ### Rate limits
+//
+// This operation is rate limited to 100 requests per minute.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /bills/{id}/settle (the `SettleBill` operationId).
+func (c *ClientWithResponses) SettleBillWithResponse(ctx context.Context, id openapi_types.UUID, params *SettleBillParams, reqEditors ...RequestEditorFn) (*SettleBillResponse, error) {
+	rsp, err := c.SettleBill(ctx, id, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSettleBillResponse(rsp)
+}
+
+// SubmitBillWithResponse Submit a bill
+//
+// Submit a complete bill for approval, or open it when no approval is required.
+//
+// If the bill is already submitted, the operation succeeds with a `204` response and the bill is left unchanged.
+// When bill approvals are disabled for your business, the bill is opened without an approval step.
+//
+// The operation is [idempotent](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-bills#idempotency).
+//
+// :::note
+// This feature is not available in Sandbox.
+// :::
+//
+// For more information, see the guide: [Manage bills](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-bills).
+//
+// ### Required API key permissions
+// To call this endpoint, your API key must have the following permissions (scopes):
+//
+// | Product | Resource | Permission | Mapped scope |
+// |---------|----------|-------------|--------------|
+// | **Bills** | Bills | Write | `bills:write` |
+//
+// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+//
+// ### Rate limits
+//
+// This operation is rate limited to 100 requests per minute.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /bills/{id}/submit (the `SubmitBill` operationId).
+func (c *ClientWithResponses) SubmitBillWithResponse(ctx context.Context, id openapi_types.UUID, params *SubmitBillParams, reqEditors ...RequestEditorFn) (*SubmitBillResponse, error) {
+	rsp, err := c.SubmitBill(ctx, id, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSubmitBillResponse(rsp)
+}
+
+// UnsubmitBillWithResponse Unsubmit a bill
+//
+// Withdraw an unapproved pending submission and return the bill to its unsubmitted state.
+//
+// If the bill you're trying to unsubmit is already not submitted, the operation succeeds with a `204` response and the bill is left unchanged.
+//
+// The operation is [idempotent](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-bills#idempotency).
+//
+// :::note
+// This feature is not available in Sandbox.
+// :::
+//
+// For more information, see the guide: [Manage bills](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/manage-bills).
+//
+// ### Required API key permissions
+// To call this endpoint, your API key must have the following permissions (scopes):
+//
+// | Product | Resource | Permission | Mapped scope |
+// |---------|----------|-------------|--------------|
+// | **Bills** | Bills | Write | `bills:write` |
+//
+// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+//
+// ### Rate limits
+//
+// This operation is rate limited to 100 requests per minute.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /bills/{id}/unsubmit (the `UnsubmitBill` operationId).
+func (c *ClientWithResponses) UnsubmitBillWithResponse(ctx context.Context, id openapi_types.UUID, params *UnsubmitBillParams, reqEditors ...RequestEditorFn) (*UnsubmitBillResponse, error) {
+	rsp, err := c.UnsubmitBill(ctx, id, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUnsubmitBillResponse(rsp)
+}
+
 // GetCardInvitationsWithResponse Retrieve a list of card invitations
 //
 // Get the list of all card invitations in your organisation.
@@ -55642,6 +59927,1638 @@ func ParseSearchTotalWealthResponse(rsp *http.Response) (*SearchTotalWealthRespo
 		response.Headers429 = &headers
 	case true:
 		var headers SearchTotalWealthResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
+	}
+
+	return response, nil
+}
+
+// ParseGetBillsResponse parses an HTTP response from a GetBillsWithResponse call
+func ParseGetBillsResponse(rsp *http.Response) (*GetBillsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetBillsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			// Bills The list of bills.
+			Bills []Bill `json:"bills"`
+
+			// NextPageToken An opaque cursor for the next page.
+			// Omitted when no further pages exist.
+			// Keep paginating as long as the response contains `next_page_token`, even when a page is empty.
+			//
+			// Examples: MjAyNi0wMS0wMVQwOToxMzoxNS40MDZaN2RhNTFjZGY0LTZiYjctNDRkNi04OWU1LTc2OWEzZGYxZDc5ZA
+			NextPageToken *NextPageToken `json:"next_page_token,omitempty"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthorizedV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ForbiddenBillsRead
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest TooManyRequestsV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest UnexpectedErrorV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 200:
+		var headers GetBillsResponse200Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers200 = &headers
+	case rsp.StatusCode == 400:
+		var headers GetBillsResponse400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
+	case rsp.StatusCode == 401:
+		var headers GetBillsResponse401Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers401 = &headers
+	case rsp.StatusCode == 403:
+		var headers GetBillsResponse403Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers403 = &headers
+	case rsp.StatusCode == 404:
+		var headers GetBillsResponse404Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers404 = &headers
+	case rsp.StatusCode == 422:
+		var headers GetBillsResponse422Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers422 = &headers
+	case rsp.StatusCode == 429:
+		var headers GetBillsResponse429Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers429 = &headers
+	case true:
+		var headers GetBillsResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
+	}
+
+	return response, nil
+}
+
+// ParseCreateBillResponse parses an HTTP response from a CreateBillWithResponse call
+func ParseCreateBillResponse(rsp *http.Response) (*CreateBillResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CreateBillResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest CreatedResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthorizedV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ForbiddenBillsWrite
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ConflictIdempotencyKeyInUse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest TooManyRequestsV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest UnexpectedErrorV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 201:
+		var headers CreateBillResponse201Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers201 = &headers
+	case rsp.StatusCode == 400:
+		var headers CreateBillResponse400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
+	case rsp.StatusCode == 401:
+		var headers CreateBillResponse401Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers401 = &headers
+	case rsp.StatusCode == 403:
+		var headers CreateBillResponse403Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers403 = &headers
+	case rsp.StatusCode == 404:
+		var headers CreateBillResponse404Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers404 = &headers
+	case rsp.StatusCode == 409:
+		var headers CreateBillResponse409Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers409 = &headers
+	case rsp.StatusCode == 422:
+		var headers CreateBillResponse422Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers422 = &headers
+	case rsp.StatusCode == 429:
+		var headers CreateBillResponse429Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers429 = &headers
+	case rsp.StatusCode == 503:
+		var headers CreateBillResponse503Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers503 = &headers
+	case true:
+		var headers CreateBillResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
+	}
+
+	return response, nil
+}
+
+// ParseDeleteBillResponse parses an HTTP response from a DeleteBillWithResponse call
+func ParseDeleteBillResponse(rsp *http.Response) (*DeleteBillResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DeleteBillResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthorizedV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ForbiddenBillsWrite
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest TooManyRequestsV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest UnexpectedErrorV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		var headers DeleteBillResponse204Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers204 = &headers
+	case rsp.StatusCode == 400:
+		var headers DeleteBillResponse400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
+	case rsp.StatusCode == 401:
+		var headers DeleteBillResponse401Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers401 = &headers
+	case rsp.StatusCode == 403:
+		var headers DeleteBillResponse403Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers403 = &headers
+	case rsp.StatusCode == 404:
+		var headers DeleteBillResponse404Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers404 = &headers
+	case rsp.StatusCode == 422:
+		var headers DeleteBillResponse422Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers422 = &headers
+	case rsp.StatusCode == 429:
+		var headers DeleteBillResponse429Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers429 = &headers
+	case true:
+		var headers DeleteBillResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
+	}
+
+	return response, nil
+}
+
+// ParseGetBillResponse parses an HTTP response from a GetBillWithResponse call
+func ParseGetBillResponse(rsp *http.Response) (*GetBillResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetBillResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest BillDetails
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthorizedV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ForbiddenBillsRead
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest TooManyRequestsV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest UnexpectedErrorV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 200:
+		var headers GetBillResponse200Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers200 = &headers
+	case rsp.StatusCode == 400:
+		var headers GetBillResponse400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
+	case rsp.StatusCode == 401:
+		var headers GetBillResponse401Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers401 = &headers
+	case rsp.StatusCode == 403:
+		var headers GetBillResponse403Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers403 = &headers
+	case rsp.StatusCode == 404:
+		var headers GetBillResponse404Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers404 = &headers
+	case rsp.StatusCode == 422:
+		var headers GetBillResponse422Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers422 = &headers
+	case rsp.StatusCode == 429:
+		var headers GetBillResponse429Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers429 = &headers
+	case true:
+		var headers GetBillResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
+	}
+
+	return response, nil
+}
+
+// ParseCancelBillResponse parses an HTTP response from a CancelBillWithResponse call
+func ParseCancelBillResponse(rsp *http.Response) (*CancelBillResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CancelBillResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthorizedV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ForbiddenBillsWrite
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ConflictIdempotencyKeyInUse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest TooManyRequestsV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest UnexpectedErrorV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		var headers CancelBillResponse204Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers204 = &headers
+	case rsp.StatusCode == 400:
+		var headers CancelBillResponse400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
+	case rsp.StatusCode == 401:
+		var headers CancelBillResponse401Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers401 = &headers
+	case rsp.StatusCode == 403:
+		var headers CancelBillResponse403Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers403 = &headers
+	case rsp.StatusCode == 404:
+		var headers CancelBillResponse404Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers404 = &headers
+	case rsp.StatusCode == 409:
+		var headers CancelBillResponse409Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers409 = &headers
+	case rsp.StatusCode == 422:
+		var headers CancelBillResponse422Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers422 = &headers
+	case rsp.StatusCode == 429:
+		var headers CancelBillResponse429Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers429 = &headers
+	case true:
+		var headers CancelBillResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
+	}
+
+	return response, nil
+}
+
+// ParseLinkBillPaymentsResponse parses an HTTP response from a LinkBillPaymentsWithResponse call
+func ParseLinkBillPaymentsResponse(rsp *http.Response) (*LinkBillPaymentsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &LinkBillPaymentsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthorizedV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ForbiddenBillsWrite
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ErrorV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest TooManyRequestsV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest UnexpectedErrorV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		var headers LinkBillPaymentsResponse204Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers204 = &headers
+	case rsp.StatusCode == 400:
+		var headers LinkBillPaymentsResponse400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
+	case rsp.StatusCode == 401:
+		var headers LinkBillPaymentsResponse401Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers401 = &headers
+	case rsp.StatusCode == 403:
+		var headers LinkBillPaymentsResponse403Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers403 = &headers
+	case rsp.StatusCode == 404:
+		var headers LinkBillPaymentsResponse404Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers404 = &headers
+	case rsp.StatusCode == 409:
+		var headers LinkBillPaymentsResponse409Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers409 = &headers
+	case rsp.StatusCode == 422:
+		var headers LinkBillPaymentsResponse422Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers422 = &headers
+	case rsp.StatusCode == 429:
+		var headers LinkBillPaymentsResponse429Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers429 = &headers
+	case true:
+		var headers LinkBillPaymentsResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
+	}
+
+	return response, nil
+}
+
+// ParseSettleBillResponse parses an HTTP response from a SettleBillWithResponse call
+func ParseSettleBillResponse(rsp *http.Response) (*SettleBillResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SettleBillResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthorizedV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ForbiddenBillsWrite
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ConflictIdempotencyKeyInUse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest TooManyRequestsV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest UnexpectedErrorV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		var headers SettleBillResponse204Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers204 = &headers
+	case rsp.StatusCode == 400:
+		var headers SettleBillResponse400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
+	case rsp.StatusCode == 401:
+		var headers SettleBillResponse401Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers401 = &headers
+	case rsp.StatusCode == 403:
+		var headers SettleBillResponse403Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers403 = &headers
+	case rsp.StatusCode == 404:
+		var headers SettleBillResponse404Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers404 = &headers
+	case rsp.StatusCode == 409:
+		var headers SettleBillResponse409Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers409 = &headers
+	case rsp.StatusCode == 422:
+		var headers SettleBillResponse422Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers422 = &headers
+	case rsp.StatusCode == 429:
+		var headers SettleBillResponse429Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers429 = &headers
+	case true:
+		var headers SettleBillResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
+	}
+
+	return response, nil
+}
+
+// ParseSubmitBillResponse parses an HTTP response from a SubmitBillWithResponse call
+func ParseSubmitBillResponse(rsp *http.Response) (*SubmitBillResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SubmitBillResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthorizedV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ForbiddenBillsWrite
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ConflictIdempotencyKeyInUse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest TooManyRequestsV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest UnexpectedErrorV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		var headers SubmitBillResponse204Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers204 = &headers
+	case rsp.StatusCode == 400:
+		var headers SubmitBillResponse400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
+	case rsp.StatusCode == 401:
+		var headers SubmitBillResponse401Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers401 = &headers
+	case rsp.StatusCode == 403:
+		var headers SubmitBillResponse403Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers403 = &headers
+	case rsp.StatusCode == 404:
+		var headers SubmitBillResponse404Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers404 = &headers
+	case rsp.StatusCode == 409:
+		var headers SubmitBillResponse409Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers409 = &headers
+	case rsp.StatusCode == 422:
+		var headers SubmitBillResponse422Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers422 = &headers
+	case rsp.StatusCode == 429:
+		var headers SubmitBillResponse429Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers429 = &headers
+	case true:
+		var headers SubmitBillResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
+	}
+
+	return response, nil
+}
+
+// ParseUnsubmitBillResponse parses an HTTP response from a UnsubmitBillWithResponse call
+func ParseUnsubmitBillResponse(rsp *http.Response) (*UnsubmitBillResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &UnsubmitBillResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthorizedV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ForbiddenBillsWrite
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ConflictIdempotencyKeyInUse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest TooManyRequestsV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest UnexpectedErrorV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		var headers UnsubmitBillResponse204Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers204 = &headers
+	case rsp.StatusCode == 400:
+		var headers UnsubmitBillResponse400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
+	case rsp.StatusCode == 401:
+		var headers UnsubmitBillResponse401Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers401 = &headers
+	case rsp.StatusCode == 403:
+		var headers UnsubmitBillResponse403Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers403 = &headers
+	case rsp.StatusCode == 404:
+		var headers UnsubmitBillResponse404Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers404 = &headers
+	case rsp.StatusCode == 409:
+		var headers UnsubmitBillResponse409Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers409 = &headers
+	case rsp.StatusCode == 422:
+		var headers UnsubmitBillResponse422Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers422 = &headers
+	case rsp.StatusCode == 429:
+		var headers UnsubmitBillResponse429Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers429 = &headers
+	case true:
+		var headers UnsubmitBillResponseDefaultHeaders
 		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
 			var value string
 			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {

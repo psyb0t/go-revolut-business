@@ -2,6 +2,16 @@
 
 All notable changes per release. Versions follow [semver](https://semver.org).
 
+## v0.10.0, 2026-12-22
+
+- Add the Bills endpoints. `Client` and `ClientWithResponses` gain `GetBills`, `GetBill`, `CreateBill`, `DeleteBill`, `SubmitBill`, `UnsubmitBill`, `CancelBill`, `SettleBill` and `LinkBillPayments`, with `WithBody` and `WithResponse` variants such as `CreateBillWithBody` and `GetBillsWithResponse`.
+- Add the request and response types `CreateBillRequest`, `CreateBillJSONRequestBody`, `LinkBillPaymentsRequest`, `LinkBillPaymentsJSONRequestBody`, `CreateBillResponse`, `GetBillResponse`, `GetBillsResponse`, `DeleteBillResponse`, `SubmitBillResponse`, `UnsubmitBillResponse`, `CancelBillResponse`, `SettleBillResponse` and `LinkBillPaymentsResponse`, plus the params types `GetBillsParams`, `CreateBillParams`, `SubmitBillParams`, `UnsubmitBillParams`, `CancelBillParams`, `SettleBillParams` and `LinkBillPaymentsParams`.
+- Add the bill model types `Bill`, `BillDetails`, `BillLineItem`, `BillMoney`, `BillCategory`, `BillCreator`, `BillRecipient`, `BillSupplier`, `BillTaxRate`, `BillState` and `BillStateFilter`.
+- Add the enums `BillPaymentMethodType`, `BillPaymentReferenceType`, `CreateBillRequestLineItemsMode`, `CreateBillRequestRecipientType`, `LinkBillPaymentsRequestPaymentsType`, `GetBillsParamsSort` and `GetBillsParamsOrder`, with `Valid` methods.
+- Add the shared types `CreatedResponse`, `ForbiddenBillsRead` and `ForbiddenBillsWrite`.
+- Add 11 new methods to `ClientInterface` and 11 to `ClientWithResponsesInterface`. Code that implements or mocks these interfaces must add them to keep compiling.
+- No existing exported identifiers were removed or changed.
+
 ## v0.9.0, 2026-12-22
 
 - Add the account management endpoints. `Client` and `ClientWithResponses` gain `CreateAccount`, `RenameAccount`, `SetDefaultAccount`, `EnableAccount`, `DisableAccount` and `CloseAccount`, with `WithBody` and `WithResponse` variants such as `CreateAccountWithBody` and `RenameAccountWithResponse`.

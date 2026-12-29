@@ -935,6 +935,24 @@ func (e CreateTransactionsStatementRequestFormat) Valid() bool {
 	}
 }
 
+// Defines values for DirectDebitFrequency.
+const (
+	DirectDebitFrequencyOneOff    DirectDebitFrequency = "one_off"
+	DirectDebitFrequencyRecurring DirectDebitFrequency = "recurring"
+)
+
+// Valid indicates whether the value is a known member of the DirectDebitFrequency enum.
+func (e DirectDebitFrequency) Valid() bool {
+	switch e {
+	case DirectDebitFrequencyOneOff:
+		return true
+	case DirectDebitFrequencyRecurring:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for EstimatedTimeUnit.
 const (
 	EstimatedTimeUnitDays  EstimatedTimeUnit = "days"
@@ -5434,6 +5452,308 @@ type Department struct {
 	UpdatedAt time.Time `json:"updated_at"`
 }
 
+// DirectDebitAmount An amount of money in major currency units, with its currency.
+type DirectDebitAmount struct {
+	// Amount Decimal amount in major currency units.
+	//
+	// Examples: 250.50
+	Amount string `json:"amount"`
+
+	// Currency The [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code.
+	//
+	// Examples: EUR
+	Currency string `json:"currency"`
+}
+
+// DirectDebitCollection A single collection under the direct debit.
+type DirectDebitCollection struct {
+	// Amount An amount of money in major currency units, with its currency.
+	Amount DirectDebitAmount `json:"amount"`
+
+	// DueOn The date on which the collection is due.
+	//
+	// Examples: 2026-10-15
+	DueOn openapi_types.Date `json:"due_on"`
+
+	// Id The ID of the collection.
+	//
+	// Examples: 2d4f6b8d-0c2e-4a4c-9f6e-8b0d2f4a6c82
+	Id openapi_types.UUID `json:"id"`
+
+	// State The state that the collection is in.
+	//
+	// **Possible values**
+	//
+	// | Value | Description |
+	// | --- | --- |
+	// | **`upcoming`** | The collection is still scheduled and its due date is in the future. |
+	// | **`pending`** | Processing has started or the collection has reached its due date. |
+	//
+	// Additional values may be added.
+	//
+	// Examples: upcoming
+	State DirectDebitCollectionState `json:"state"`
+}
+
+// DirectDebitCollectionState The state that the collection is in.
+//
+// **Possible values**
+//
+// | Value | Description |
+// | --- | --- |
+// | **`upcoming`** | The collection is still scheduled and its due date is in the future. |
+// | **`pending`** | Processing has started or the collection has reached its due date. |
+//
+// Additional values may be added.
+//
+// Examples: upcoming
+type DirectDebitCollectionState = string
+
+// DirectDebitCreditor The creditor that collects payments under the direct debit.
+type DirectDebitCreditor struct {
+	// Id The scheme-specific ID of the creditor.
+	//
+	// Examples: f0a2c4d6-8b0e-4a2c-9d4f-6a8c0e2b4d60
+	Id string `json:"id"`
+
+	// Name The name of the creditor.
+	//
+	// Examples: AWS EMEA SARL
+	Name string `json:"name"`
+}
+
+// DirectDebitDetails The details of a direct debit.
+type DirectDebitDetails struct {
+	// AccountId The ID of the account that the creditor collects payments from.
+	//
+	// Examples: b7c9d1e3-7e8f-4a2b-9c0d-1a2b3c4d5e6f
+	AccountId *openapi_types.UUID `json:"account_id,omitempty"`
+
+	// Amount For SEPA B2B mandates, the amount of the earliest active collection in due-date and collection-ID order, both ascending.
+	// If there is no active collection, the mandate amount is returned when available.
+	// For other schemes, the mandate amount is returned when available.
+	Amount *DirectDebitAmount `json:"amount,omitempty"`
+
+	// CollectionLimit The maximum amount for a single collection, when a limit is set on the linked SEPA B2B authorisation.
+	CollectionLimit *DirectDebitAmount `json:"collection_limit,omitempty"`
+
+	// Collections All active SEPA B2B collections, sorted by `due_on` ascending, then by collection ID ascending.
+	// The array is empty for other schemes or when there are no active collections.
+	Collections []DirectDebitCollection `json:"collections"`
+
+	// CreatedAt The date and time when the direct debit was created, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format.
+	//
+	// Examples: 2026-08-01T00:00:00Z
+	CreatedAt time.Time `json:"created_at"`
+
+	// Creditor The creditor that collects payments under the direct debit.
+	Creditor DirectDebitCreditor `json:"creditor"`
+
+	// Frequency How often the creditor collects payments under the direct debit.
+	// Possible values are:
+	//
+	// | Value | Description |
+	// | --- | --- |
+	// | **`one_off`** | The creditor collects a single payment. |
+	// | **`recurring`** | The creditor collects payments on a recurring schedule. |
+	//
+	// Examples: recurring
+	Frequency DirectDebitFrequency `json:"frequency"`
+
+	// Id The ID of the direct debit.
+	//
+	// Examples: e8a0c2d4-6f8b-4a0e-8c2d-4f6a8c0e2b4d
+	Id openapi_types.UUID `json:"id"`
+
+	// MandateReference The mandate reference, when available.
+	//
+	// Examples: MANDATE-2026-001
+	MandateReference *string `json:"mandate_reference,omitempty"`
+
+	// Schedule The collection schedule of the direct debit.
+	Schedule *DirectDebitSchedule `json:"schedule,omitempty"`
+
+	// State The state that the direct debit is in.
+	// Possible states are:
+	//
+	// | Value | Description |
+	// | --- | --- |
+	// | **`unauthorised`** | The direct debit is awaiting authorisation. Applies to SEPA B2B direct debits. |
+	// | **`active`** | The direct debit is authorised and the creditor can collect payments. |
+	// | **`inactive`** | The direct debit is paused and the creditor cannot collect payments. |
+	// | **`suspended`** | The creditor has cancelled the mandate on their side. |
+	// | **`cancelled`** | The mandate is cancelled and cannot be used for new collections. |
+	//
+	// Additional values may be added.
+	//
+	// Examples: active
+	State DirectDebitStatus `json:"state"`
+
+	// Type The type of the direct debit.
+	//
+	// **Possible values**
+	//
+	// | Value | Description |
+	// | --- | --- |
+	// | **`bacs`** | A mandate on the UK Bacs Direct Debit scheme. |
+	// | **`sepa_core`** | A mandate on the SEPA Core Direct Debit scheme. |
+	// | **`sepa_b2b`** | A mandate on the SEPA B2B scheme. |
+	// | **`ach`** | A mandate on the US ACH network. |
+	// | **`becs`** | A mandate on Australia's Bulk Electronic Clearing System (BECS). |
+	//
+	// Additional values may be added.
+	//
+	// Examples: sepa_core
+	Type DirectDebitType `json:"type"`
+
+	// UpdatedAt The date and time when the direct debit was last updated, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format.
+	//
+	// Examples: 2026-09-20T00:00:00Z
+	UpdatedAt time.Time `json:"updated_at"`
+}
+
+// DirectDebitFrequency How often the creditor collects payments under the direct debit.
+// Possible values are:
+//
+// | Value | Description |
+// | --- | --- |
+// | **`one_off`** | The creditor collects a single payment. |
+// | **`recurring`** | The creditor collects payments on a recurring schedule. |
+//
+// Examples: recurring
+type DirectDebitFrequency string
+
+// DirectDebitSchedule The collection schedule of the direct debit.
+type DirectDebitSchedule struct {
+	// EstimatedNextCollectionOn The estimated date of the next collection, when available.
+	// The actual collection date may differ.
+	//
+	// Examples: 2026-10-15
+	EstimatedNextCollectionOn *openapi_types.Date `json:"estimated_next_collection_on,omitempty"`
+
+	// RecurringPeriod The interval between collections, specified in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) duration format.
+	//
+	// Examples: P1M
+	RecurringPeriod *openapi_types.Duration `json:"recurring_period,omitempty"`
+}
+
+// DirectDebitStatus The state that the direct debit is in.
+// Possible states are:
+//
+// | Value | Description |
+// | --- | --- |
+// | **`unauthorised`** | The direct debit is awaiting authorisation. Applies to SEPA B2B direct debits. |
+// | **`active`** | The direct debit is authorised and the creditor can collect payments. |
+// | **`inactive`** | The direct debit is paused and the creditor cannot collect payments. |
+// | **`suspended`** | The creditor has cancelled the mandate on their side. |
+// | **`cancelled`** | The mandate is cancelled and cannot be used for new collections. |
+//
+// Additional values may be added.
+//
+// Examples: active
+type DirectDebitStatus = string
+
+// DirectDebitSummary A summary of a direct debit, as returned by the list endpoint.
+type DirectDebitSummary struct {
+	// CreatedAt The date and time when the direct debit was created, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format.
+	//
+	// Examples: 2026-08-01T00:00:00Z
+	CreatedAt time.Time `json:"created_at"`
+
+	// Creditor The creditor that collects payments under the direct debit.
+	Creditor DirectDebitCreditor `json:"creditor"`
+
+	// Frequency How often the creditor collects payments under the direct debit.
+	// Possible values are:
+	//
+	// | Value | Description |
+	// | --- | --- |
+	// | **`one_off`** | The creditor collects a single payment. |
+	// | **`recurring`** | The creditor collects payments on a recurring schedule. |
+	//
+	// Examples: recurring
+	Frequency DirectDebitFrequency `json:"frequency"`
+
+	// Id The ID of the direct debit.
+	//
+	// Examples: e8a0c2d4-6f8b-4a0e-8c2d-4f6a8c0e2b4d
+	Id openapi_types.UUID `json:"id"`
+
+	// MandateReference The mandate reference, when available.
+	//
+	// Examples: MANDATE-2026-001
+	MandateReference *string `json:"mandate_reference,omitempty"`
+
+	// Schedule The collection schedule of the direct debit.
+	Schedule *DirectDebitSchedule `json:"schedule,omitempty"`
+
+	// State The state that the direct debit is in.
+	// Possible states are:
+	//
+	// | Value | Description |
+	// | --- | --- |
+	// | **`unauthorised`** | The direct debit is awaiting authorisation. Applies to SEPA B2B direct debits. |
+	// | **`active`** | The direct debit is authorised and the creditor can collect payments. |
+	// | **`inactive`** | The direct debit is paused and the creditor cannot collect payments. |
+	// | **`suspended`** | The creditor has cancelled the mandate on their side. |
+	// | **`cancelled`** | The mandate is cancelled and cannot be used for new collections. |
+	//
+	// Additional values may be added.
+	//
+	// Examples: active
+	State DirectDebitStatus `json:"state"`
+
+	// Type The type of the direct debit.
+	//
+	// **Possible values**
+	//
+	// | Value | Description |
+	// | --- | --- |
+	// | **`bacs`** | A mandate on the UK Bacs Direct Debit scheme. |
+	// | **`sepa_core`** | A mandate on the SEPA Core Direct Debit scheme. |
+	// | **`sepa_b2b`** | A mandate on the SEPA B2B scheme. |
+	// | **`ach`** | A mandate on the US ACH network. |
+	// | **`becs`** | A mandate on Australia's Bulk Electronic Clearing System (BECS). |
+	//
+	// Additional values may be added.
+	//
+	// Examples: sepa_core
+	Type DirectDebitType `json:"type"`
+
+	// UpdatedAt The date and time when the direct debit was last updated, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format.
+	//
+	// Examples: 2026-09-20T00:00:00Z
+	UpdatedAt time.Time `json:"updated_at"`
+}
+
+// DirectDebitType The type of the direct debit.
+//
+// **Possible values**
+//
+// | Value | Description |
+// | --- | --- |
+// | **`bacs`** | A mandate on the UK Bacs Direct Debit scheme. |
+// | **`sepa_core`** | A mandate on the SEPA Core Direct Debit scheme. |
+// | **`sepa_b2b`** | A mandate on the SEPA B2B scheme. |
+// | **`ach`** | A mandate on the US ACH network. |
+// | **`becs`** | A mandate on Australia's Bulk Electronic Clearing System (BECS). |
+//
+// Additional values may be added.
+//
+// Examples: sepa_core
+type DirectDebitType = string
+
+// DirectDebits A page of direct debits.
+type DirectDebits struct {
+	// DirectDebits Direct debits ordered by `created_at` descending, then by ID descending.
+	DirectDebits []DirectDebitSummary `json:"direct_debits"`
+
+	// NextPageToken The token for the next page.
+	// Continue while this field is present, even if `direct_debits` is empty.
+	// Omitted on the final page.
+	NextPageToken *string `json:"next_page_token,omitempty"`
+}
+
 // Error defines model for Error.
 type Error struct {
 	// Code The error code.
@@ -8136,14 +8456,15 @@ type GetBillsParamsOrder string
 
 // CreateBillParams defines parameters for CreateBill.
 type CreateBillParams struct {
-	// IdempotencyKey A UUID that uniquely identifies this creation request.
-	// If you retry the same request, reuse the same value: the originally saved response is returned again.
-	// Replay is guaranteed up to 24 hours, but can be longer in some cases.
-	// Using the same value with a different request body is rejected.
+	// IdempotencyKey A UUID that uniquely identifies this request.
+	// If you retry the same request, reuse the same value to replay its saved successful response, when available.
+	// Saved successful responses are kept for 24 hours, but can be kept for longer in some cases.
+	// If the original response wasn't saved, the operation may run again.
+	// Using the same value with a different request is rejected.
 	//
 	// :::note
 	// The key is scoped to your business and the endpoint, and it is shared across all of your business's API keys.
-	// - The same value used on the same endpoint with a different API key of your business returns the original response.
+	// - The same value used on the same endpoint with a different API key of your business can replay the saved response, when available.
 	// - The same value used on a different endpoint is treated as a different request.
 	// :::
 	IdempotencyKey IdempotencyKey `json:"Idempotency-Key"`
@@ -8151,14 +8472,15 @@ type CreateBillParams struct {
 
 // CancelBillParams defines parameters for CancelBill.
 type CancelBillParams struct {
-	// IdempotencyKey A UUID that uniquely identifies this creation request.
-	// If you retry the same request, reuse the same value: the originally saved response is returned again.
-	// Replay is guaranteed up to 24 hours, but can be longer in some cases.
-	// Using the same value with a different request body is rejected.
+	// IdempotencyKey A UUID that uniquely identifies this request.
+	// If you retry the same request, reuse the same value to replay its saved successful response, when available.
+	// Saved successful responses are kept for 24 hours, but can be kept for longer in some cases.
+	// If the original response wasn't saved, the operation may run again.
+	// Using the same value with a different request is rejected.
 	//
 	// :::note
 	// The key is scoped to your business and the endpoint, and it is shared across all of your business's API keys.
-	// - The same value used on the same endpoint with a different API key of your business returns the original response.
+	// - The same value used on the same endpoint with a different API key of your business can replay the saved response, when available.
 	// - The same value used on a different endpoint is treated as a different request.
 	// :::
 	IdempotencyKey IdempotencyKey `json:"Idempotency-Key"`
@@ -8166,14 +8488,15 @@ type CancelBillParams struct {
 
 // LinkBillPaymentsParams defines parameters for LinkBillPayments.
 type LinkBillPaymentsParams struct {
-	// IdempotencyKey A UUID that uniquely identifies this creation request.
-	// If you retry the same request, reuse the same value: the originally saved response is returned again.
-	// Replay is guaranteed up to 24 hours, but can be longer in some cases.
-	// Using the same value with a different request body is rejected.
+	// IdempotencyKey A UUID that uniquely identifies this request.
+	// If you retry the same request, reuse the same value to replay its saved successful response, when available.
+	// Saved successful responses are kept for 24 hours, but can be kept for longer in some cases.
+	// If the original response wasn't saved, the operation may run again.
+	// Using the same value with a different request is rejected.
 	//
 	// :::note
 	// The key is scoped to your business and the endpoint, and it is shared across all of your business's API keys.
-	// - The same value used on the same endpoint with a different API key of your business returns the original response.
+	// - The same value used on the same endpoint with a different API key of your business can replay the saved response, when available.
 	// - The same value used on a different endpoint is treated as a different request.
 	// :::
 	IdempotencyKey IdempotencyKey `json:"Idempotency-Key"`
@@ -8181,14 +8504,15 @@ type LinkBillPaymentsParams struct {
 
 // SettleBillParams defines parameters for SettleBill.
 type SettleBillParams struct {
-	// IdempotencyKey A UUID that uniquely identifies this creation request.
-	// If you retry the same request, reuse the same value: the originally saved response is returned again.
-	// Replay is guaranteed up to 24 hours, but can be longer in some cases.
-	// Using the same value with a different request body is rejected.
+	// IdempotencyKey A UUID that uniquely identifies this request.
+	// If you retry the same request, reuse the same value to replay its saved successful response, when available.
+	// Saved successful responses are kept for 24 hours, but can be kept for longer in some cases.
+	// If the original response wasn't saved, the operation may run again.
+	// Using the same value with a different request is rejected.
 	//
 	// :::note
 	// The key is scoped to your business and the endpoint, and it is shared across all of your business's API keys.
-	// - The same value used on the same endpoint with a different API key of your business returns the original response.
+	// - The same value used on the same endpoint with a different API key of your business can replay the saved response, when available.
 	// - The same value used on a different endpoint is treated as a different request.
 	// :::
 	IdempotencyKey IdempotencyKey `json:"Idempotency-Key"`
@@ -8196,14 +8520,15 @@ type SettleBillParams struct {
 
 // SubmitBillParams defines parameters for SubmitBill.
 type SubmitBillParams struct {
-	// IdempotencyKey A UUID that uniquely identifies this creation request.
-	// If you retry the same request, reuse the same value: the originally saved response is returned again.
-	// Replay is guaranteed up to 24 hours, but can be longer in some cases.
-	// Using the same value with a different request body is rejected.
+	// IdempotencyKey A UUID that uniquely identifies this request.
+	// If you retry the same request, reuse the same value to replay its saved successful response, when available.
+	// Saved successful responses are kept for 24 hours, but can be kept for longer in some cases.
+	// If the original response wasn't saved, the operation may run again.
+	// Using the same value with a different request is rejected.
 	//
 	// :::note
 	// The key is scoped to your business and the endpoint, and it is shared across all of your business's API keys.
-	// - The same value used on the same endpoint with a different API key of your business returns the original response.
+	// - The same value used on the same endpoint with a different API key of your business can replay the saved response, when available.
 	// - The same value used on a different endpoint is treated as a different request.
 	// :::
 	IdempotencyKey IdempotencyKey `json:"Idempotency-Key"`
@@ -8211,14 +8536,15 @@ type SubmitBillParams struct {
 
 // UnsubmitBillParams defines parameters for UnsubmitBill.
 type UnsubmitBillParams struct {
-	// IdempotencyKey A UUID that uniquely identifies this creation request.
-	// If you retry the same request, reuse the same value: the originally saved response is returned again.
-	// Replay is guaranteed up to 24 hours, but can be longer in some cases.
-	// Using the same value with a different request body is rejected.
+	// IdempotencyKey A UUID that uniquely identifies this request.
+	// If you retry the same request, reuse the same value to replay its saved successful response, when available.
+	// Saved successful responses are kept for 24 hours, but can be kept for longer in some cases.
+	// If the original response wasn't saved, the operation may run again.
+	// Using the same value with a different request is rejected.
 	//
 	// :::note
 	// The key is scoped to your business and the endpoint, and it is shared across all of your business's API keys.
-	// - The same value used on the same endpoint with a different API key of your business returns the original response.
+	// - The same value used on the same endpoint with a different API key of your business can replay the saved response, when available.
 	// - The same value used on a different endpoint is treated as a different request.
 	// :::
 	IdempotencyKey IdempotencyKey `json:"Idempotency-Key"`
@@ -8727,6 +9053,82 @@ type UpdateDepartmentJSONBody struct {
 	Name string `json:"name"`
 }
 
+// GetDirectDebitsParams defines parameters for GetDirectDebits.
+type GetDirectDebitsParams struct {
+	// PageToken The token from `next_page_token` in the previous response.
+	// Omit it to retrieve the first page.
+	PageToken *string `form:"page_token,omitempty" json:"page_token,omitempty"`
+
+	// Limit The page size, that is, the maximum number of direct debits to return per page.
+	// Values above 500 are silently clamped to 500.
+	// Use `page_token` to retrieve the next page.
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// ActivateDirectDebitParams defines parameters for ActivateDirectDebit.
+type ActivateDirectDebitParams struct {
+	// IdempotencyKey A UUID that uniquely identifies this request.
+	// If you retry the same request, reuse the same value to replay its saved successful response, when available.
+	// Saved successful responses are kept for 24 hours, but can be kept for longer in some cases.
+	// If the original response wasn't saved, the operation may run again.
+	// Using the same value with a different request is rejected.
+	//
+	// :::note
+	// The key is scoped to your business and the endpoint, and it is shared across all of your business's API keys.
+	// - The same value used on the same endpoint with a different API key of your business can replay the saved response, when available.
+	// - The same value used on a different endpoint is treated as a different request.
+	// :::
+	IdempotencyKey IdempotencyKey `json:"Idempotency-Key"`
+}
+
+// CancelDirectDebitParams defines parameters for CancelDirectDebit.
+type CancelDirectDebitParams struct {
+	// IdempotencyKey A UUID that uniquely identifies this request.
+	// If you retry the same request, reuse the same value to replay its saved successful response, when available.
+	// Saved successful responses are kept for 24 hours, but can be kept for longer in some cases.
+	// If the original response wasn't saved, the operation may run again.
+	// Using the same value with a different request is rejected.
+	//
+	// :::note
+	// The key is scoped to your business and the endpoint, and it is shared across all of your business's API keys.
+	// - The same value used on the same endpoint with a different API key of your business can replay the saved response, when available.
+	// - The same value used on a different endpoint is treated as a different request.
+	// :::
+	IdempotencyKey IdempotencyKey `json:"Idempotency-Key"`
+}
+
+// CancelDirectDebitCollectionParams defines parameters for CancelDirectDebitCollection.
+type CancelDirectDebitCollectionParams struct {
+	// IdempotencyKey A UUID that uniquely identifies this request.
+	// If you retry the same request, reuse the same value to replay its saved successful response, when available.
+	// Saved successful responses are kept for 24 hours, but can be kept for longer in some cases.
+	// If the original response wasn't saved, the operation may run again.
+	// Using the same value with a different request is rejected.
+	//
+	// :::note
+	// The key is scoped to your business and the endpoint, and it is shared across all of your business's API keys.
+	// - The same value used on the same endpoint with a different API key of your business can replay the saved response, when available.
+	// - The same value used on a different endpoint is treated as a different request.
+	// :::
+	IdempotencyKey IdempotencyKey `json:"Idempotency-Key"`
+}
+
+// PauseDirectDebitParams defines parameters for PauseDirectDebit.
+type PauseDirectDebitParams struct {
+	// IdempotencyKey A UUID that uniquely identifies this request.
+	// If you retry the same request, reuse the same value to replay its saved successful response, when available.
+	// Saved successful responses are kept for 24 hours, but can be kept for longer in some cases.
+	// If the original response wasn't saved, the operation may run again.
+	// Using the same value with a different request is rejected.
+	//
+	// :::note
+	// The key is scoped to your business and the endpoint, and it is shared across all of your business's API keys.
+	// - The same value used on the same endpoint with a different API key of your business can replay the saved response, when available.
+	// - The same value used on a different endpoint is treated as a different request.
+	// :::
+	IdempotencyKey IdempotencyKey `json:"Idempotency-Key"`
+}
+
 // GetExpensesParams defines parameters for GetExpenses.
 type GetExpensesParams struct {
 	// From The date and time to retrieve the expenses from, including this date-time.
@@ -8878,14 +9280,15 @@ type SimulateTransferStateUpdate200JSONResponseBodyState string
 
 // CreateAccountStatementParams defines parameters for CreateAccountStatement.
 type CreateAccountStatementParams struct {
-	// IdempotencyKey A UUID that uniquely identifies this creation request.
-	// If you retry the same request, reuse the same value: the originally saved response is returned again.
-	// Replay is guaranteed up to 24 hours, but can be longer in some cases.
-	// Using the same value with a different request body is rejected.
+	// IdempotencyKey A UUID that uniquely identifies this request.
+	// If you retry the same request, reuse the same value to replay its saved successful response, when available.
+	// Saved successful responses are kept for 24 hours, but can be kept for longer in some cases.
+	// If the original response wasn't saved, the operation may run again.
+	// Using the same value with a different request is rejected.
 	//
 	// :::note
 	// The key is scoped to your business and the endpoint, and it is shared across all of your business's API keys.
-	// - The same value used on the same endpoint with a different API key of your business returns the original response.
+	// - The same value used on the same endpoint with a different API key of your business can replay the saved response, when available.
 	// - The same value used on a different endpoint is treated as a different request.
 	// :::
 	IdempotencyKey IdempotencyKey `json:"Idempotency-Key"`
@@ -8893,14 +9296,15 @@ type CreateAccountStatementParams struct {
 
 // CreateSingleTransactionStatementParams defines parameters for CreateSingleTransactionStatement.
 type CreateSingleTransactionStatementParams struct {
-	// IdempotencyKey A UUID that uniquely identifies this creation request.
-	// If you retry the same request, reuse the same value: the originally saved response is returned again.
-	// Replay is guaranteed up to 24 hours, but can be longer in some cases.
-	// Using the same value with a different request body is rejected.
+	// IdempotencyKey A UUID that uniquely identifies this request.
+	// If you retry the same request, reuse the same value to replay its saved successful response, when available.
+	// Saved successful responses are kept for 24 hours, but can be kept for longer in some cases.
+	// If the original response wasn't saved, the operation may run again.
+	// Using the same value with a different request is rejected.
 	//
 	// :::note
 	// The key is scoped to your business and the endpoint, and it is shared across all of your business's API keys.
-	// - The same value used on the same endpoint with a different API key of your business returns the original response.
+	// - The same value used on the same endpoint with a different API key of your business can replay the saved response, when available.
 	// - The same value used on a different endpoint is treated as a different request.
 	// :::
 	IdempotencyKey IdempotencyKey `json:"Idempotency-Key"`
@@ -8908,14 +9312,15 @@ type CreateSingleTransactionStatementParams struct {
 
 // CreateTransactionsStatementParams defines parameters for CreateTransactionsStatement.
 type CreateTransactionsStatementParams struct {
-	// IdempotencyKey A UUID that uniquely identifies this creation request.
-	// If you retry the same request, reuse the same value: the originally saved response is returned again.
-	// Replay is guaranteed up to 24 hours, but can be longer in some cases.
-	// Using the same value with a different request body is rejected.
+	// IdempotencyKey A UUID that uniquely identifies this request.
+	// If you retry the same request, reuse the same value to replay its saved successful response, when available.
+	// Saved successful responses are kept for 24 hours, but can be kept for longer in some cases.
+	// If the original response wasn't saved, the operation may run again.
+	// Using the same value with a different request is rejected.
 	//
 	// :::note
 	// The key is scoped to your business and the endpoint, and it is shared across all of your business's API keys.
-	// - The same value used on the same endpoint with a different API key of your business returns the original response.
+	// - The same value used on the same endpoint with a different API key of your business can replay the saved response, when available.
 	// - The same value used on a different endpoint is treated as a different request.
 	// :::
 	IdempotencyKey IdempotencyKey `json:"Idempotency-Key"`
@@ -12404,6 +12809,159 @@ type ClientInterface interface {
 	//
 	// Corresponds with PATCH /departments/{department_id} (the `UpdateDepartment` operationId).
 	UpdateDepartment(ctx context.Context, departmentId openapi_types.UUID, body UpdateDepartmentJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetDirectDebits Retrieve a list of direct debits
+	//
+	// Get all the direct debits of your business, including authorised direct debits and SEPA B2B direct debits that are awaiting authorisation.
+	// The direct debits are sorted by `created_at` descending.
+	// Direct debits created at the same time are sorted by ID descending.
+	//
+	// The returned direct debits are **paginated**.
+	// The maximum number of direct debits returned per page is specified by the `limit` parameter.
+	// To get the next page, set `page_token` to the `next_page_token` from the previous response.
+	// Continue while `next_page_token` is present, even if the `direct_debits` array is empty.
+	//
+	// In [Sandbox](https://developer.revolut.com/docs/guides/manage-accounts/transfers/direct-debits#sandbox-behaviour), this operation returns static fixtures.
+	//
+	// For more information, see the guide: [Manage direct debits](https://developer.revolut.com/docs/guides/manage-accounts/transfers/direct-debits).
+	//
+	// ### Required API key permissions
+	// To call this endpoint, your API key must have the following permissions (scopes):
+	//
+	// | Product | Resource | Permission | Mapped scope |
+	// |---------|----------|-------------|--------------|
+	// | **Transfers** | Direct debits | Read | `direct-debits:read` |
+	//
+	// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+	//
+	// Corresponds with GET /direct-debits (the `GetDirectDebits` operationId).
+	GetDirectDebits(ctx context.Context, params *GetDirectDebitsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetDirectDebit Retrieve a direct debit
+	//
+	// Get the details of a direct debit, including the creditor details, the collection schedule, and all active collections of the direct debit.
+	//
+	// In [Sandbox](https://developer.revolut.com/docs/guides/manage-accounts/transfers/direct-debits#sandbox-behaviour), this operation returns static fixtures.
+	//
+	// For more information, see the guide: [Manage direct debits](https://developer.revolut.com/docs/guides/manage-accounts/transfers/direct-debits).
+	//
+	// ### Required API key permissions
+	// To call this endpoint, your API key must have the following permissions (scopes):
+	//
+	// | Product | Resource | Permission | Mapped scope |
+	// |---------|----------|-------------|--------------|
+	// | **Transfers** | Direct debits | Read | `direct-debits:read` |
+	//
+	// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+	//
+	// Corresponds with GET /direct-debits/{direct_debit_id} (the `GetDirectDebit` operationId).
+	GetDirectDebit(ctx context.Context, directDebitId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ActivateDirectDebit Activate a direct debit
+	//
+	// Reactivate an eligible paused SEPA B2B direct debit.
+	// The creditor can collect payments from your account again.
+	// This operation cannot provide initial authorisation for an unauthorised mandate.
+	// If the mandate is already active, it is unchanged after the access and business-verification checks pass.
+	//
+	// The operation is [idempotent](https://developer.revolut.com/docs/guides/manage-accounts/transfers/direct-debits#idempotency).
+	// See the `Idempotency-Key` header parameter.
+	//
+	// In [Sandbox](https://developer.revolut.com/docs/guides/manage-accounts/transfers/direct-debits#sandbox-behaviour), this operation does not persist lifecycle changes.
+	//
+	// For more information, see the guide: [Manage direct debits](https://developer.revolut.com/docs/guides/manage-accounts/transfers/direct-debits).
+	//
+	// ### Required API key permissions
+	// To call this endpoint, your API key must have the following permissions (scopes):
+	//
+	// | Product | Resource | Permission | Mapped scope |
+	// |---------|----------|-------------|--------------|
+	// | **Transfers** | Direct debits | Write | `direct-debits:write` |
+	//
+	// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+	//
+	// Corresponds with POST /direct-debits/{direct_debit_id}/activate (the `ActivateDirectDebit` operationId).
+	ActivateDirectDebit(ctx context.Context, directDebitId openapi_types.UUID, params *ActivateDirectDebitParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CancelDirectDebit Cancel a direct debit
+	//
+	// Cancel a direct debit under the scheme and state rules.
+	// Cancelling also cancels eligible upcoming collections.
+	// In-flight collections can prevent cancellation.
+	// This does not cancel the collections that have already been submitted.
+	// To cancel an individual upcoming collection, use [Cancel a direct debit collection](https://developer.revolut.com/docs/api/business#cancel-direct-debit-collection).
+	//
+	// The operation is [idempotent](https://developer.revolut.com/docs/guides/manage-accounts/transfers/direct-debits#idempotency).
+	// See the `Idempotency-Key` header parameter.
+	//
+	// In [Sandbox](https://developer.revolut.com/docs/guides/manage-accounts/transfers/direct-debits#sandbox-behaviour), this operation does not persist lifecycle changes.
+	//
+	// For more information, see the guide: [Manage direct debits](https://developer.revolut.com/docs/guides/manage-accounts/transfers/direct-debits).
+	//
+	// ### Required API key permissions
+	// To call this endpoint, your API key must have the following permissions (scopes):
+	//
+	// | Product | Resource | Permission | Mapped scope |
+	// |---------|----------|-------------|--------------|
+	// | **Transfers** | Direct debits | Write | `direct-debits:write` |
+	//
+	// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+	//
+	// Corresponds with POST /direct-debits/{direct_debit_id}/cancel (the `CancelDirectDebit` operationId).
+	CancelDirectDebit(ctx context.Context, directDebitId openapi_types.UUID, params *CancelDirectDebitParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CancelDirectDebitCollection Cancel a direct debit collection
+	//
+	// Cancel an individual scheduled collection of a SEPA B2B direct debit strictly before its due date.
+	// The mandate state and its other collections are unchanged.
+	// The estimated next collection date can change.
+	//
+	// The operation is [idempotent](https://developer.revolut.com/docs/guides/manage-accounts/transfers/direct-debits#idempotency).
+	// See the `Idempotency-Key` header parameter.
+	//
+	// In [Sandbox](https://developer.revolut.com/docs/guides/manage-accounts/transfers/direct-debits#sandbox-behaviour), this operation does not persist lifecycle changes.
+	//
+	// For more information, see the guide: [Manage direct debits](https://developer.revolut.com/docs/guides/manage-accounts/transfers/direct-debits).
+	//
+	// ### Required API key permissions
+	// To call this endpoint, your API key must have the following permissions (scopes):
+	//
+	// | Product | Resource | Permission | Mapped scope |
+	// |---------|----------|-------------|--------------|
+	// | **Transfers** | Direct debits | Write | `direct-debits:write` |
+	//
+	// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+	//
+	// Corresponds with POST /direct-debits/{direct_debit_id}/collections/{collection_id}/cancel (the `CancelDirectDebitCollection` operationId).
+	CancelDirectDebitCollection(ctx context.Context, directDebitId openapi_types.UUID, collectionId openapi_types.UUID, params *CancelDirectDebitCollectionParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PauseDirectDebit Pause a direct debit
+	//
+	// Pause an eligible active SEPA B2B direct debit.
+	// Pausing cancels the mandate's scheduled collections.
+	// In-flight collections can prevent pausing.
+	// Pausing an already inactive mandate succeeds without changing it.
+	// An unauthorised mandate remains unauthorised.
+	// While a direct debit is paused, the creditor cannot collect payments from your account.
+	//
+	// The operation is [idempotent](https://developer.revolut.com/docs/guides/manage-accounts/transfers/direct-debits#idempotency).
+	// See the `Idempotency-Key` header parameter.
+	//
+	// In [Sandbox](https://developer.revolut.com/docs/guides/manage-accounts/transfers/direct-debits#sandbox-behaviour), this operation does not persist lifecycle changes.
+	//
+	// For more information, see the guide: [Manage direct debits](https://developer.revolut.com/docs/guides/manage-accounts/transfers/direct-debits).
+	//
+	// ### Required API key permissions
+	// To call this endpoint, your API key must have the following permissions (scopes):
+	//
+	// | Product | Resource | Permission | Mapped scope |
+	// |---------|----------|-------------|--------------|
+	// | **Transfers** | Direct debits | Write | `direct-debits:write` |
+	//
+	// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+	//
+	// Corresponds with POST /direct-debits/{direct_debit_id}/pause (the `PauseDirectDebit` operationId).
+	PauseDirectDebit(ctx context.Context, directDebitId openapi_types.UUID, params *PauseDirectDebitParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ExchangeMoneyWithBody Exchange money
 	//
@@ -18340,6 +18898,219 @@ func (c *Client) UpdateDepartmentWithBody(ctx context.Context, departmentId open
 // Corresponds with PATCH /departments/{department_id} (the `UpdateDepartment` operationId).
 func (c *Client) UpdateDepartment(ctx context.Context, departmentId openapi_types.UUID, body UpdateDepartmentJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewUpdateDepartmentRequest(c.Server, departmentId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetDirectDebits Retrieve a list of direct debits
+//
+// Get all the direct debits of your business, including authorised direct debits and SEPA B2B direct debits that are awaiting authorisation.
+// The direct debits are sorted by `created_at` descending.
+// Direct debits created at the same time are sorted by ID descending.
+//
+// The returned direct debits are **paginated**.
+// The maximum number of direct debits returned per page is specified by the `limit` parameter.
+// To get the next page, set `page_token` to the `next_page_token` from the previous response.
+// Continue while `next_page_token` is present, even if the `direct_debits` array is empty.
+//
+// In [Sandbox](https://developer.revolut.com/docs/guides/manage-accounts/transfers/direct-debits#sandbox-behaviour), this operation returns static fixtures.
+//
+// For more information, see the guide: [Manage direct debits](https://developer.revolut.com/docs/guides/manage-accounts/transfers/direct-debits).
+//
+// ### Required API key permissions
+// To call this endpoint, your API key must have the following permissions (scopes):
+//
+// | Product | Resource | Permission | Mapped scope |
+// |---------|----------|-------------|--------------|
+// | **Transfers** | Direct debits | Read | `direct-debits:read` |
+//
+// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+//
+// Corresponds with GET /direct-debits (the `GetDirectDebits` operationId).
+func (c *Client) GetDirectDebits(ctx context.Context, params *GetDirectDebitsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetDirectDebitsRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetDirectDebit Retrieve a direct debit
+//
+// Get the details of a direct debit, including the creditor details, the collection schedule, and all active collections of the direct debit.
+//
+// In [Sandbox](https://developer.revolut.com/docs/guides/manage-accounts/transfers/direct-debits#sandbox-behaviour), this operation returns static fixtures.
+//
+// For more information, see the guide: [Manage direct debits](https://developer.revolut.com/docs/guides/manage-accounts/transfers/direct-debits).
+//
+// ### Required API key permissions
+// To call this endpoint, your API key must have the following permissions (scopes):
+//
+// | Product | Resource | Permission | Mapped scope |
+// |---------|----------|-------------|--------------|
+// | **Transfers** | Direct debits | Read | `direct-debits:read` |
+//
+// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+//
+// Corresponds with GET /direct-debits/{direct_debit_id} (the `GetDirectDebit` operationId).
+func (c *Client) GetDirectDebit(ctx context.Context, directDebitId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetDirectDebitRequest(c.Server, directDebitId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ActivateDirectDebit Activate a direct debit
+//
+// Reactivate an eligible paused SEPA B2B direct debit.
+// The creditor can collect payments from your account again.
+// This operation cannot provide initial authorisation for an unauthorised mandate.
+// If the mandate is already active, it is unchanged after the access and business-verification checks pass.
+//
+// The operation is [idempotent](https://developer.revolut.com/docs/guides/manage-accounts/transfers/direct-debits#idempotency).
+// See the `Idempotency-Key` header parameter.
+//
+// In [Sandbox](https://developer.revolut.com/docs/guides/manage-accounts/transfers/direct-debits#sandbox-behaviour), this operation does not persist lifecycle changes.
+//
+// For more information, see the guide: [Manage direct debits](https://developer.revolut.com/docs/guides/manage-accounts/transfers/direct-debits).
+//
+// ### Required API key permissions
+// To call this endpoint, your API key must have the following permissions (scopes):
+//
+// | Product | Resource | Permission | Mapped scope |
+// |---------|----------|-------------|--------------|
+// | **Transfers** | Direct debits | Write | `direct-debits:write` |
+//
+// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+//
+// Corresponds with POST /direct-debits/{direct_debit_id}/activate (the `ActivateDirectDebit` operationId).
+func (c *Client) ActivateDirectDebit(ctx context.Context, directDebitId openapi_types.UUID, params *ActivateDirectDebitParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewActivateDirectDebitRequest(c.Server, directDebitId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CancelDirectDebit Cancel a direct debit
+//
+// Cancel a direct debit under the scheme and state rules.
+// Cancelling also cancels eligible upcoming collections.
+// In-flight collections can prevent cancellation.
+// This does not cancel the collections that have already been submitted.
+// To cancel an individual upcoming collection, use [Cancel a direct debit collection](https://developer.revolut.com/docs/api/business#cancel-direct-debit-collection).
+//
+// The operation is [idempotent](https://developer.revolut.com/docs/guides/manage-accounts/transfers/direct-debits#idempotency).
+// See the `Idempotency-Key` header parameter.
+//
+// In [Sandbox](https://developer.revolut.com/docs/guides/manage-accounts/transfers/direct-debits#sandbox-behaviour), this operation does not persist lifecycle changes.
+//
+// For more information, see the guide: [Manage direct debits](https://developer.revolut.com/docs/guides/manage-accounts/transfers/direct-debits).
+//
+// ### Required API key permissions
+// To call this endpoint, your API key must have the following permissions (scopes):
+//
+// | Product | Resource | Permission | Mapped scope |
+// |---------|----------|-------------|--------------|
+// | **Transfers** | Direct debits | Write | `direct-debits:write` |
+//
+// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+//
+// Corresponds with POST /direct-debits/{direct_debit_id}/cancel (the `CancelDirectDebit` operationId).
+func (c *Client) CancelDirectDebit(ctx context.Context, directDebitId openapi_types.UUID, params *CancelDirectDebitParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCancelDirectDebitRequest(c.Server, directDebitId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CancelDirectDebitCollection Cancel a direct debit collection
+//
+// Cancel an individual scheduled collection of a SEPA B2B direct debit strictly before its due date.
+// The mandate state and its other collections are unchanged.
+// The estimated next collection date can change.
+//
+// The operation is [idempotent](https://developer.revolut.com/docs/guides/manage-accounts/transfers/direct-debits#idempotency).
+// See the `Idempotency-Key` header parameter.
+//
+// In [Sandbox](https://developer.revolut.com/docs/guides/manage-accounts/transfers/direct-debits#sandbox-behaviour), this operation does not persist lifecycle changes.
+//
+// For more information, see the guide: [Manage direct debits](https://developer.revolut.com/docs/guides/manage-accounts/transfers/direct-debits).
+//
+// ### Required API key permissions
+// To call this endpoint, your API key must have the following permissions (scopes):
+//
+// | Product | Resource | Permission | Mapped scope |
+// |---------|----------|-------------|--------------|
+// | **Transfers** | Direct debits | Write | `direct-debits:write` |
+//
+// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+//
+// Corresponds with POST /direct-debits/{direct_debit_id}/collections/{collection_id}/cancel (the `CancelDirectDebitCollection` operationId).
+func (c *Client) CancelDirectDebitCollection(ctx context.Context, directDebitId openapi_types.UUID, collectionId openapi_types.UUID, params *CancelDirectDebitCollectionParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCancelDirectDebitCollectionRequest(c.Server, directDebitId, collectionId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PauseDirectDebit Pause a direct debit
+//
+// Pause an eligible active SEPA B2B direct debit.
+// Pausing cancels the mandate's scheduled collections.
+// In-flight collections can prevent pausing.
+// Pausing an already inactive mandate succeeds without changing it.
+// An unauthorised mandate remains unauthorised.
+// While a direct debit is paused, the creditor cannot collect payments from your account.
+//
+// The operation is [idempotent](https://developer.revolut.com/docs/guides/manage-accounts/transfers/direct-debits#idempotency).
+// See the `Idempotency-Key` header parameter.
+//
+// In [Sandbox](https://developer.revolut.com/docs/guides/manage-accounts/transfers/direct-debits#sandbox-behaviour), this operation does not persist lifecycle changes.
+//
+// For more information, see the guide: [Manage direct debits](https://developer.revolut.com/docs/guides/manage-accounts/transfers/direct-debits).
+//
+// ### Required API key permissions
+// To call this endpoint, your API key must have the following permissions (scopes):
+//
+// | Product | Resource | Permission | Mapped scope |
+// |---------|----------|-------------|--------------|
+// | **Transfers** | Direct debits | Write | `direct-debits:write` |
+//
+// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+//
+// Corresponds with POST /direct-debits/{direct_debit_id}/pause (the `PauseDirectDebit` operationId).
+func (c *Client) PauseDirectDebit(ctx context.Context, directDebitId openapi_types.UUID, params *PauseDirectDebitParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPauseDirectDebitRequest(c.Server, directDebitId, params)
 	if err != nil {
 		return nil, err
 	}
@@ -24871,6 +25642,301 @@ func NewUpdateDepartmentRequestWithBody(server string, departmentId openapi_type
 	return req, nil
 }
 
+// NewGetDirectDebitsRequest constructs an http.Request for the GetDirectDebits method
+func NewGetDirectDebitsRequest(server string, params *GetDirectDebitsParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/direct-debits")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.PageToken != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "page_token", *params.PageToken, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetDirectDebitRequest constructs an http.Request for the GetDirectDebit method
+func NewGetDirectDebitRequest(server string, directDebitId openapi_types.UUID) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "direct_debit_id", directDebitId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/direct-debits/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewActivateDirectDebitRequest constructs an http.Request for the ActivateDirectDebit method
+func NewActivateDirectDebitRequest(server string, directDebitId openapi_types.UUID, params *ActivateDirectDebitParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "direct_debit_id", directDebitId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/direct-debits/%s/activate", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Idempotency-Key", params.IdempotencyKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: "uuid"})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("Idempotency-Key", headerParam0)
+
+	}
+
+	return req, nil
+}
+
+// NewCancelDirectDebitRequest constructs an http.Request for the CancelDirectDebit method
+func NewCancelDirectDebitRequest(server string, directDebitId openapi_types.UUID, params *CancelDirectDebitParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "direct_debit_id", directDebitId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/direct-debits/%s/cancel", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Idempotency-Key", params.IdempotencyKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: "uuid"})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("Idempotency-Key", headerParam0)
+
+	}
+
+	return req, nil
+}
+
+// NewCancelDirectDebitCollectionRequest constructs an http.Request for the CancelDirectDebitCollection method
+func NewCancelDirectDebitCollectionRequest(server string, directDebitId openapi_types.UUID, collectionId openapi_types.UUID, params *CancelDirectDebitCollectionParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "direct_debit_id", directDebitId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "collection_id", collectionId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/direct-debits/%s/collections/%s/cancel", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Idempotency-Key", params.IdempotencyKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: "uuid"})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("Idempotency-Key", headerParam0)
+
+	}
+
+	return req, nil
+}
+
+// NewPauseDirectDebitRequest constructs an http.Request for the PauseDirectDebit method
+func NewPauseDirectDebitRequest(server string, directDebitId openapi_types.UUID, params *PauseDirectDebitParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "direct_debit_id", directDebitId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/direct-debits/%s/pause", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Idempotency-Key", params.IdempotencyKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: "uuid"})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("Idempotency-Key", headerParam0)
+
+	}
+
+	return req, nil
+}
+
 // NewExchangeMoneyRequest calls the generic ExchangeMoney builder with application/json body
 func NewExchangeMoneyRequest(server string, body ExchangeMoneyJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
@@ -30934,6 +32000,171 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with PATCH /departments/{department_id} (the `UpdateDepartment` operationId).
 	UpdateDepartmentWithResponse(ctx context.Context, departmentId openapi_types.UUID, body UpdateDepartmentJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateDepartmentResponse, error)
+
+	// GetDirectDebitsWithResponse Retrieve a list of direct debits
+	//
+	// Get all the direct debits of your business, including authorised direct debits and SEPA B2B direct debits that are awaiting authorisation.
+	// The direct debits are sorted by `created_at` descending.
+	// Direct debits created at the same time are sorted by ID descending.
+	//
+	// The returned direct debits are **paginated**.
+	// The maximum number of direct debits returned per page is specified by the `limit` parameter.
+	// To get the next page, set `page_token` to the `next_page_token` from the previous response.
+	// Continue while `next_page_token` is present, even if the `direct_debits` array is empty.
+	//
+	// In [Sandbox](https://developer.revolut.com/docs/guides/manage-accounts/transfers/direct-debits#sandbox-behaviour), this operation returns static fixtures.
+	//
+	// For more information, see the guide: [Manage direct debits](https://developer.revolut.com/docs/guides/manage-accounts/transfers/direct-debits).
+	//
+	// ### Required API key permissions
+	// To call this endpoint, your API key must have the following permissions (scopes):
+	//
+	// | Product | Resource | Permission | Mapped scope |
+	// |---------|----------|-------------|--------------|
+	// | **Transfers** | Direct debits | Read | `direct-debits:read` |
+	//
+	// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /direct-debits (the `GetDirectDebits` operationId).
+	GetDirectDebitsWithResponse(ctx context.Context, params *GetDirectDebitsParams, reqEditors ...RequestEditorFn) (*GetDirectDebitsResponse, error)
+
+	// GetDirectDebitWithResponse Retrieve a direct debit
+	//
+	// Get the details of a direct debit, including the creditor details, the collection schedule, and all active collections of the direct debit.
+	//
+	// In [Sandbox](https://developer.revolut.com/docs/guides/manage-accounts/transfers/direct-debits#sandbox-behaviour), this operation returns static fixtures.
+	//
+	// For more information, see the guide: [Manage direct debits](https://developer.revolut.com/docs/guides/manage-accounts/transfers/direct-debits).
+	//
+	// ### Required API key permissions
+	// To call this endpoint, your API key must have the following permissions (scopes):
+	//
+	// | Product | Resource | Permission | Mapped scope |
+	// |---------|----------|-------------|--------------|
+	// | **Transfers** | Direct debits | Read | `direct-debits:read` |
+	//
+	// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /direct-debits/{direct_debit_id} (the `GetDirectDebit` operationId).
+	GetDirectDebitWithResponse(ctx context.Context, directDebitId openapi_types.UUID, reqEditors ...RequestEditorFn) (*GetDirectDebitResponse, error)
+
+	// ActivateDirectDebitWithResponse Activate a direct debit
+	//
+	// Reactivate an eligible paused SEPA B2B direct debit.
+	// The creditor can collect payments from your account again.
+	// This operation cannot provide initial authorisation for an unauthorised mandate.
+	// If the mandate is already active, it is unchanged after the access and business-verification checks pass.
+	//
+	// The operation is [idempotent](https://developer.revolut.com/docs/guides/manage-accounts/transfers/direct-debits#idempotency).
+	// See the `Idempotency-Key` header parameter.
+	//
+	// In [Sandbox](https://developer.revolut.com/docs/guides/manage-accounts/transfers/direct-debits#sandbox-behaviour), this operation does not persist lifecycle changes.
+	//
+	// For more information, see the guide: [Manage direct debits](https://developer.revolut.com/docs/guides/manage-accounts/transfers/direct-debits).
+	//
+	// ### Required API key permissions
+	// To call this endpoint, your API key must have the following permissions (scopes):
+	//
+	// | Product | Resource | Permission | Mapped scope |
+	// |---------|----------|-------------|--------------|
+	// | **Transfers** | Direct debits | Write | `direct-debits:write` |
+	//
+	// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /direct-debits/{direct_debit_id}/activate (the `ActivateDirectDebit` operationId).
+	ActivateDirectDebitWithResponse(ctx context.Context, directDebitId openapi_types.UUID, params *ActivateDirectDebitParams, reqEditors ...RequestEditorFn) (*ActivateDirectDebitResponse, error)
+
+	// CancelDirectDebitWithResponse Cancel a direct debit
+	//
+	// Cancel a direct debit under the scheme and state rules.
+	// Cancelling also cancels eligible upcoming collections.
+	// In-flight collections can prevent cancellation.
+	// This does not cancel the collections that have already been submitted.
+	// To cancel an individual upcoming collection, use [Cancel a direct debit collection](https://developer.revolut.com/docs/api/business#cancel-direct-debit-collection).
+	//
+	// The operation is [idempotent](https://developer.revolut.com/docs/guides/manage-accounts/transfers/direct-debits#idempotency).
+	// See the `Idempotency-Key` header parameter.
+	//
+	// In [Sandbox](https://developer.revolut.com/docs/guides/manage-accounts/transfers/direct-debits#sandbox-behaviour), this operation does not persist lifecycle changes.
+	//
+	// For more information, see the guide: [Manage direct debits](https://developer.revolut.com/docs/guides/manage-accounts/transfers/direct-debits).
+	//
+	// ### Required API key permissions
+	// To call this endpoint, your API key must have the following permissions (scopes):
+	//
+	// | Product | Resource | Permission | Mapped scope |
+	// |---------|----------|-------------|--------------|
+	// | **Transfers** | Direct debits | Write | `direct-debits:write` |
+	//
+	// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /direct-debits/{direct_debit_id}/cancel (the `CancelDirectDebit` operationId).
+	CancelDirectDebitWithResponse(ctx context.Context, directDebitId openapi_types.UUID, params *CancelDirectDebitParams, reqEditors ...RequestEditorFn) (*CancelDirectDebitResponse, error)
+
+	// CancelDirectDebitCollectionWithResponse Cancel a direct debit collection
+	//
+	// Cancel an individual scheduled collection of a SEPA B2B direct debit strictly before its due date.
+	// The mandate state and its other collections are unchanged.
+	// The estimated next collection date can change.
+	//
+	// The operation is [idempotent](https://developer.revolut.com/docs/guides/manage-accounts/transfers/direct-debits#idempotency).
+	// See the `Idempotency-Key` header parameter.
+	//
+	// In [Sandbox](https://developer.revolut.com/docs/guides/manage-accounts/transfers/direct-debits#sandbox-behaviour), this operation does not persist lifecycle changes.
+	//
+	// For more information, see the guide: [Manage direct debits](https://developer.revolut.com/docs/guides/manage-accounts/transfers/direct-debits).
+	//
+	// ### Required API key permissions
+	// To call this endpoint, your API key must have the following permissions (scopes):
+	//
+	// | Product | Resource | Permission | Mapped scope |
+	// |---------|----------|-------------|--------------|
+	// | **Transfers** | Direct debits | Write | `direct-debits:write` |
+	//
+	// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /direct-debits/{direct_debit_id}/collections/{collection_id}/cancel (the `CancelDirectDebitCollection` operationId).
+	CancelDirectDebitCollectionWithResponse(ctx context.Context, directDebitId openapi_types.UUID, collectionId openapi_types.UUID, params *CancelDirectDebitCollectionParams, reqEditors ...RequestEditorFn) (*CancelDirectDebitCollectionResponse, error)
+
+	// PauseDirectDebitWithResponse Pause a direct debit
+	//
+	// Pause an eligible active SEPA B2B direct debit.
+	// Pausing cancels the mandate's scheduled collections.
+	// In-flight collections can prevent pausing.
+	// Pausing an already inactive mandate succeeds without changing it.
+	// An unauthorised mandate remains unauthorised.
+	// While a direct debit is paused, the creditor cannot collect payments from your account.
+	//
+	// The operation is [idempotent](https://developer.revolut.com/docs/guides/manage-accounts/transfers/direct-debits#idempotency).
+	// See the `Idempotency-Key` header parameter.
+	//
+	// In [Sandbox](https://developer.revolut.com/docs/guides/manage-accounts/transfers/direct-debits#sandbox-behaviour), this operation does not persist lifecycle changes.
+	//
+	// For more information, see the guide: [Manage direct debits](https://developer.revolut.com/docs/guides/manage-accounts/transfers/direct-debits).
+	//
+	// ### Required API key permissions
+	// To call this endpoint, your API key must have the following permissions (scopes):
+	//
+	// | Product | Resource | Permission | Mapped scope |
+	// |---------|----------|-------------|--------------|
+	// | **Transfers** | Direct debits | Write | `direct-debits:write` |
+	//
+	// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /direct-debits/{direct_debit_id}/pause (the `PauseDirectDebit` operationId).
+	PauseDirectDebitWithResponse(ctx context.Context, directDebitId openapi_types.UUID, params *PauseDirectDebitParams, reqEditors ...RequestEditorFn) (*PauseDirectDebitResponse, error)
 
 	// ExchangeMoneyWithBodyWithResponse Exchange money
 	//
@@ -41132,6 +42363,1046 @@ func (r UpdateDepartmentResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r UpdateDepartmentResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+// GetDirectDebitsResponse200Headers the declared response headers of an HTTP 200 response for GetDirectDebits
+type GetDirectDebitsResponse200Headers struct {
+	RequestId *string
+}
+
+// GetDirectDebitsResponse400Headers the declared response headers of an HTTP 400 response for GetDirectDebits
+type GetDirectDebitsResponse400Headers struct {
+	RequestId *string
+}
+
+// GetDirectDebitsResponse401Headers the declared response headers of an HTTP 401 response for GetDirectDebits
+type GetDirectDebitsResponse401Headers struct {
+	RequestId *string
+}
+
+// GetDirectDebitsResponse403Headers the declared response headers of an HTTP 403 response for GetDirectDebits
+type GetDirectDebitsResponse403Headers struct {
+	RequestId *string
+}
+
+// GetDirectDebitsResponse429Headers the declared response headers of an HTTP 429 response for GetDirectDebits
+type GetDirectDebitsResponse429Headers struct {
+	RequestId  *string
+	RetryAfter *int
+}
+
+// GetDirectDebitsResponse500Headers the declared response headers of an HTTP 500 response for GetDirectDebits
+type GetDirectDebitsResponse500Headers struct {
+	RequestId *string
+}
+
+// GetDirectDebitsResponse503Headers the declared response headers of an HTTP 503 response for GetDirectDebits
+type GetDirectDebitsResponse503Headers struct {
+	RequestId *string
+}
+
+// GetDirectDebitsResponseDefaultHeaders the declared response headers of an HTTP default response for GetDirectDebits
+type GetDirectDebitsResponseDefaultHeaders struct {
+	RequestId *string
+}
+
+type GetDirectDebitsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *DirectDebits
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorV2
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *UnauthorizedV2
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorV2
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *TooManyRequestsV2
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *ErrorV2
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorV2
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *UnexpectedErrorV2
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *GetDirectDebitsResponse200Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *GetDirectDebitsResponse400Headers
+	// Headers401 the parsed response headers for an HTTP 401 response
+	Headers401 *GetDirectDebitsResponse401Headers
+	// Headers403 the parsed response headers for an HTTP 403 response
+	Headers403 *GetDirectDebitsResponse403Headers
+	// Headers429 the parsed response headers for an HTTP 429 response
+	Headers429 *GetDirectDebitsResponse429Headers
+	// Headers500 the parsed response headers for an HTTP 500 response
+	Headers500 *GetDirectDebitsResponse500Headers
+	// Headers503 the parsed response headers for an HTTP 503 response
+	Headers503 *GetDirectDebitsResponse503Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *GetDirectDebitsResponseDefaultHeaders
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetDirectDebitsResponse) GetJSON200() *DirectDebits {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r GetDirectDebitsResponse) GetJSON400() *ErrorV2 {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r GetDirectDebitsResponse) GetJSON401() *UnauthorizedV2 {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r GetDirectDebitsResponse) GetJSON403() *ErrorV2 {
+	return r.JSON403
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r GetDirectDebitsResponse) GetJSON429() *TooManyRequestsV2 {
+	return r.JSON429
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r GetDirectDebitsResponse) GetJSON500() *ErrorV2 {
+	return r.JSON500
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r GetDirectDebitsResponse) GetJSON503() *ErrorV2 {
+	return r.JSON503
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r GetDirectDebitsResponse) GetJSONDefault() *UnexpectedErrorV2 {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r GetDirectDebitsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetDirectDebitsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetDirectDebitsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetDirectDebitsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+// GetDirectDebitResponse200Headers the declared response headers of an HTTP 200 response for GetDirectDebit
+type GetDirectDebitResponse200Headers struct {
+	RequestId *string
+}
+
+// GetDirectDebitResponse400Headers the declared response headers of an HTTP 400 response for GetDirectDebit
+type GetDirectDebitResponse400Headers struct {
+	RequestId *string
+}
+
+// GetDirectDebitResponse401Headers the declared response headers of an HTTP 401 response for GetDirectDebit
+type GetDirectDebitResponse401Headers struct {
+	RequestId *string
+}
+
+// GetDirectDebitResponse403Headers the declared response headers of an HTTP 403 response for GetDirectDebit
+type GetDirectDebitResponse403Headers struct {
+	RequestId *string
+}
+
+// GetDirectDebitResponse404Headers the declared response headers of an HTTP 404 response for GetDirectDebit
+type GetDirectDebitResponse404Headers struct {
+	RequestId *string
+}
+
+// GetDirectDebitResponse429Headers the declared response headers of an HTTP 429 response for GetDirectDebit
+type GetDirectDebitResponse429Headers struct {
+	RequestId  *string
+	RetryAfter *int
+}
+
+// GetDirectDebitResponse500Headers the declared response headers of an HTTP 500 response for GetDirectDebit
+type GetDirectDebitResponse500Headers struct {
+	RequestId *string
+}
+
+// GetDirectDebitResponse503Headers the declared response headers of an HTTP 503 response for GetDirectDebit
+type GetDirectDebitResponse503Headers struct {
+	RequestId *string
+}
+
+// GetDirectDebitResponseDefaultHeaders the declared response headers of an HTTP default response for GetDirectDebit
+type GetDirectDebitResponseDefaultHeaders struct {
+	RequestId *string
+}
+
+type GetDirectDebitResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *DirectDebitDetails
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorV2
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *UnauthorizedV2
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorV2
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorV2
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *TooManyRequestsV2
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *ErrorV2
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorV2
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *UnexpectedErrorV2
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *GetDirectDebitResponse200Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *GetDirectDebitResponse400Headers
+	// Headers401 the parsed response headers for an HTTP 401 response
+	Headers401 *GetDirectDebitResponse401Headers
+	// Headers403 the parsed response headers for an HTTP 403 response
+	Headers403 *GetDirectDebitResponse403Headers
+	// Headers404 the parsed response headers for an HTTP 404 response
+	Headers404 *GetDirectDebitResponse404Headers
+	// Headers429 the parsed response headers for an HTTP 429 response
+	Headers429 *GetDirectDebitResponse429Headers
+	// Headers500 the parsed response headers for an HTTP 500 response
+	Headers500 *GetDirectDebitResponse500Headers
+	// Headers503 the parsed response headers for an HTTP 503 response
+	Headers503 *GetDirectDebitResponse503Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *GetDirectDebitResponseDefaultHeaders
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetDirectDebitResponse) GetJSON200() *DirectDebitDetails {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r GetDirectDebitResponse) GetJSON400() *ErrorV2 {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r GetDirectDebitResponse) GetJSON401() *UnauthorizedV2 {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r GetDirectDebitResponse) GetJSON403() *ErrorV2 {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r GetDirectDebitResponse) GetJSON404() *ErrorV2 {
+	return r.JSON404
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r GetDirectDebitResponse) GetJSON429() *TooManyRequestsV2 {
+	return r.JSON429
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r GetDirectDebitResponse) GetJSON500() *ErrorV2 {
+	return r.JSON500
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r GetDirectDebitResponse) GetJSON503() *ErrorV2 {
+	return r.JSON503
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r GetDirectDebitResponse) GetJSONDefault() *UnexpectedErrorV2 {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r GetDirectDebitResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetDirectDebitResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetDirectDebitResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetDirectDebitResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+// ActivateDirectDebitResponse204Headers the declared response headers of an HTTP 204 response for ActivateDirectDebit
+type ActivateDirectDebitResponse204Headers struct {
+	RequestId *string
+}
+
+// ActivateDirectDebitResponse400Headers the declared response headers of an HTTP 400 response for ActivateDirectDebit
+type ActivateDirectDebitResponse400Headers struct {
+	RequestId *string
+}
+
+// ActivateDirectDebitResponse401Headers the declared response headers of an HTTP 401 response for ActivateDirectDebit
+type ActivateDirectDebitResponse401Headers struct {
+	RequestId *string
+}
+
+// ActivateDirectDebitResponse403Headers the declared response headers of an HTTP 403 response for ActivateDirectDebit
+type ActivateDirectDebitResponse403Headers struct {
+	RequestId *string
+}
+
+// ActivateDirectDebitResponse404Headers the declared response headers of an HTTP 404 response for ActivateDirectDebit
+type ActivateDirectDebitResponse404Headers struct {
+	RequestId *string
+}
+
+// ActivateDirectDebitResponse409Headers the declared response headers of an HTTP 409 response for ActivateDirectDebit
+type ActivateDirectDebitResponse409Headers struct {
+	RequestId  *string
+	RetryAfter *int
+}
+
+// ActivateDirectDebitResponse422Headers the declared response headers of an HTTP 422 response for ActivateDirectDebit
+type ActivateDirectDebitResponse422Headers struct {
+	RequestId *string
+}
+
+// ActivateDirectDebitResponse429Headers the declared response headers of an HTTP 429 response for ActivateDirectDebit
+type ActivateDirectDebitResponse429Headers struct {
+	RequestId  *string
+	RetryAfter *int
+}
+
+// ActivateDirectDebitResponse500Headers the declared response headers of an HTTP 500 response for ActivateDirectDebit
+type ActivateDirectDebitResponse500Headers struct {
+	RequestId *string
+}
+
+// ActivateDirectDebitResponse503Headers the declared response headers of an HTTP 503 response for ActivateDirectDebit
+type ActivateDirectDebitResponse503Headers struct {
+	RequestId *string
+}
+
+// ActivateDirectDebitResponseDefaultHeaders the declared response headers of an HTTP default response for ActivateDirectDebit
+type ActivateDirectDebitResponseDefaultHeaders struct {
+	RequestId *string
+}
+
+type ActivateDirectDebitResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorV2
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *UnauthorizedV2
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorV2
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorV2
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *ConflictIdempotencyKeyInUse
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *ErrorV2
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *TooManyRequestsV2
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *ErrorV2
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorV2
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *UnexpectedErrorV2
+	// Headers204 the parsed response headers for an HTTP 204 response
+	Headers204 *ActivateDirectDebitResponse204Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *ActivateDirectDebitResponse400Headers
+	// Headers401 the parsed response headers for an HTTP 401 response
+	Headers401 *ActivateDirectDebitResponse401Headers
+	// Headers403 the parsed response headers for an HTTP 403 response
+	Headers403 *ActivateDirectDebitResponse403Headers
+	// Headers404 the parsed response headers for an HTTP 404 response
+	Headers404 *ActivateDirectDebitResponse404Headers
+	// Headers409 the parsed response headers for an HTTP 409 response
+	Headers409 *ActivateDirectDebitResponse409Headers
+	// Headers422 the parsed response headers for an HTTP 422 response
+	Headers422 *ActivateDirectDebitResponse422Headers
+	// Headers429 the parsed response headers for an HTTP 429 response
+	Headers429 *ActivateDirectDebitResponse429Headers
+	// Headers500 the parsed response headers for an HTTP 500 response
+	Headers500 *ActivateDirectDebitResponse500Headers
+	// Headers503 the parsed response headers for an HTTP 503 response
+	Headers503 *ActivateDirectDebitResponse503Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *ActivateDirectDebitResponseDefaultHeaders
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r ActivateDirectDebitResponse) GetJSON400() *ErrorV2 {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r ActivateDirectDebitResponse) GetJSON401() *UnauthorizedV2 {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r ActivateDirectDebitResponse) GetJSON403() *ErrorV2 {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r ActivateDirectDebitResponse) GetJSON404() *ErrorV2 {
+	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r ActivateDirectDebitResponse) GetJSON409() *ConflictIdempotencyKeyInUse {
+	return r.JSON409
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r ActivateDirectDebitResponse) GetJSON422() *ErrorV2 {
+	return r.JSON422
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r ActivateDirectDebitResponse) GetJSON429() *TooManyRequestsV2 {
+	return r.JSON429
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r ActivateDirectDebitResponse) GetJSON500() *ErrorV2 {
+	return r.JSON500
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r ActivateDirectDebitResponse) GetJSON503() *ErrorV2 {
+	return r.JSON503
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r ActivateDirectDebitResponse) GetJSONDefault() *UnexpectedErrorV2 {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r ActivateDirectDebitResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ActivateDirectDebitResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ActivateDirectDebitResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ActivateDirectDebitResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+// CancelDirectDebitResponse204Headers the declared response headers of an HTTP 204 response for CancelDirectDebit
+type CancelDirectDebitResponse204Headers struct {
+	RequestId *string
+}
+
+// CancelDirectDebitResponse400Headers the declared response headers of an HTTP 400 response for CancelDirectDebit
+type CancelDirectDebitResponse400Headers struct {
+	RequestId *string
+}
+
+// CancelDirectDebitResponse401Headers the declared response headers of an HTTP 401 response for CancelDirectDebit
+type CancelDirectDebitResponse401Headers struct {
+	RequestId *string
+}
+
+// CancelDirectDebitResponse403Headers the declared response headers of an HTTP 403 response for CancelDirectDebit
+type CancelDirectDebitResponse403Headers struct {
+	RequestId *string
+}
+
+// CancelDirectDebitResponse404Headers the declared response headers of an HTTP 404 response for CancelDirectDebit
+type CancelDirectDebitResponse404Headers struct {
+	RequestId *string
+}
+
+// CancelDirectDebitResponse409Headers the declared response headers of an HTTP 409 response for CancelDirectDebit
+type CancelDirectDebitResponse409Headers struct {
+	RequestId  *string
+	RetryAfter *int
+}
+
+// CancelDirectDebitResponse422Headers the declared response headers of an HTTP 422 response for CancelDirectDebit
+type CancelDirectDebitResponse422Headers struct {
+	RequestId *string
+}
+
+// CancelDirectDebitResponse429Headers the declared response headers of an HTTP 429 response for CancelDirectDebit
+type CancelDirectDebitResponse429Headers struct {
+	RequestId  *string
+	RetryAfter *int
+}
+
+// CancelDirectDebitResponse500Headers the declared response headers of an HTTP 500 response for CancelDirectDebit
+type CancelDirectDebitResponse500Headers struct {
+	RequestId *string
+}
+
+// CancelDirectDebitResponse503Headers the declared response headers of an HTTP 503 response for CancelDirectDebit
+type CancelDirectDebitResponse503Headers struct {
+	RequestId *string
+}
+
+// CancelDirectDebitResponseDefaultHeaders the declared response headers of an HTTP default response for CancelDirectDebit
+type CancelDirectDebitResponseDefaultHeaders struct {
+	RequestId *string
+}
+
+type CancelDirectDebitResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorV2
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *UnauthorizedV2
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorV2
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorV2
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *ConflictIdempotencyKeyInUse
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *ErrorV2
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *TooManyRequestsV2
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *ErrorV2
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorV2
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *UnexpectedErrorV2
+	// Headers204 the parsed response headers for an HTTP 204 response
+	Headers204 *CancelDirectDebitResponse204Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *CancelDirectDebitResponse400Headers
+	// Headers401 the parsed response headers for an HTTP 401 response
+	Headers401 *CancelDirectDebitResponse401Headers
+	// Headers403 the parsed response headers for an HTTP 403 response
+	Headers403 *CancelDirectDebitResponse403Headers
+	// Headers404 the parsed response headers for an HTTP 404 response
+	Headers404 *CancelDirectDebitResponse404Headers
+	// Headers409 the parsed response headers for an HTTP 409 response
+	Headers409 *CancelDirectDebitResponse409Headers
+	// Headers422 the parsed response headers for an HTTP 422 response
+	Headers422 *CancelDirectDebitResponse422Headers
+	// Headers429 the parsed response headers for an HTTP 429 response
+	Headers429 *CancelDirectDebitResponse429Headers
+	// Headers500 the parsed response headers for an HTTP 500 response
+	Headers500 *CancelDirectDebitResponse500Headers
+	// Headers503 the parsed response headers for an HTTP 503 response
+	Headers503 *CancelDirectDebitResponse503Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *CancelDirectDebitResponseDefaultHeaders
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r CancelDirectDebitResponse) GetJSON400() *ErrorV2 {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r CancelDirectDebitResponse) GetJSON401() *UnauthorizedV2 {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r CancelDirectDebitResponse) GetJSON403() *ErrorV2 {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r CancelDirectDebitResponse) GetJSON404() *ErrorV2 {
+	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r CancelDirectDebitResponse) GetJSON409() *ConflictIdempotencyKeyInUse {
+	return r.JSON409
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r CancelDirectDebitResponse) GetJSON422() *ErrorV2 {
+	return r.JSON422
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r CancelDirectDebitResponse) GetJSON429() *TooManyRequestsV2 {
+	return r.JSON429
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r CancelDirectDebitResponse) GetJSON500() *ErrorV2 {
+	return r.JSON500
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r CancelDirectDebitResponse) GetJSON503() *ErrorV2 {
+	return r.JSON503
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r CancelDirectDebitResponse) GetJSONDefault() *UnexpectedErrorV2 {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r CancelDirectDebitResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r CancelDirectDebitResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CancelDirectDebitResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CancelDirectDebitResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+// CancelDirectDebitCollectionResponse204Headers the declared response headers of an HTTP 204 response for CancelDirectDebitCollection
+type CancelDirectDebitCollectionResponse204Headers struct {
+	RequestId *string
+}
+
+// CancelDirectDebitCollectionResponse400Headers the declared response headers of an HTTP 400 response for CancelDirectDebitCollection
+type CancelDirectDebitCollectionResponse400Headers struct {
+	RequestId *string
+}
+
+// CancelDirectDebitCollectionResponse401Headers the declared response headers of an HTTP 401 response for CancelDirectDebitCollection
+type CancelDirectDebitCollectionResponse401Headers struct {
+	RequestId *string
+}
+
+// CancelDirectDebitCollectionResponse403Headers the declared response headers of an HTTP 403 response for CancelDirectDebitCollection
+type CancelDirectDebitCollectionResponse403Headers struct {
+	RequestId *string
+}
+
+// CancelDirectDebitCollectionResponse404Headers the declared response headers of an HTTP 404 response for CancelDirectDebitCollection
+type CancelDirectDebitCollectionResponse404Headers struct {
+	RequestId *string
+}
+
+// CancelDirectDebitCollectionResponse409Headers the declared response headers of an HTTP 409 response for CancelDirectDebitCollection
+type CancelDirectDebitCollectionResponse409Headers struct {
+	RequestId  *string
+	RetryAfter *int
+}
+
+// CancelDirectDebitCollectionResponse422Headers the declared response headers of an HTTP 422 response for CancelDirectDebitCollection
+type CancelDirectDebitCollectionResponse422Headers struct {
+	RequestId *string
+}
+
+// CancelDirectDebitCollectionResponse429Headers the declared response headers of an HTTP 429 response for CancelDirectDebitCollection
+type CancelDirectDebitCollectionResponse429Headers struct {
+	RequestId  *string
+	RetryAfter *int
+}
+
+// CancelDirectDebitCollectionResponse500Headers the declared response headers of an HTTP 500 response for CancelDirectDebitCollection
+type CancelDirectDebitCollectionResponse500Headers struct {
+	RequestId *string
+}
+
+// CancelDirectDebitCollectionResponse503Headers the declared response headers of an HTTP 503 response for CancelDirectDebitCollection
+type CancelDirectDebitCollectionResponse503Headers struct {
+	RequestId *string
+}
+
+// CancelDirectDebitCollectionResponseDefaultHeaders the declared response headers of an HTTP default response for CancelDirectDebitCollection
+type CancelDirectDebitCollectionResponseDefaultHeaders struct {
+	RequestId *string
+}
+
+type CancelDirectDebitCollectionResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorV2
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *UnauthorizedV2
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorV2
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorV2
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *ConflictIdempotencyKeyInUse
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *ErrorV2
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *TooManyRequestsV2
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *ErrorV2
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorV2
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *UnexpectedErrorV2
+	// Headers204 the parsed response headers for an HTTP 204 response
+	Headers204 *CancelDirectDebitCollectionResponse204Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *CancelDirectDebitCollectionResponse400Headers
+	// Headers401 the parsed response headers for an HTTP 401 response
+	Headers401 *CancelDirectDebitCollectionResponse401Headers
+	// Headers403 the parsed response headers for an HTTP 403 response
+	Headers403 *CancelDirectDebitCollectionResponse403Headers
+	// Headers404 the parsed response headers for an HTTP 404 response
+	Headers404 *CancelDirectDebitCollectionResponse404Headers
+	// Headers409 the parsed response headers for an HTTP 409 response
+	Headers409 *CancelDirectDebitCollectionResponse409Headers
+	// Headers422 the parsed response headers for an HTTP 422 response
+	Headers422 *CancelDirectDebitCollectionResponse422Headers
+	// Headers429 the parsed response headers for an HTTP 429 response
+	Headers429 *CancelDirectDebitCollectionResponse429Headers
+	// Headers500 the parsed response headers for an HTTP 500 response
+	Headers500 *CancelDirectDebitCollectionResponse500Headers
+	// Headers503 the parsed response headers for an HTTP 503 response
+	Headers503 *CancelDirectDebitCollectionResponse503Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *CancelDirectDebitCollectionResponseDefaultHeaders
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r CancelDirectDebitCollectionResponse) GetJSON400() *ErrorV2 {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r CancelDirectDebitCollectionResponse) GetJSON401() *UnauthorizedV2 {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r CancelDirectDebitCollectionResponse) GetJSON403() *ErrorV2 {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r CancelDirectDebitCollectionResponse) GetJSON404() *ErrorV2 {
+	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r CancelDirectDebitCollectionResponse) GetJSON409() *ConflictIdempotencyKeyInUse {
+	return r.JSON409
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r CancelDirectDebitCollectionResponse) GetJSON422() *ErrorV2 {
+	return r.JSON422
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r CancelDirectDebitCollectionResponse) GetJSON429() *TooManyRequestsV2 {
+	return r.JSON429
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r CancelDirectDebitCollectionResponse) GetJSON500() *ErrorV2 {
+	return r.JSON500
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r CancelDirectDebitCollectionResponse) GetJSON503() *ErrorV2 {
+	return r.JSON503
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r CancelDirectDebitCollectionResponse) GetJSONDefault() *UnexpectedErrorV2 {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r CancelDirectDebitCollectionResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r CancelDirectDebitCollectionResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CancelDirectDebitCollectionResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CancelDirectDebitCollectionResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+// PauseDirectDebitResponse204Headers the declared response headers of an HTTP 204 response for PauseDirectDebit
+type PauseDirectDebitResponse204Headers struct {
+	RequestId *string
+}
+
+// PauseDirectDebitResponse400Headers the declared response headers of an HTTP 400 response for PauseDirectDebit
+type PauseDirectDebitResponse400Headers struct {
+	RequestId *string
+}
+
+// PauseDirectDebitResponse401Headers the declared response headers of an HTTP 401 response for PauseDirectDebit
+type PauseDirectDebitResponse401Headers struct {
+	RequestId *string
+}
+
+// PauseDirectDebitResponse403Headers the declared response headers of an HTTP 403 response for PauseDirectDebit
+type PauseDirectDebitResponse403Headers struct {
+	RequestId *string
+}
+
+// PauseDirectDebitResponse404Headers the declared response headers of an HTTP 404 response for PauseDirectDebit
+type PauseDirectDebitResponse404Headers struct {
+	RequestId *string
+}
+
+// PauseDirectDebitResponse409Headers the declared response headers of an HTTP 409 response for PauseDirectDebit
+type PauseDirectDebitResponse409Headers struct {
+	RequestId  *string
+	RetryAfter *int
+}
+
+// PauseDirectDebitResponse422Headers the declared response headers of an HTTP 422 response for PauseDirectDebit
+type PauseDirectDebitResponse422Headers struct {
+	RequestId *string
+}
+
+// PauseDirectDebitResponse429Headers the declared response headers of an HTTP 429 response for PauseDirectDebit
+type PauseDirectDebitResponse429Headers struct {
+	RequestId  *string
+	RetryAfter *int
+}
+
+// PauseDirectDebitResponse500Headers the declared response headers of an HTTP 500 response for PauseDirectDebit
+type PauseDirectDebitResponse500Headers struct {
+	RequestId *string
+}
+
+// PauseDirectDebitResponse503Headers the declared response headers of an HTTP 503 response for PauseDirectDebit
+type PauseDirectDebitResponse503Headers struct {
+	RequestId *string
+}
+
+// PauseDirectDebitResponseDefaultHeaders the declared response headers of an HTTP default response for PauseDirectDebit
+type PauseDirectDebitResponseDefaultHeaders struct {
+	RequestId *string
+}
+
+type PauseDirectDebitResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorV2
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *UnauthorizedV2
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorV2
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorV2
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *ConflictIdempotencyKeyInUse
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *ErrorV2
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *TooManyRequestsV2
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *ErrorV2
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorV2
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *UnexpectedErrorV2
+	// Headers204 the parsed response headers for an HTTP 204 response
+	Headers204 *PauseDirectDebitResponse204Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *PauseDirectDebitResponse400Headers
+	// Headers401 the parsed response headers for an HTTP 401 response
+	Headers401 *PauseDirectDebitResponse401Headers
+	// Headers403 the parsed response headers for an HTTP 403 response
+	Headers403 *PauseDirectDebitResponse403Headers
+	// Headers404 the parsed response headers for an HTTP 404 response
+	Headers404 *PauseDirectDebitResponse404Headers
+	// Headers409 the parsed response headers for an HTTP 409 response
+	Headers409 *PauseDirectDebitResponse409Headers
+	// Headers422 the parsed response headers for an HTTP 422 response
+	Headers422 *PauseDirectDebitResponse422Headers
+	// Headers429 the parsed response headers for an HTTP 429 response
+	Headers429 *PauseDirectDebitResponse429Headers
+	// Headers500 the parsed response headers for an HTTP 500 response
+	Headers500 *PauseDirectDebitResponse500Headers
+	// Headers503 the parsed response headers for an HTTP 503 response
+	Headers503 *PauseDirectDebitResponse503Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *PauseDirectDebitResponseDefaultHeaders
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r PauseDirectDebitResponse) GetJSON400() *ErrorV2 {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r PauseDirectDebitResponse) GetJSON401() *UnauthorizedV2 {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r PauseDirectDebitResponse) GetJSON403() *ErrorV2 {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r PauseDirectDebitResponse) GetJSON404() *ErrorV2 {
+	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r PauseDirectDebitResponse) GetJSON409() *ConflictIdempotencyKeyInUse {
+	return r.JSON409
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r PauseDirectDebitResponse) GetJSON422() *ErrorV2 {
+	return r.JSON422
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r PauseDirectDebitResponse) GetJSON429() *TooManyRequestsV2 {
+	return r.JSON429
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r PauseDirectDebitResponse) GetJSON500() *ErrorV2 {
+	return r.JSON500
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r PauseDirectDebitResponse) GetJSON503() *ErrorV2 {
+	return r.JSON503
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r PauseDirectDebitResponse) GetJSONDefault() *UnexpectedErrorV2 {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r PauseDirectDebitResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r PauseDirectDebitResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PauseDirectDebitResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r PauseDirectDebitResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -52944,6 +55215,207 @@ func (c *ClientWithResponses) UpdateDepartmentWithResponse(ctx context.Context, 
 	return ParseUpdateDepartmentResponse(rsp)
 }
 
+// GetDirectDebitsWithResponse Retrieve a list of direct debits
+//
+// Get all the direct debits of your business, including authorised direct debits and SEPA B2B direct debits that are awaiting authorisation.
+// The direct debits are sorted by `created_at` descending.
+// Direct debits created at the same time are sorted by ID descending.
+//
+// The returned direct debits are **paginated**.
+// The maximum number of direct debits returned per page is specified by the `limit` parameter.
+// To get the next page, set `page_token` to the `next_page_token` from the previous response.
+// Continue while `next_page_token` is present, even if the `direct_debits` array is empty.
+//
+// In [Sandbox](https://developer.revolut.com/docs/guides/manage-accounts/transfers/direct-debits#sandbox-behaviour), this operation returns static fixtures.
+//
+// For more information, see the guide: [Manage direct debits](https://developer.revolut.com/docs/guides/manage-accounts/transfers/direct-debits).
+//
+// ### Required API key permissions
+// To call this endpoint, your API key must have the following permissions (scopes):
+//
+// | Product | Resource | Permission | Mapped scope |
+// |---------|----------|-------------|--------------|
+// | **Transfers** | Direct debits | Read | `direct-debits:read` |
+//
+// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /direct-debits (the `GetDirectDebits` operationId).
+func (c *ClientWithResponses) GetDirectDebitsWithResponse(ctx context.Context, params *GetDirectDebitsParams, reqEditors ...RequestEditorFn) (*GetDirectDebitsResponse, error) {
+	rsp, err := c.GetDirectDebits(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetDirectDebitsResponse(rsp)
+}
+
+// GetDirectDebitWithResponse Retrieve a direct debit
+//
+// Get the details of a direct debit, including the creditor details, the collection schedule, and all active collections of the direct debit.
+//
+// In [Sandbox](https://developer.revolut.com/docs/guides/manage-accounts/transfers/direct-debits#sandbox-behaviour), this operation returns static fixtures.
+//
+// For more information, see the guide: [Manage direct debits](https://developer.revolut.com/docs/guides/manage-accounts/transfers/direct-debits).
+//
+// ### Required API key permissions
+// To call this endpoint, your API key must have the following permissions (scopes):
+//
+// | Product | Resource | Permission | Mapped scope |
+// |---------|----------|-------------|--------------|
+// | **Transfers** | Direct debits | Read | `direct-debits:read` |
+//
+// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /direct-debits/{direct_debit_id} (the `GetDirectDebit` operationId).
+func (c *ClientWithResponses) GetDirectDebitWithResponse(ctx context.Context, directDebitId openapi_types.UUID, reqEditors ...RequestEditorFn) (*GetDirectDebitResponse, error) {
+	rsp, err := c.GetDirectDebit(ctx, directDebitId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetDirectDebitResponse(rsp)
+}
+
+// ActivateDirectDebitWithResponse Activate a direct debit
+//
+// Reactivate an eligible paused SEPA B2B direct debit.
+// The creditor can collect payments from your account again.
+// This operation cannot provide initial authorisation for an unauthorised mandate.
+// If the mandate is already active, it is unchanged after the access and business-verification checks pass.
+//
+// The operation is [idempotent](https://developer.revolut.com/docs/guides/manage-accounts/transfers/direct-debits#idempotency).
+// See the `Idempotency-Key` header parameter.
+//
+// In [Sandbox](https://developer.revolut.com/docs/guides/manage-accounts/transfers/direct-debits#sandbox-behaviour), this operation does not persist lifecycle changes.
+//
+// For more information, see the guide: [Manage direct debits](https://developer.revolut.com/docs/guides/manage-accounts/transfers/direct-debits).
+//
+// ### Required API key permissions
+// To call this endpoint, your API key must have the following permissions (scopes):
+//
+// | Product | Resource | Permission | Mapped scope |
+// |---------|----------|-------------|--------------|
+// | **Transfers** | Direct debits | Write | `direct-debits:write` |
+//
+// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /direct-debits/{direct_debit_id}/activate (the `ActivateDirectDebit` operationId).
+func (c *ClientWithResponses) ActivateDirectDebitWithResponse(ctx context.Context, directDebitId openapi_types.UUID, params *ActivateDirectDebitParams, reqEditors ...RequestEditorFn) (*ActivateDirectDebitResponse, error) {
+	rsp, err := c.ActivateDirectDebit(ctx, directDebitId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseActivateDirectDebitResponse(rsp)
+}
+
+// CancelDirectDebitWithResponse Cancel a direct debit
+//
+// Cancel a direct debit under the scheme and state rules.
+// Cancelling also cancels eligible upcoming collections.
+// In-flight collections can prevent cancellation.
+// This does not cancel the collections that have already been submitted.
+// To cancel an individual upcoming collection, use [Cancel a direct debit collection](https://developer.revolut.com/docs/api/business#cancel-direct-debit-collection).
+//
+// The operation is [idempotent](https://developer.revolut.com/docs/guides/manage-accounts/transfers/direct-debits#idempotency).
+// See the `Idempotency-Key` header parameter.
+//
+// In [Sandbox](https://developer.revolut.com/docs/guides/manage-accounts/transfers/direct-debits#sandbox-behaviour), this operation does not persist lifecycle changes.
+//
+// For more information, see the guide: [Manage direct debits](https://developer.revolut.com/docs/guides/manage-accounts/transfers/direct-debits).
+//
+// ### Required API key permissions
+// To call this endpoint, your API key must have the following permissions (scopes):
+//
+// | Product | Resource | Permission | Mapped scope |
+// |---------|----------|-------------|--------------|
+// | **Transfers** | Direct debits | Write | `direct-debits:write` |
+//
+// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /direct-debits/{direct_debit_id}/cancel (the `CancelDirectDebit` operationId).
+func (c *ClientWithResponses) CancelDirectDebitWithResponse(ctx context.Context, directDebitId openapi_types.UUID, params *CancelDirectDebitParams, reqEditors ...RequestEditorFn) (*CancelDirectDebitResponse, error) {
+	rsp, err := c.CancelDirectDebit(ctx, directDebitId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCancelDirectDebitResponse(rsp)
+}
+
+// CancelDirectDebitCollectionWithResponse Cancel a direct debit collection
+//
+// Cancel an individual scheduled collection of a SEPA B2B direct debit strictly before its due date.
+// The mandate state and its other collections are unchanged.
+// The estimated next collection date can change.
+//
+// The operation is [idempotent](https://developer.revolut.com/docs/guides/manage-accounts/transfers/direct-debits#idempotency).
+// See the `Idempotency-Key` header parameter.
+//
+// In [Sandbox](https://developer.revolut.com/docs/guides/manage-accounts/transfers/direct-debits#sandbox-behaviour), this operation does not persist lifecycle changes.
+//
+// For more information, see the guide: [Manage direct debits](https://developer.revolut.com/docs/guides/manage-accounts/transfers/direct-debits).
+//
+// ### Required API key permissions
+// To call this endpoint, your API key must have the following permissions (scopes):
+//
+// | Product | Resource | Permission | Mapped scope |
+// |---------|----------|-------------|--------------|
+// | **Transfers** | Direct debits | Write | `direct-debits:write` |
+//
+// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /direct-debits/{direct_debit_id}/collections/{collection_id}/cancel (the `CancelDirectDebitCollection` operationId).
+func (c *ClientWithResponses) CancelDirectDebitCollectionWithResponse(ctx context.Context, directDebitId openapi_types.UUID, collectionId openapi_types.UUID, params *CancelDirectDebitCollectionParams, reqEditors ...RequestEditorFn) (*CancelDirectDebitCollectionResponse, error) {
+	rsp, err := c.CancelDirectDebitCollection(ctx, directDebitId, collectionId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCancelDirectDebitCollectionResponse(rsp)
+}
+
+// PauseDirectDebitWithResponse Pause a direct debit
+//
+// Pause an eligible active SEPA B2B direct debit.
+// Pausing cancels the mandate's scheduled collections.
+// In-flight collections can prevent pausing.
+// Pausing an already inactive mandate succeeds without changing it.
+// An unauthorised mandate remains unauthorised.
+// While a direct debit is paused, the creditor cannot collect payments from your account.
+//
+// The operation is [idempotent](https://developer.revolut.com/docs/guides/manage-accounts/transfers/direct-debits#idempotency).
+// See the `Idempotency-Key` header parameter.
+//
+// In [Sandbox](https://developer.revolut.com/docs/guides/manage-accounts/transfers/direct-debits#sandbox-behaviour), this operation does not persist lifecycle changes.
+//
+// For more information, see the guide: [Manage direct debits](https://developer.revolut.com/docs/guides/manage-accounts/transfers/direct-debits).
+//
+// ### Required API key permissions
+// To call this endpoint, your API key must have the following permissions (scopes):
+//
+// | Product | Resource | Permission | Mapped scope |
+// |---------|----------|-------------|--------------|
+// | **Transfers** | Direct debits | Write | `direct-debits:write` |
+//
+// For more information, see: [Authentication](https://developer.revolut.com/docs/api/business#authentication).
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /direct-debits/{direct_debit_id}/pause (the `PauseDirectDebit` operationId).
+func (c *ClientWithResponses) PauseDirectDebitWithResponse(ctx context.Context, directDebitId openapi_types.UUID, params *PauseDirectDebitParams, reqEditors ...RequestEditorFn) (*PauseDirectDebitResponse, error) {
+	rsp, err := c.PauseDirectDebit(ctx, directDebitId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePauseDirectDebitResponse(rsp)
+}
+
 // ExchangeMoneyWithBodyWithResponse Exchange money
 //
 // Exchange money using one of these methods:
@@ -64473,6 +66945,1229 @@ func ParseUpdateDepartmentResponse(rsp *http.Response) (*UpdateDepartmentRespons
 		response.Headers409 = &headers
 	case true:
 		var headers UpdateDepartmentResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
+	}
+
+	return response, nil
+}
+
+// ParseGetDirectDebitsResponse parses an HTTP response from a GetDirectDebitsWithResponse call
+func ParseGetDirectDebitsResponse(rsp *http.Response) (*GetDirectDebitsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetDirectDebitsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest DirectDebits
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthorizedV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest TooManyRequestsV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest ErrorV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest UnexpectedErrorV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 200:
+		var headers GetDirectDebitsResponse200Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers200 = &headers
+	case rsp.StatusCode == 400:
+		var headers GetDirectDebitsResponse400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
+	case rsp.StatusCode == 401:
+		var headers GetDirectDebitsResponse401Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers401 = &headers
+	case rsp.StatusCode == 403:
+		var headers GetDirectDebitsResponse403Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers403 = &headers
+	case rsp.StatusCode == 429:
+		var headers GetDirectDebitsResponse429Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers429 = &headers
+	case rsp.StatusCode == 500:
+		var headers GetDirectDebitsResponse500Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers500 = &headers
+	case rsp.StatusCode == 503:
+		var headers GetDirectDebitsResponse503Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers503 = &headers
+	case true:
+		var headers GetDirectDebitsResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
+	}
+
+	return response, nil
+}
+
+// ParseGetDirectDebitResponse parses an HTTP response from a GetDirectDebitWithResponse call
+func ParseGetDirectDebitResponse(rsp *http.Response) (*GetDirectDebitResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetDirectDebitResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest DirectDebitDetails
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthorizedV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest TooManyRequestsV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest ErrorV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest UnexpectedErrorV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 200:
+		var headers GetDirectDebitResponse200Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers200 = &headers
+	case rsp.StatusCode == 400:
+		var headers GetDirectDebitResponse400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
+	case rsp.StatusCode == 401:
+		var headers GetDirectDebitResponse401Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers401 = &headers
+	case rsp.StatusCode == 403:
+		var headers GetDirectDebitResponse403Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers403 = &headers
+	case rsp.StatusCode == 404:
+		var headers GetDirectDebitResponse404Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers404 = &headers
+	case rsp.StatusCode == 429:
+		var headers GetDirectDebitResponse429Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers429 = &headers
+	case rsp.StatusCode == 500:
+		var headers GetDirectDebitResponse500Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers500 = &headers
+	case rsp.StatusCode == 503:
+		var headers GetDirectDebitResponse503Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers503 = &headers
+	case true:
+		var headers GetDirectDebitResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
+	}
+
+	return response, nil
+}
+
+// ParseActivateDirectDebitResponse parses an HTTP response from a ActivateDirectDebitWithResponse call
+func ParseActivateDirectDebitResponse(rsp *http.Response) (*ActivateDirectDebitResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ActivateDirectDebitResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthorizedV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ConflictIdempotencyKeyInUse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest TooManyRequestsV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest ErrorV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest UnexpectedErrorV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		var headers ActivateDirectDebitResponse204Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers204 = &headers
+	case rsp.StatusCode == 400:
+		var headers ActivateDirectDebitResponse400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
+	case rsp.StatusCode == 401:
+		var headers ActivateDirectDebitResponse401Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers401 = &headers
+	case rsp.StatusCode == 403:
+		var headers ActivateDirectDebitResponse403Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers403 = &headers
+	case rsp.StatusCode == 404:
+		var headers ActivateDirectDebitResponse404Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers404 = &headers
+	case rsp.StatusCode == 409:
+		var headers ActivateDirectDebitResponse409Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers409 = &headers
+	case rsp.StatusCode == 422:
+		var headers ActivateDirectDebitResponse422Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers422 = &headers
+	case rsp.StatusCode == 429:
+		var headers ActivateDirectDebitResponse429Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers429 = &headers
+	case rsp.StatusCode == 500:
+		var headers ActivateDirectDebitResponse500Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers500 = &headers
+	case rsp.StatusCode == 503:
+		var headers ActivateDirectDebitResponse503Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers503 = &headers
+	case true:
+		var headers ActivateDirectDebitResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
+	}
+
+	return response, nil
+}
+
+// ParseCancelDirectDebitResponse parses an HTTP response from a CancelDirectDebitWithResponse call
+func ParseCancelDirectDebitResponse(rsp *http.Response) (*CancelDirectDebitResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CancelDirectDebitResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthorizedV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ConflictIdempotencyKeyInUse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest TooManyRequestsV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest ErrorV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest UnexpectedErrorV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		var headers CancelDirectDebitResponse204Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers204 = &headers
+	case rsp.StatusCode == 400:
+		var headers CancelDirectDebitResponse400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
+	case rsp.StatusCode == 401:
+		var headers CancelDirectDebitResponse401Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers401 = &headers
+	case rsp.StatusCode == 403:
+		var headers CancelDirectDebitResponse403Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers403 = &headers
+	case rsp.StatusCode == 404:
+		var headers CancelDirectDebitResponse404Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers404 = &headers
+	case rsp.StatusCode == 409:
+		var headers CancelDirectDebitResponse409Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers409 = &headers
+	case rsp.StatusCode == 422:
+		var headers CancelDirectDebitResponse422Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers422 = &headers
+	case rsp.StatusCode == 429:
+		var headers CancelDirectDebitResponse429Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers429 = &headers
+	case rsp.StatusCode == 500:
+		var headers CancelDirectDebitResponse500Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers500 = &headers
+	case rsp.StatusCode == 503:
+		var headers CancelDirectDebitResponse503Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers503 = &headers
+	case true:
+		var headers CancelDirectDebitResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
+	}
+
+	return response, nil
+}
+
+// ParseCancelDirectDebitCollectionResponse parses an HTTP response from a CancelDirectDebitCollectionWithResponse call
+func ParseCancelDirectDebitCollectionResponse(rsp *http.Response) (*CancelDirectDebitCollectionResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CancelDirectDebitCollectionResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthorizedV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ConflictIdempotencyKeyInUse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest TooManyRequestsV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest ErrorV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest UnexpectedErrorV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		var headers CancelDirectDebitCollectionResponse204Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers204 = &headers
+	case rsp.StatusCode == 400:
+		var headers CancelDirectDebitCollectionResponse400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
+	case rsp.StatusCode == 401:
+		var headers CancelDirectDebitCollectionResponse401Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers401 = &headers
+	case rsp.StatusCode == 403:
+		var headers CancelDirectDebitCollectionResponse403Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers403 = &headers
+	case rsp.StatusCode == 404:
+		var headers CancelDirectDebitCollectionResponse404Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers404 = &headers
+	case rsp.StatusCode == 409:
+		var headers CancelDirectDebitCollectionResponse409Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers409 = &headers
+	case rsp.StatusCode == 422:
+		var headers CancelDirectDebitCollectionResponse422Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers422 = &headers
+	case rsp.StatusCode == 429:
+		var headers CancelDirectDebitCollectionResponse429Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers429 = &headers
+	case rsp.StatusCode == 500:
+		var headers CancelDirectDebitCollectionResponse500Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers500 = &headers
+	case rsp.StatusCode == 503:
+		var headers CancelDirectDebitCollectionResponse503Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers503 = &headers
+	case true:
+		var headers CancelDirectDebitCollectionResponseDefaultHeaders
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.HeadersDefault = &headers
+	}
+
+	return response, nil
+}
+
+// ParsePauseDirectDebitResponse parses an HTTP response from a PauseDirectDebitWithResponse call
+func ParsePauseDirectDebitResponse(rsp *http.Response) (*PauseDirectDebitResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PauseDirectDebitResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthorizedV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ConflictIdempotencyKeyInUse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest TooManyRequestsV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest ErrorV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest UnexpectedErrorV2
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		var headers PauseDirectDebitResponse204Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers204 = &headers
+	case rsp.StatusCode == 400:
+		var headers PauseDirectDebitResponse400Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers400 = &headers
+	case rsp.StatusCode == 401:
+		var headers PauseDirectDebitResponse401Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers401 = &headers
+	case rsp.StatusCode == 403:
+		var headers PauseDirectDebitResponse403Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers403 = &headers
+	case rsp.StatusCode == 404:
+		var headers PauseDirectDebitResponse404Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers404 = &headers
+	case rsp.StatusCode == 409:
+		var headers PauseDirectDebitResponse409Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers409 = &headers
+	case rsp.StatusCode == 422:
+		var headers PauseDirectDebitResponse422Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers422 = &headers
+	case rsp.StatusCode == 429:
+		var headers PauseDirectDebitResponse429Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers429 = &headers
+	case rsp.StatusCode == 500:
+		var headers PauseDirectDebitResponse500Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers500 = &headers
+	case rsp.StatusCode == 503:
+		var headers PauseDirectDebitResponse503Headers
+		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RequestId = &value
+		}
+		response.Headers503 = &headers
+	case true:
+		var headers PauseDirectDebitResponseDefaultHeaders
 		if values := rsp.Header.Values("Request-Id"); len(values) > 0 {
 			var value string
 			if err := runtime.BindStyledParameterWithOptions("simple", "Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {

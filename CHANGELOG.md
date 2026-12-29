@@ -2,6 +2,16 @@
 
 All notable changes per release. Versions follow [semver](https://semver.org).
 
+## v0.10.1, 2026-12-29
+
+- Add the Direct Debits endpoints. `Client` and `ClientWithResponses` gain `GetDirectDebits`, `GetDirectDebit`, `ActivateDirectDebit`, `PauseDirectDebit`, `CancelDirectDebit` and `CancelDirectDebitCollection`, with `WithResponse` variants such as `GetDirectDebitsWithResponse` and `PauseDirectDebitWithResponse`.
+- Add the request builders `NewGetDirectDebitsRequest`, `NewGetDirectDebitRequest`, `NewActivateDirectDebitRequest`, `NewPauseDirectDebitRequest`, `NewCancelDirectDebitRequest` and `NewCancelDirectDebitCollectionRequest`, and the matching `Parse...Response` functions such as `ParseGetDirectDebitsResponse`.
+- Add the response types `GetDirectDebitsResponse`, `GetDirectDebitResponse`, `ActivateDirectDebitResponse`, `PauseDirectDebitResponse`, `CancelDirectDebitResponse` and `CancelDirectDebitCollectionResponse`, their per-status header types, and the params types `GetDirectDebitsParams`, `ActivateDirectDebitParams`, `PauseDirectDebitParams`, `CancelDirectDebitParams` and `CancelDirectDebitCollectionParams`.
+- Add the model types `DirectDebits`, `DirectDebitSummary`, `DirectDebitDetails`, `DirectDebitAmount`, `DirectDebitCollection`, `DirectDebitCollectionState`, `DirectDebitCreditor`, `DirectDebitSchedule`, `DirectDebitStatus` and `DirectDebitType`.
+- Add the enum `DirectDebitFrequency` with the constants `DirectDebitFrequencyOneOff` and `DirectDebitFrequencyRecurring`, and a `Valid` method.
+- Add 6 new methods to `ClientInterface` and 6 to `ClientWithResponsesInterface`. Code that implements or mocks these interfaces must add them to keep compiling.
+- No existing exported identifiers were removed or changed.
+
 ## v0.10.0, 2026-12-22
 
 - Add the Bills endpoints. `Client` and `ClientWithResponses` gain `GetBills`, `GetBill`, `CreateBill`, `DeleteBill`, `SubmitBill`, `UnsubmitBill`, `CancelBill`, `SettleBill` and `LinkBillPayments`, with `WithBody` and `WithResponse` variants such as `CreateBillWithBody` and `GetBillsWithResponse`.
